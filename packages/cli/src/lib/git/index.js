@@ -18,5 +18,9 @@ const options = {
  * @type  {SimpleGit}
  */
 const git = simpleGit(options)
+  .outputHandler((_command, stdout, stderr) => {
+    stdout.pipe(process.stdout);
+    stderr.pipe(process.stderr);
+  })
 
 export default git
