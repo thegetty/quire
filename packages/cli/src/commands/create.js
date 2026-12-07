@@ -46,33 +46,20 @@ export default class CreateCommand extends Command {
     }
 
     starter = starter || this.config.get('projectTemplate')
+    projectPath = projectPath || process.cwd()
 
-    if (!projectPath && !starter) {
-      // @TODO implement this case of interactively selecting starter templates
-      // from available subtrees in `lib/quire` module
-
-      // await interactivePrompt()
-      // list sub-repositories in '@thegetty/quire/packages/starters'
-      // const starters = git.fetchStarters()
-      // const starter = starters['default']
-      // `git clone starter path`
-    } else {
-      /**
-       * @TODO test that `version` is compatible with the `requiredVersion`
-       * if version is incompatible or unknown
-       *   - interactive mode prompt to continue
-       *   - non-interactive mode throw an error and exit the process
-       */
-      let quireVersion
-      try {
-        quireVersion = await quire.initStarter(starter, projectPath, options)
-      } catch (error) {
-        console.error(error.message)
+    const doesExist = fs.existsSync(projectPath)
+    let quireVersion
+    try {
+      quireVersion = await quire.initStarter(starter, projectPath, options)
+    } catch (error) {
+      console.error(error.message)
+      if(!doesExist) {
         fs.removeSync(projectPath)
-        return
       }
-
-      await quire.installInProject(projectPath, quireVersion, options)
+      return
     }
+
+    await quire.installInProject(projectPath, quireVersion, options)
   }
 }
