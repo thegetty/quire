@@ -1,6 +1,6 @@
+import { paths, projectRoot  } from '#lib/11ty/index.js'
 import Command from '#src/Command.js'
 import { clean } from '#helpers/clean.js'
-import { paths, projectRoot  } from '#lib/11ty/index.js'
 import testcwd from '#helpers/test-cwd.js'
 
 /**
