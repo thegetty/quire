@@ -51,3 +51,5 @@ const configuration = {
    * @see https://www.i18next.com/overview/configuration-options#others
    */
 }
+
+export default configuration

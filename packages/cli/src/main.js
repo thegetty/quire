@@ -1,4 +1,4 @@
-import { Argument, Command, Option } from 'commander'
+import { Argument, Command } from 'commander'
 import commands from '#src/commands/index.js'
 import config from '#lib/conf/config.js'
 import packageConfig from '#src/packageConfig.js'

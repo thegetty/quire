@@ -1,6 +1,4 @@
 import Command from '#src/Command.js'
-import { YAMLException } from 'js-yaml'
-import YamlValidationError from '../errors/validation/yaml-validation-error.js'
 import fs from 'fs-extra'
 import path from 'node:path'
 import { projectRoot  } from '#lib/11ty/index.js'

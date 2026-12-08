@@ -1,7 +1,7 @@
+import { checkForDuplicateIds, getSchemaForDocument, validateImagePaths } from './utils.js'
 import Ajv from 'ajv'
-import addFormats from 'ajv-formats'
-import { validateImagePaths ,getSchemaForDocument, checkForDuplicateIds } from './utils.js'
 import YamlValidationError from '../errors/validation/yaml-validation-error.js'
+import addFormats from 'ajv-formats'
 import fs from 'fs'
 import yaml from 'js-yaml'
 

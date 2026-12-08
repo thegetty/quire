@@ -1,6 +1,5 @@
-import path from 'node:path'
-
 import { PDFDocument } from 'pdf-lib'
+import path from 'node:path'
 import { paths } from '#lib/11ty/index.js'
   
 /**
