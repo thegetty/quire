@@ -99,7 +99,7 @@ class Lightbox extends LitElement {
   }
 
   get fullscreen () {
-    return document.fullscreen || this.wrapper.classList.contains('quire-entry__lightbox--fullscreen')
+    return Boolean(document.fullscreenElement) || this?.wrapper?.classList?.contains('quire-entry__lightbox--fullscreen')
   }
 
   get wrapper () {
@@ -111,7 +111,7 @@ class Lightbox extends LitElement {
     if (lightbox.requestFullscreen) {
       lightbox.requestFullscreen()
     } else {
-      this.wrapper.classList.add('quire-entry__lightbox--fullscreen')
+      this?.wrapper?.classList?.add('quire-entry__lightbox--fullscreen')
       document.body.style.position = 'fixed'
       document.body.style.top = `-${window.scrollY}px`
     }
@@ -121,7 +121,7 @@ class Lightbox extends LitElement {
     if (document.exitFullscreen) {
       document.exitFullscreen()
     } else {
-      this.wrapper.classList.remove('quire-entry__lightbox--fullscreen')
+      this?.wrapper?.classList?.remove('quire-entry__lightbox--fullscreen')
       document.body.style.position = ''
       document.body.style.top = ''
     }
