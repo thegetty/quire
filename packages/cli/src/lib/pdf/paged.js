@@ -1,7 +1,9 @@
 import Printer from 'pagedjs-cli'
-import { fileURLToPath } from 'node:url'
+
 import fs from 'fs-extra'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
 import { splitPdf } from './split.js'
 
 const __filename = fileURLToPath(import.meta.url)

@@ -1,6 +1,7 @@
-import paths, { eleventyRoot, projectRoot } from './paths.js'
 import { dynamicImport } from '#helpers/os-utils.js'
+import { pathToFileURL } from 'node:url'
 import path from 'node:path'
+import paths, { eleventyRoot, projectRoot } from './paths.js'
 
 /**
  * A factory function to configure an instance of Eleventy

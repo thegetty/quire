@@ -1,5 +1,5 @@
-import I18nextCLILanguageDetector from 'i18next-cli-language-detector'
 import { LocaleService } from './LocaleService.js'
+import I18nextCLILanguageDetector from 'i18next-cli-language-detector'
 import i18next from 'i18next'
 
 /**

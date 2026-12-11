@@ -1,5 +1,5 @@
-import { paths, projectRoot  } from '#lib/11ty/index.js'
 import Command from '#src/Command.js'
+import { paths, projectRoot  } from '#lib/11ty/index.js'
 import fs from 'fs-extra'
 import libEpub from '#lib/epub/index.js'
 import open from 'open'

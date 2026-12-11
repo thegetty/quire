@@ -1,8 +1,10 @@
 import { execa } from 'execa'
-import { fileURLToPath } from 'node:url'
-import fs from 'fs-extra'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
 import { splitPdf } from './split.js'
+import fs from 'fs-extra'
+
 import which from '#helpers/which.js'
 
 const __filename = fileURLToPath(import.meta.url)
