@@ -1,11 +1,11 @@
-import { IS_WINDOWS } from '#helpers/os-utils.js'
-import { chdir, cwd } from 'node:process'
 import { execa, execaCommand } from 'execa'
-import { fileURLToPath } from 'node:url'
-import { isEmpty } from '#helpers/is-empty.js'
+import { IS_WINDOWS } from '#helpers/os-utils.js'
 import config from '#lib/conf/config.js'
+import { cwd } from 'node:process'
+import { fileURLToPath } from 'node:url'
 import fs from 'fs-extra'
 import git from '#lib/git/index.js'
+import { isEmpty } from '#helpers/is-empty.js'
 import packageConfig from '#src/packageConfig.js'
 import path from 'node:path'
 import semver from 'semver'
@@ -59,11 +59,26 @@ function getVersion(projectPath) {
  * @property {String} quire11tyVersion  Latest compatible Quire-11ty semantic version
  * @property {String} starterVersion  Starter project version defined in the starter package.json
  */
-async function getVersionsFromStarter(projectPath) {
+function getVersionsFromStarter(projectPath) {
   const projectPackageConfig = fs.readFileSync(path.join(projectPath, 'package.json'), { encoding:'utf8' })
   const { peerDependencies, version: starterVersion } = JSON.parse(projectPackageConfig)
   const quire11tyVersion = peerDependencies[PACKAGE_NAME]
   return { quire11tyVersion, starterVersion }
+}
+
+/**
+ * 
+ * @param {String} starter 
+ * @returns {String} path to starter template
+ */
+function resolveStarterPath(starter) {
+  // Abs or URL
+  if (path.isAbsolute(starter) || starter.includes('://')) {
+    return starter
+  }
+
+  // Relative
+  return path.resolve(__dirname, starter)
 }
 
 /**
@@ -85,23 +100,23 @@ async function initStarter (starter, projectPath, options) {
   // if the target directory exists it must be empty
   if (!isEmpty(projectPath)) {
     const location = projectPath === '.' ? 'the current directory' : projectPath
-    console.error(`[CLI] cannot create a starter project in ${location} because it is not empty`)
-    // @TODO cleanup directories from failed new command
-    return
+    throw new Error(`[CLI] cannot create a starter project in ${location} because it is not empty`)
   }
 
+  const resolvedStarter = resolveStarterPath(starter)
   console.debug('[CLI:quire] init-starter',
     `\n  project: ${path.join(__dirname, projectPath)}`,
-    `\n  starter: ${starter}`
+    `\n  starter: ${resolvedStarter}`
   )
 
   /**
    * Clone starter project repository
-   * @todo pipe `git clone` status to stdout for better UX
    */
   await git
     .cwd(projectPath)
-    .clone(starter, '.')
+    .clone(resolvedStarter, '.', {
+      ...(options?.debug && { '--progress': null })
+    })
     .catch((error) => console.error('[CLI:error] ', error))
 
   /**
@@ -110,36 +125,24 @@ async function initStarter (starter, projectPath, options) {
    *
    * Uses 'latest' to get the latest semantic version compatible with version ranges
    */
-  const { quire11tyVersion, starterVersion } = await getVersionsFromStarter(projectPath)
+  const { quire11tyVersion, starterVersion } = getVersionsFromStarter(projectPath)
   const quireVersion = await latest(options.quireVersion || quire11tyVersion)
-  setVersion(projectPath, quireVersion)
-
+  const projectName = path.basename(projectPath)
+  console.info(`${projectName} set to use quire-11ty@${quireVersion}`)
   /**
    * Write quire-11ty, quire-cli, starter versions to the version file
    */
   const versionInfo = {
+    'quire-11ty': quireVersion,
     cli: packageConfig.version,
-    starter: `${starter}@${starterVersion}`,
+    starter: `${resolvedStarter}@${starterVersion}`,
   }
   fs.writeFileSync(path.join(projectPath, VERSION_FILE), JSON.stringify(versionInfo))
 
-  // Re-initialize project directory as a new git repository
   await fs.remove(path.join(projectPath, '.git'))
-
-  /**
-   * Remove the starter repository package config file
-   * and create a new package config for the project
-   * (this is necessary for Eleventy to resolve project paths)
-   * @todo allow interactive init using a custom questionnaire
-   * @see https://docs.npmjs.com/creating-a-package-json-file#customizing-the-packagejson-questionnaire
-   */
   await fs.remove(path.join(projectPath, 'package.json'))
   await execaCommand('npm init --yes', { cwd: projectPath })
 
-  /**
-   * Create an initial commit of files in new repository
-   * @todo use a localized string for the commit message
-   */
   const projectFiles = fs.readdirSync(projectPath)
   await git.init().add(projectFiles).commit('Initial Commit')
   return quireVersion
@@ -226,25 +229,24 @@ async function installInProject(projectPath, quireVersion, options = {}) {
  * Retrieve latest published version of the `quire-11ty` package
  * or the latest compatible version with the provided semantic version string
  * 
- * @param {String} version A semantic version string, i.e `^1.0.0-pre-release.0`
- * 
+ * @param {String} version A semantic version string, i.e `1.0.0`
  * @return {String} `quire-11ty@latest` semantic version string
  */
 async function latest(version) {
-  let quireVersion;
-  if (!version || version === 'latest') {
-    const { stdout } = 
-      await execa('npm', ['view', PACKAGE_NAME, 'version'])
-    quireVersion = stdout
-  } else {
-    const response = await fetch(`https://registry.npmjs.org/${PACKAGE_NAME}`)
-    const json = await response.json()
-    const versions = Object.keys(json.versions)
-    quireVersion = semver.maxSatisfying(versions, version)
-  }
+  if(!version || version === 'latest') {
+    const { stdout } = await execa('npm', ['view', PACKAGE_NAME, 'version'])
+    return stdout.trim()
+  } 
+
+  const response = await fetch(`https://registry.npmjs.org/${PACKAGE_NAME}`)
+  const json = await response.json()
+  const versions = Object.keys(json.versions)
+  const quireVersion = semver.maxSatisfying(versions, version)
+
   if (!quireVersion) {
     throw new Error(`[CLI:quire] Sorry, we couldn't find a version of quire-11ty compatible with the version "${version}". You can set the quire-11ty version in the starter project's package.json or specify a version when running \`quire new\` with the \`--quire-version\` flag. You can run \`npm view @thegetty/quire-11ty versions\` to view all versions.`)
   }
+
   return quireVersion
 }
 
@@ -275,15 +277,6 @@ async function remove(version) {
   symlinkLatest()
 }
 
-/**
- * Sets the quire-11ty version for a project
- *
- * @param  {String}  version  a version identifier or distribution tag
- */
-function setVersion(projectPath, version) {
-  const projectName = path.basename(projectPath)
-  console.info(`${projectName} set to use quire-11ty@${version}`)
-}
 
 /**
  * Update symbolic link to the latest _installed_ version of `quire-11ty`
@@ -346,6 +339,5 @@ export const quire = {
   latest,
   list,
   remove,
-  setVersion,
   versions,
 }
