@@ -1,4 +1,6 @@
 import Command from '#src/Command.js'
+import { paths, projectRoot  } from '#lib/11ty/index.js'
+import * as quire from '#lib/quire/index.js'
 import testcwd from '#helpers/test-cwd.js'
 
 /**

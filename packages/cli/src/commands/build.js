@@ -1,5 +1,5 @@
-import { api, cli, paths, projectRoot  } from '#lib/11ty/index.js'
 import Command from '#src/Command.js'
+import { api, cli, paths, projectRoot  } from '#lib/11ty/index.js'
 import { clean } from '#helpers/clean.js'
 import testcwd from '#helpers/test-cwd.js'
 

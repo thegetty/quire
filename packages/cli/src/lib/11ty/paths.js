@@ -1,4 +1,9 @@
+import { fileURLToPath } from 'node:url'
+import fs from 'fs-extra'
 import path from 'node:path'
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
 
 /**
  * Eleventy configuration paths
@@ -14,10 +19,24 @@ import path from 'node:path'
  *   this needs to use the correct `quire-11ty` version for the project
  *   and correctly resolve the path to the target of the 'latest' symlink
  */
+const cliRoot = path.resolve(__dirname, path.join('..', '..'))
+const eleventyConfig = '.eleventy.js'
+const version = 'latest'
+
 export const projectRoot = process.cwd()
 
 /**
- * Use the publication root as the Eleventy configuration root.
+ * Absolute path to the latest installed version of `quire-11ty`
+ * @todo use version read from the project `.quire-version` file
+ */
+const libQuirePath = path.resolve(__dirname, path.join(cliRoot, 'lib', 'quire', 'versions', version))
+
+/**
+ * Absolute path to the current version of `quire-11ty`
+ * Nota bene: to get a relative path to the `eleventyRoot`,
+ * for example when the version is specified is 'latest',
+ * it must be set to the real path to the symlink target.
+ *
  * @todo refactor how and *when* the eleventyRoot is determined:
  *  - we only need eleventyRoot for cli commands that run 11ty
  *  - paths module is a concern of the `quire` module
@@ -48,7 +67,18 @@ export const projectRoot = process.cwd()
  *  Should the `11ty` directory be a dot directory to hide the complexity from
  *  users or should it be visible to be more explicit when project is ejected?
  */
-export const eleventyRoot = projectRoot
+const getEleventyRoot = () => {
+  // try {
+  //   return fs.readdirSync(projectRoot).includes(eleventyConfig)
+  //     ? projectRoot
+  //     : fs.realpathSync(libQuirePath)
+  // } catch (error) {
+  //   throw new Error(`[CLI:11ty] Unable to read project directory for eleventy config ${error}`)
+  // }
+  return projectRoot
+}
+
+export const eleventyRoot = getEleventyRoot()
 
 const inputDir = path.join(projectRoot, 'content')
 
