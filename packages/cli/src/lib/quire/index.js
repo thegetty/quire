@@ -73,7 +73,7 @@ function getVersionsFromStarter(projectPath) {
  */
 function resolveStarterPath(starter) {
   // Abs or URL
-  if (path.isAbsolute(starter) || starter.includes("://")) {
+  if (path.isAbsolute(starter) || starter.includes('://')) {
     return starter
   }
 
@@ -114,7 +114,9 @@ async function initStarter (starter, projectPath, options) {
    */
   await git
     .cwd(projectPath)
-    .clone(resolvedStarter, '.', { '--progress': null})
+    .clone(resolvedStarter, '.', {
+      ...(options?.debug && { '--progress': null })
+    })
     .catch((error) => console.error('[CLI:error] ', error))
 
   /**
@@ -125,34 +127,22 @@ async function initStarter (starter, projectPath, options) {
    */
   const { quire11tyVersion, starterVersion } = getVersionsFromStarter(projectPath)
   const quireVersion = await latest(options.quireVersion || quire11tyVersion)
-  setVersion(projectPath, quireVersion)
-
+  const projectName = path.basename(projectPath)
+  console.info(`${projectName} set to use quire-11ty@${quireVersion}`)
   /**
    * Write quire-11ty, quire-cli, starter versions to the version file
    */
   const versionInfo = {
+    'quire-11ty': quireVersion,
     cli: packageConfig.version,
     starter: `${resolvedStarter}@${starterVersion}`,
   }
   fs.writeFileSync(path.join(projectPath, VERSION_FILE), JSON.stringify(versionInfo))
 
-  // Re-initialize project directory as a new git repository
   await fs.remove(path.join(projectPath, '.git'))
-
-  /**
-   * Remove the starter repository package config file
-   * and create a new package config for the project
-   * (this is necessary for Eleventy to resolve project paths)
-   * @todo allow interactive init using a custom questionnaire
-   * @see https://docs.npmjs.com/creating-a-package-json-file#customizing-the-packagejson-questionnaire
-   */
   await fs.remove(path.join(projectPath, 'package.json'))
   await execaCommand('npm init --yes', { cwd: projectPath })
 
-  /**
-   * Create an initial commit of files in new repository
-   * @todo use a localized string for the commit message
-   */
   const projectFiles = fs.readdirSync(projectPath)
   await git.init().add(projectFiles).commit('Initial Commit')
   return quireVersion
@@ -244,21 +234,20 @@ async function installInProject(projectPath, quireVersion, options = {}) {
  */
 async function latest(version) {
   if(!version || version === 'latest') {
-    const { stdout } = await execa('npm', ['view', PACKAGE_NAME, 'version']);
-    console.log(`[DEBUG] Printing out version: ${stdout}`);
-    return stdout.trim();
+    const { stdout } = await execa('npm', ['view', PACKAGE_NAME, 'version'])
+    return stdout.trim()
   } 
 
-  const response = await fetch(`https://registry.npmjs.org/${PACKAGE_NAME}`);
-  const json = await response.json();
-  const versions = Object.keys(json.versions);
-  const quireVersion = semver.maxSatisfying(versions, version);
+  const response = await fetch(`https://registry.npmjs.org/${PACKAGE_NAME}`)
+  const json = await response.json()
+  const versions = Object.keys(json.versions)
+  const quireVersion = semver.maxSatisfying(versions, version)
 
   if (!quireVersion) {
-    throw new Error(`[CLI:quire] Sorry, we couldn't find a version of quire-11ty compatible with the version "${version}". You can set the quire-11ty version in the starter project's package.json or specify a version when running \`quire new\` with the \`--quire-version\` flag. You can run \`npm view @thegetty/quire-11ty versions\` to view all versions.`);
+    throw new Error(`[CLI:quire] Sorry, we couldn't find a version of quire-11ty compatible with the version "${version}". You can set the quire-11ty version in the starter project's package.json or specify a version when running \`quire new\` with the \`--quire-version\` flag. You can run \`npm view @thegetty/quire-11ty versions\` to view all versions.`)
   }
 
-  return quireVersion;
+  return quireVersion
 }
 
 /**
@@ -288,15 +277,6 @@ async function remove(version) {
   symlinkLatest()
 }
 
-/**
- * Sets the quire-11ty version for a project
- *
- * @param  {String}  version  a version identifier or distribution tag
- */
-function setVersion(projectPath, version) {
-  const projectName = path.basename(projectPath)
-  console.info(`${projectName} set to use quire-11ty@${version}`)
-}
 
 /**
  * Update symbolic link to the latest _installed_ version of `quire-11ty`
@@ -359,6 +339,5 @@ export const quire = {
   latest,
   list,
   remove,
-  setVersion,
   versions,
 }
