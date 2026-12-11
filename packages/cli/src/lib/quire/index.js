@@ -124,7 +124,9 @@ async function initStarter(starter, projectPath, options) {
    */
   await git
     .cwd(projectPath)
-    .clone(resolvedStarter, ".", { "--progress": null })
+    .clone(resolvedStarter, ".", {
+      ...(options?.debug && { "--progress": null }),
+    })
     .catch((error) => console.error("[CLI:error] ", error));
 
   /**
@@ -258,7 +260,6 @@ async function installInProject(projectPath, quireVersion, options = {}) {
 async function latest(version) {
   if (!version || version === "latest") {
     const { stdout } = await execa("npm", ["view", PACKAGE_NAME, "version"]);
-    console.log(`[DEBUG] Printing out version: ${stdout}`);
     return stdout.trim();
   }
 
