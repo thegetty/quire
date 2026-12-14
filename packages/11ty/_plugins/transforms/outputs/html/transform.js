@@ -1,4 +1,4 @@
-import { JSDOM } from 'jsdom'
+import { parse } from 'node-html-parser'
 import filterOutputs from '../filter.js'
 import path from 'node:path'
 import registerWebComponents from './web-components.js'
@@ -16,17 +16,17 @@ export default function (eleventyConfig, collections, content) {
   content = pages.includes(this.outputPath) ? content : undefined
 
   if (content && ext === '.html') {
-    const dom = new JSDOM(content)
+    const root = parse(content, { comment: true })
     /**
      * Remove elements excluded from this output type
      */
-    filterOutputs(dom.window.document, 'html')
+    filterOutputs(root, 'html')
     /**
      * Add web component script tags to <head>
      */
-    registerWebComponents(dom)
-    slugifyIds(dom.window.document)
-    content = dom.serialize()
+    registerWebComponents(root)
+    slugifyIds(root)
+    content = root.toString()
   }
 
   return content

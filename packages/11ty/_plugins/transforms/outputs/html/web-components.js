@@ -4,10 +4,10 @@ import path from 'node:path'
 /**
  * An Eleventy transform function to register web component modules in <head>
  *
- * @param      {String}  content
- * @return     {String}  transformed content
+ * @param      {Object}  root  Parsed document root (node-html-parser HTMLElement)
+ * @return     {Object}  the root, modified in place
  */
-export default function (dom) {
+export default function (root) {
   const webComponentPath = path.resolve('_includes', 'web-components')
 
   const webComponentModulePaths = fs
@@ -22,16 +22,13 @@ export default function (dom) {
       return modulePaths
     }, [])
 
-  const { document } = dom.window
-  const { head } = document
+  const head = root.querySelector('head')
+  if (!head) return root
 
-  // Register web components in the current file's <head>
-  webComponentModulePaths.forEach((modulePath) => {
-    const scriptTag = document.createElement('script')
-    scriptTag.setAttribute('type', 'module')
-    scriptTag.setAttribute('src', `/${modulePath}`)
-    head.appendChild(scriptTag)
-  })
+  const scriptTags = webComponentModulePaths
+    .map((modulePath) => `<script type="module" src="/${modulePath}"></script>`)
+    .join('')
+  head.insertAdjacentHTML('beforeend', scriptTags)
 
-  return dom.serialize()
+  return root
 }
