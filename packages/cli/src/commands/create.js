@@ -52,6 +52,7 @@ export default class CreateCommand extends Command {
     let quireVersion
     try {
       quireVersion = await quire.initStarter(starter, projectPath, options)
+      await quire.installInProject(projectPath, quireVersion, options)
     } catch (error) {
       console.error(error.message)
       if(!doesExist) {
@@ -59,7 +60,5 @@ export default class CreateCommand extends Command {
       }
       return
     }
-
-    await quire.installInProject(projectPath, quireVersion, options)
   }
 }

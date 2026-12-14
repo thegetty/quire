@@ -200,7 +200,7 @@ async function installInProject(projectPath, quireVersion, options = {}) {
     fs.cpSync(quirePath, tempDir, { recursive: true });
   } else {
     await execaCommand(
-      `npm pack ${options.debug ? "--debug" : "--quiet"} --pack-destination ${tempDir} ${quire11tyPackage}`,
+      `npm pack ${options.debug ? "--loglevel verbos" : "--quiet"} --pack-destination ${tempDir} ${quire11tyPackage}`,
     );
 
     // Extract only the package dir from the tar bar and strip it from the extracted path
