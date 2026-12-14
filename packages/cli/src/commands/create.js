@@ -49,9 +49,9 @@ export default class CreateCommand extends Command {
     projectPath = projectPath || process.cwd()
 
     const doesExist = fs.existsSync(projectPath)
-    let quireVersion
+
     try {
-      quireVersion = await quire.initStarter(starter, projectPath, options)
+      const quireVersion = await quire.initStarter(starter, projectPath, options)
       await quire.installInProject(projectPath, quireVersion, options)
     } catch (error) {
       console.error(error.message)
