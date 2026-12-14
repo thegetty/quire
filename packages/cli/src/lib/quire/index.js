@@ -122,6 +122,14 @@ async function initStarter(starter, projectPath, options) {
   /**
    * Clone starter project repository
    */
+
+  if (options?.debug) {
+    git.outputHandler((_command, stdout, stderr) => {
+      stdout.pipe(process.stdout)
+      stderr.pipe(process.stderr)
+    })
+  }
+
   await git
     .cwd(projectPath)
     .clone(resolvedStarter, ".", {
@@ -199,9 +207,13 @@ async function installInProject(projectPath, quireVersion, options = {}) {
   if (fs.existsSync(quirePath)) {
     fs.cpSync(quirePath, tempDir, { recursive: true });
   } else {
+<<<<<<< HEAD
     await execaCommand(
       `npm pack ${options.debug ? "--loglevel verbos" : "--quiet"} --pack-destination ${tempDir} ${quire11tyPackage}`,
     );
+=======
+    await execaCommand(`npm pack ${ options.debug ? '--loglevel verbose' : '--quiet' } --pack-destination ${tempDir} ${quire11tyPackage}`)
+>>>>>>> 89dc3f29 (debug options, verbose)
 
     // Extract only the package dir from the tar bar and strip it from the extracted path
     const tarballPath = path.join(
