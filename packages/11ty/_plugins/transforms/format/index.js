@@ -11,6 +11,11 @@ const logger = chalkFactory('transforms:format')
  * @return     {String}  transformed content
  */
 export default async function (content) {
+  // skip formatting when performance is important, or when explicitly ignored
+  if (process.env.ELEVENTY_ENV !== 'production' || process.env.DISABLE_FORMAT_TRANSFORM === 'true') {
+    return content
+  }
+
   let result
   try {
     result = await prettier.format(content, { filepath: this.outputPath })
