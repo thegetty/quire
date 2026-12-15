@@ -9,7 +9,6 @@ const pathnameTesting = !!process.env.QUIRE_TEST_PUB_PATHNAME
 export default defineConfig({
   expect: { toHaveScreenshot: { maxDiffPixels: 100 } },
   testDir: './_tests',
-  testIgnore: '**/helpers/**',
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -39,17 +38,20 @@ export default defineConfig({
     },
     {
       name: 'chromium',
+      testMatch: '**/*.spec.js',
       use: { ...devices['Desktop Chrome'] },
       dependencies: ['setup']
     },
 
     {
       name: 'firefox',
+      testMatch: '**/*.spec.js',
       use: { ...devices['Desktop Firefox'] },
       dependencies: ['setup']
     },
     {
       name: 'webkit',
+      testMatch: '**/*.spec.js',
       use: { ...devices['Desktop Safari'] },
       dependencies: ['setup']
     },

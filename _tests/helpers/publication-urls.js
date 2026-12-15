@@ -8,12 +8,11 @@ import path from 'node:path'
  * publication-setup.js
  * 
  **/ 
-
 export function getTestUrls() {
   return JSON.parse(
     fs.readFileSync(
       path.resolve('_tests/helpers/publication-urls.json'),
       'utf8'
     )
-  )
+  );
 }
