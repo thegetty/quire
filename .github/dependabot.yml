@@ -12,6 +12,9 @@ updates:
       quire-prod:
         dependency-type: 'production'
         update-types: ['minor', 'patch']
+      quire-security:
+        applies-to: security-updates
+        patterns: ['*']
 
   - package-ecosystem: npm
     directory: '/packages/11ty/'
@@ -25,6 +28,9 @@ updates:
       11ty-prod:
         dependency-type: 'production'
         update-types: ['minor', 'patch']
+      11ty-security:
+        applies-to: security-updates
+        patterns: ['*']
 
   - package-ecosystem: npm
     directory: '/packages/cli/'
@@ -38,3 +44,6 @@ updates:
       cli-prod:
         dependency-type: 'production'
         update-types: ['minor', 'patch']
+      cli-security:
+        applies-to: security-updates
+        patterns: ['*']
