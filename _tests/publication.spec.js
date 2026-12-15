@@ -12,9 +12,7 @@
  **/ 
 
 import { expect, test } from '@playwright/test'
-import { JSDOM } from 'jsdom'
-import { readFile, readFileSync } from 'node:fs'
-import path from 'node:path'
+import { getTestUrls } from './helpers/publication-urls.js'
 
 /**
  * @function checkUrl
@@ -102,44 +100,18 @@ const checkAllImgsOK = async (page) => {
   await Promise.all( imgUrls.map( (u) => checkUrl(u,page) ) )
 }
 
-/**
- * @function loadSitemapUrls
- * 
- * @param {String} sitemapPath Path on disk to the sitemap
- * 
- * @returns {Array} All URLs from the sitemap
- * 
- * Loads a sitemap synchronously from disk (to mesh w/ playwright's declarative tests)
- **/ 
-const loadSitemapUrls = (sitemapPath) => {  
-  // Use the JSDOM's potted DOMParser implementation for the XML
-  const dom = new JSDOM()
-  const parser = new dom.window.DOMParser()
+test('publication pages', async ({ page }) => {
+  const testUrls = getTestUrls()
 
-  let urls = []
-  const body = readFileSync(sitemapPath).toString()
-  const sitemap = parser.parseFromString(body, 'text/xml')
+  for (const url of testUrls) {
+    if (!url) continue
 
-  sitemap.querySelectorAll('urlset > url > loc').forEach( loc => {
-    if (!loc.textContent) return
-    urls.push(loc.textContent)
-  })
-
-  return urls
-}
-
-// Add the PDF, URLs from the prime publication, and URLs from the pathed publication
-let siteURLs = !!process.env.QUIRE_TEST_PUB_PATHNAME ? [] : [ 'http://localhost:8080/pdf.html' ]
-siteURLs = siteURLs.concat(loadSitemapUrls(path.join('_site-test','sitemap.xml')))
-
-for (const url of siteURLs) {
-  if (!url) continue
-
-  test(`${url} should have non-empty title, valid images`, async ({ page }) => {
-    await page.goto(url)
-    await page.waitForLoadState('domcontentloaded')
-    await expect.soft(page).toHaveTitle(/.{1,}/)
-    await checkAllImgsOK(page)
-    await checkCanvasPanelCanvasDims(page)
-  })  
-}
+    await test.step(`${url} should have non-empty title, valid images`, async () => {
+      await page.goto(url)
+      await page.waitForLoadState('domcontentloaded')
+      await expect.soft(page).toHaveTitle(/.{1,}/)
+      await checkAllImgsOK(page)
+      await checkCanvasPanelCanvasDims(page)
+    })
+  }
+})
