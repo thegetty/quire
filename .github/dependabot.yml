@@ -6,44 +6,12 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     groups:
-      quire-dev:
+      dev:
         dependency-type: 'development'
         update-types: ['minor', 'patch']
-      quire-prod:
+      prod:
         dependency-type: 'production'
         update-types: ['minor', 'patch']
-      quire-security:
-        applies-to: security-updates
-        patterns: ['*']
-
-  - package-ecosystem: npm
-    directory: '/packages/11ty/'
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    groups:
-      11ty-dev:
-        dependency-type: 'development'
-        update-types: ['minor', 'patch']
-      11ty-prod:
-        dependency-type: 'production'
-        update-types: ['minor', 'patch']
-      11ty-security:
-        applies-to: security-updates
-        patterns: ['*']
-
-  - package-ecosystem: npm
-    directory: '/packages/cli/'
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    groups:
-      cli-dev:
-        dependency-type: 'development'
-        update-types: ['minor', 'patch']
-      cli-prod:
-        dependency-type: 'production'
-        update-types: ['minor', 'patch']
-      cli-security:
+      security:
         applies-to: security-updates
         patterns: ['*']
