@@ -10,6 +10,33 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
+import { JSDOM } from 'jsdom'
+import { readFileSync } from 'node:fs'
+
+/**
+ * @function loadSitemapUrls
+ *
+ * @param {String} sitemapPath Path on disk to the sitemap
+ *
+ * @returns {Array} All URLs from the sitemap
+ *
+ * Loads a sitemap synchronously from disk (to mesh w/ playwright's declarative tests)
+ **/
+const loadSitemapUrls = (sitemapPath) => {
+  // Use the JSDOM's potted DOMParser implementation for the XML
+  const dom = new JSDOM()
+  const parser = new dom.window.DOMParser()
+
+  let urls = []
+  const body = readFileSync(sitemapPath).toString()
+  const sitemap = parser.parseFromString(body, 'text/xml')
+
+  sitemap.querySelectorAll('urlset > url > loc').forEach( loc => {
+    if (!loc.textContent) return
+    urls.push(loc.textContent)
+  })
+  return urls
+}
 
 // Test publication type locations
 const publication = path.join('test-publication','_site')
@@ -35,4 +62,12 @@ if (!!process.env.QUIRE_TEST_PUB_PATHNAME) {
   fs.cpSync(publication, site, {recursive: true})
 }
 
+// Add the PDF, URLs from the prime publication, and URLs from the pathed publication
+let siteURLs = !!process.env.QUIRE_TEST_PUB_PATHNAME ? [] : [ 'http://localhost:8080/pdf.html' ]
+siteURLs = siteURLs.concat(loadSitemapUrls(path.join('_site-test','sitemap.xml')))
 
+// write the publication urls to a json file for use in tests
+fs.writeFileSync(
+  path.resolve('_tests/helpers/publication-urls.json'),
+  JSON.stringify(siteURLs)
+)
