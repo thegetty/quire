@@ -2,6 +2,9 @@ import liquidArgs from 'liquid-args'
 import { isAsyncFunction } from 'node:util/types'
 // import { Liquid, Hash } from 'liquidjs'
 
+const configMap = new Map()
+let _lastRun
+
 /**
  * Adds a custom tag to template languages for a shortcode component.
  *
@@ -15,11 +18,28 @@ import { isAsyncFunction } from 'node:util/types'
  */
 export default function (eleventyConfig, tagName, component) {
   /**
+  * Run the component's setup once, on first use, and reuse the returned
+  * render function. Hold on to the map for a minute to make sure it doesn't get
+  * too stale.
+  */
+  const componentFactory = component
+  component = function (eleventyConfig) {
+    if (Date.now() - _lastRun > 60) {
+      _lastRun = Date.now()
+      configMap.clear()
+    }
+    if (configMap.get(tagName) === undefined) {
+      configMap.set(tagName, componentFactory(eleventyConfig))
+    }
+    return configMap.get(tagName)
+  }
+
+  /**
    * JavaScript template function
    * @see https://www.11ty.dev/docs/languages/javascript/#javascript-template-functions
    * @see https://www.11ty.dev/docs/languages/javascript/#relationship-to-filters-and-shortcodes
    */
-  if (isAsyncFunction(component)) {
+  if (isAsyncFunction(componentFactory)) {
     eleventyConfig.addJavaScriptFunction(tagName, async function (...args) {
       return await component(eleventyConfig)(...args)
     })
