@@ -656,6 +656,14 @@ export default class FigureMedia {
 
     let paths = {}
 
+    const timeBasedFigures = [
+      'audio',
+      'soundcloud',
+      'video',
+      'vimeo',
+      'youtube'
+    ]
+
     switch (true) {
       // External resources should pass their URLs unmutated
       case this.isExternalResource: {
@@ -676,7 +684,7 @@ export default class FigureMedia {
         break
       }
 
-      case ['video', 'soundcloud', 'youtube', 'audio'].includes(this.mediaType) &&
+      case timeBasedFigures.includes(this.mediaType) &&
         !/https?:\/\//.test(this.poster): {
         // NB: Transformed derivatives are stored in a directory with the name of the transform and a filename of <name>.<format>
         outputFilename ??= `${name}.jpg`
@@ -696,7 +704,7 @@ export default class FigureMedia {
         break
       }
 
-      case ['video', 'soundcloud', 'youtube', 'audio'].includes(this.mediaType) &&
+      case timeBasedFigures.includes(this.mediaType) &&
         /https?:\/\//.test(this.poster): {
         paths = {
           absolute: this.poster,
