@@ -49,7 +49,8 @@ import vitePlugin from '#plugins/vite/index.js'
  * Application modules
  */
 import chalkFactory from '#lib/chalk/index.js'
-
+import { markPerformanceStart, markPerformanceEnd } from '#lib/performance/index.js'
+const logger = chalkFactory('config')
 // Read package.json manually for now, see: https://github.com/11ty/eleventy/issues/3128
 // When issue merged, use: import packageJSON from './package.json' with { type: 'json' };
 const packageJSON = JSON.parse(
@@ -320,6 +321,24 @@ export default async function (eleventyConfig) {
   eleventyConfig.setDataFileSuffixes(['.data', ''])
 
   const { pathname } = globalData.publication
+
+  eleventyConfig.addTransform('before-transforms', async function (content) {
+    markPerformanceStart('transforms')
+    return content
+  })
+
+  eleventyConfig.addTransform('after-transforms', async function (content) {
+    markPerformanceEnd('transforms', eleventyConfig)
+    return content
+  })
+
+  eleventyConfig.on('eleventy.after', async ({ runMode }) => {
+  // Runs every time a build or preview rebuild completes
+    Object.keys(eleventyConfig.globalData._quire_logging).forEach(key => {
+      const values = eleventyConfig.globalData._quire_logging[key]
+      logger.info(`PERF: ${key} (ran ${values.length}) for a total of ${values.reduce((accumulator, current) => Number(accumulator) + Number(current), 0).toFixed(3)}`)
+    })
+  })
 
   return { pathPrefix: pathname }
 }

@@ -4,6 +4,7 @@ import path from 'node:path'
 import * as sass from 'sass'
 import transform from './transform.js'
 import writer from './writer.js'
+import { markPerformanceStart, markPerformanceEnd } from '#lib/performance/index.js'
 
 export default (eleventyConfig, collections) => {
   const { outputDir } = eleventyConfig.globalData.config.epub
@@ -25,6 +26,7 @@ export default (eleventyConfig, collections) => {
    * Write publication JSON and copy assets
    */
   eleventyConfig.on('eleventy.after', () => {
+    markPerformanceStart('EPubGeneration')
     const manifest = manifestFactory(eleventyConfig)
     write('manifest.json', JSON.stringify(manifest))
 
@@ -107,7 +109,9 @@ export default (eleventyConfig, collections) => {
 
       try {
         fs.copySync(srcPath, destPath)
+        markPerformanceEnd('EPubGeneration', eleventyConfig)
       } catch (err) {
+        markPerformanceEnd('EPubGeneration', eleventyConfig)
         console.error(err)
         process.exit(1)
       }

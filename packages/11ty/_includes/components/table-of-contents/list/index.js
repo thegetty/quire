@@ -1,4 +1,6 @@
 import { html } from '#lib/common-tags/index.js'
+import { markPerformanceStart, markPerformanceEnd } from '#lib/performance/index.js'
+
 /**
  * Renders a TOC List
  *
@@ -11,10 +13,11 @@ import { html } from '#lib/common-tags/index.js'
  * @return {String} TOC list
  */
 export default function (eleventyConfig) {
-  const eleventyNavigation = eleventyConfig.getFilter('eleventyNavigation')
   const tableOfContentsItem = eleventyConfig.getFilter('tableOfContentsItem')
+  const eleventyNavigation = eleventyConfig.getFilter('eleventyNavigation')
 
   return function (params) {
+    markPerformanceStart('MenuGeneration')
     const { collection, currentPageUrl, key, presentation } = params
 
     const sectionNavigation = eleventyNavigation(collection, key)
@@ -44,6 +47,8 @@ export default function (eleventyConfig) {
         </ol>
       `
     }
+
+    markPerformanceEnd('MenuGeneration', eleventyConfig)
 
     return html`
       <nav class="table-of-contents menu-list">
