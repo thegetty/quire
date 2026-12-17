@@ -104,7 +104,7 @@ export default (eleventyConfig) => {
       leftMargin: 24,
       rightMargin: 24,
       topMargin: 24,
-      width: 1800,
+      width: 2700,
       selectEvery: 10
     },
     /**
