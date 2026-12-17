@@ -861,7 +861,7 @@ export default class FigureMedia {
 
         // Store path and dimensions data for each transformation
         for (const [name, result] of Object.entries(metadata ?? {})) {
-          this.storeDerivativeMetadata(name, result, 'composite.jpg')
+          this.storeDerivativeMetadata(name, result)
         }
 
         return
