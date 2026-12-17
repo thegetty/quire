@@ -219,7 +219,6 @@ export default class Compositor {
     for (let i = 0; i < images.length; i++) {
       const image = await images[i].resize({
         width: itemTileSize,
-        height: itemTileSize,
         fit: 'inside'
       })
       const { x: left, y: top } = layout.coordinates[i]
