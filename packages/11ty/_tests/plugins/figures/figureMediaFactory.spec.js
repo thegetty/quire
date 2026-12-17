@@ -145,8 +145,9 @@ test('FigureMediaFactory should create a staticInlineFigureImage for static figu
     'Image figures without zoom should be transformed but not tiled'
   )
 
-  iiifConfig.baseURI = new URL('subpath', iiifConfig.baseURI).href
-  const factorySubpath = await MockFigureMediaFactory(sandbox, iiifConfig, processor)
+  const subpathIiif = structuredClone(iiifConfig)
+  subpathIiif.baseURI = new URL('subpath', iiifConfig.baseURI).href
+  const factorySubpath = await MockFigureMediaFactory(sandbox, subpathIiif, processor)
   const { figure: subpathFigureMedia } = await factorySubpath.create(figure)
 
   const { paths, dimensions } = subpathFigureMedia.derivatives.full
