@@ -833,14 +833,17 @@ export default class FigureMedia {
 
       // Sequence without a poster, process the sequence into a composite
       case this.isSequence && !this.poster: {
-        // TODO: Wrap the array so `startFilename` is at the start
         const {
-          items: sequenceItems
+          items: sequenceItems,
+          startFilename
         } = this.unwrapSequencesData(this.sequences)
 
-        const compositeItems = sequenceItems.filter((_, index) => index % selectEvery === 0)
+        // Splice the array so `startFilename` is at the start
+        const startIndex = sequenceItems.find((item) => item === startFilename)
+        const spliced = sequenceItems.slice(startIndex).concat(startIndex > 0 ? sequenceItems.slice(0,startIndex) : [])
+
+        const compositeItems = spliced.filter((_, index) => index % selectEvery === 0)
         const { errors, metadata } = await this.compositePrintImage(compositeItems)
-        // TODO: Add paths here
 
         if (errors) this.errors = this.errors.concat(errors)
         // Store path and dimensions data for each transformation
