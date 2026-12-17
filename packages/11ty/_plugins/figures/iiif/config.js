@@ -105,7 +105,7 @@ export default (eleventyConfig) => {
       rightMargin: 24,
       topMargin: 24,
       width: 2700,
-      selectEvery: 10
+      selectCount: 9
     },
     /**
      * Directory name appended to the output path for tiles and `info.json`
