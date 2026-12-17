@@ -332,13 +332,15 @@ export default async function (eleventyConfig) {
     return content
   })
 
-  eleventyConfig.on('eleventy.after', async ({ runMode }) => {
-  // Runs every time a build or preview rebuild completes
-    Object.keys(eleventyConfig.globalData._quire_logging).forEach(key => {
-      const values = eleventyConfig.globalData._quire_logging[key]
-      logger.info(`PERF: ${key} (ran ${values.length}) for a total of ${values.reduce((accumulator, current) => Number(accumulator) + Number(current), 0).toFixed(3)}`)
+  if (process.env.QUIRE_ENABLE_PERFORMANCE_METRICS ? true : undefined === true) {
+    eleventyConfig.on('eleventy.after', async ({ runMode }) => {
+      // Runs every time a build or preview rebuild completes
+      Object.keys(eleventyConfig.globalData._quire_logging).forEach(key => {
+        const values = eleventyConfig.globalData._quire_logging[key]
+        logger.info(`PERF: ${key} (ran ${values.length}) for a total of ${values.reduce((accumulator, current) => Number(accumulator) + Number(current), 0).toFixed(3)}`)
+      })
     })
-  })
+  }
 
   return { pathPrefix: pathname }
 }

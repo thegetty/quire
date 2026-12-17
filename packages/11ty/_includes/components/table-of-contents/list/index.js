@@ -13,8 +13,8 @@ import { markPerformanceStart, markPerformanceEnd } from '#lib/performance/index
  * @return {String} TOC list
  */
 export default function (eleventyConfig) {
-  const tableOfContentsItem = eleventyConfig.getFilter('tableOfContentsItem')
   const eleventyNavigation = eleventyConfig.getFilter('eleventyNavigation')
+  const tableOfContentsItem = eleventyConfig.getFilter('tableOfContentsItem')
 
   return function (params) {
     markPerformanceStart('MenuGeneration')
