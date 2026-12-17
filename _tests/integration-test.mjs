@@ -62,9 +62,9 @@ const addTestFixtures = () => {
           const figuresData = yaml.load(bytes)
 
           const fixtureFigureBytes = fs.readFileSync(path.join(fixture, file.name))  
-          const fixtureFigure = yaml.load(fixtureFigureBytes)
+          const fixtureFigures = yaml.load(fixtureFigureBytes)
 
-          figuresData.figure_list.push(fixtureFigure)
+          figuresData.figure_list.push(...fixtureFigures.figure_list)
 
           fs.writeFileSync(figuresPath, yaml.dump(figuresData))
           break

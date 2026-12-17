@@ -1,9 +1,20 @@
-id: sequence-figure
-zoom: true
-label: "360–Degree View"
-sequences:
-  - id: figures/sequence-figure/
-    behavior:
-      - continuous
-      - sequence
-    viewing_direction: "right-to-left"
+figure_list:
+  - id: sequence-figure
+    zoom: true
+    label: "360–Degree View"
+    sequences:
+      - id: figures/sequence-figure/
+        behavior:
+          - continuous
+          - sequence
+        viewing_direction: "right-to-left"
+  - id: poster-figure
+    zoom: true
+    label: "360–Degree View"
+    poster: figures/sequence-figure/006.jpg
+    sequences:
+      - id: figures/sequence-figure/
+        behavior:
+          - continuous
+          - sequence
+        viewing_direction: "right-to-left"
