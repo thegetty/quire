@@ -5,3 +5,7 @@ layout: page
 
 {% figure 'sequence-figure' %}
 
+{% figure 'poster-figure' %}
+
+{% figure 'start-figure' %}
+

@@ -18,3 +18,13 @@ figure_list:
           - continuous
           - sequence
         viewing_direction: "right-to-left"
+  - id: start-figure
+    zoom: true
+    label: "360–Degree View"
+    sequences:
+      - id: figures/sequence-figure/
+        start: 206.jpg
+        behavior:
+          - continuous
+          - sequence
+        viewing_direction: "right-to-left"
