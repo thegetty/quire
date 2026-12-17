@@ -235,7 +235,7 @@ export default class Compositor {
 
     await canvas.jpeg().toFile(filepath)
 
-    return { height, width }
+    return { filepath, height, width }
   }
 
   /**
@@ -251,6 +251,7 @@ export default class Compositor {
     // Create a canvas, configure layers for overlay
     const base = images.at(0)
     const { height, width } = await sharp(base).metadata()
+
     const canvas = sharp({
       create: {
         background: { r: 0, g: 0, b: 0, alpha: 1 },
@@ -269,9 +270,13 @@ export default class Compositor {
     canvas.composite(layers)
 
     const filepath = path.posix.join(this.outputRoot, outputPath)
+    const dirpath = path.posix.dirname(filepath)
+
+    if (!fs.existsSync(filepath)) fs.mkdirSync(dirpath, { recursive: true })
+
     await canvas.jpeg().toFile(filepath)
 
-    return { height, width }
+    return { filepath, height, width }
   }
 
   /**

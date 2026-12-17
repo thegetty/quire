@@ -85,24 +85,26 @@ export default class ImageProcessor {
     const errors = []
     const metadata = {}
 
-    if (composite) {
-      try {
-        const filepath = path.posix.join(destinationDir, 'composite.jpg')
-        const result = await this.#composite(imagePaths, composite, filepath)
-
-        metadata.printImage = result
-      } catch (error) {
-        errors.push(`Failed to composite images ${imagePaths} ${error}`)
-      }
-    }
-
     const imagePath = imagePaths.at(0)
     if (imagePath.startsWith('http') && !options.iiifEndpoint) {
       if (this.debugLog) logger.debug(`processing skipped for '${imagePath}'`)
       return {}
     }
 
-    const inputPath = iiifEndpoint ? imagePath : path.join(this.inputRoot, imagePath)
+    let inputPath = iiifEndpoint ? imagePath : path.join(this.inputRoot, imagePath)
+
+    // Process composite and use its output as the image for further processing
+    if (composite) {
+      try {
+        const outputPath = path.posix.join(destinationDir, 'composite.jpg')
+        const { filepath, height, width } = await this.#composite(imagePaths, composite, outputPath)
+
+        metadata.composite = { height, width }
+        inputPath = filepath
+      } catch (error) {
+        errors.push(`Failed to composite images ${imagePaths} ${error}`)
+      }
+    }
 
     if (this.debugLog) logger.debug(`processing inputPath: ${inputPath}`)
 
