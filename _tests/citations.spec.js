@@ -10,6 +10,7 @@
 import { expect, test } from '@playwright/test'
 // import { JSDOM } from 'jsdom'
 import { readFile, readFileSync } from 'node:fs'
+import yaml from 'js-yaml'
 import path from 'node:path'
 import { loadSitemapUrls } from './helpers/path-utils'
 
@@ -18,7 +19,7 @@ let siteURLs = !!process.env.QUIRE_TEST_PUB_PATHNAME
   : ['http://localhost:8080/pdf.html']
 siteURLs = [
   ...siteURLs,
-  ...loadSitemapUrls(path.join('_site-test', 'sitemap.xml')),
+  ...loadSitemapUrls(path.join('_site-test', 'sitemap.xml'))
 ]
 
 let essayPage
@@ -29,7 +30,7 @@ test.beforeAll(() => {
 
   expect(essayPage).toBeDefined()
   expect(bibliographyPage).toBeDefined()
-});
+})
 
 test.describe('Footnotes', () => {
   test.beforeEach(async ({ page }) => {
@@ -61,5 +62,31 @@ test.describe('Footnotes', () => {
       await expect(a).toBeInViewport()
       await expect(returnLink).not.toBeInViewport()
     }
+  })
+})
+
+test.describe('Pop-up citations', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(essayPage)
+    await page.waitForLoadState('domcontentloaded')
+  })
+
+  test('Should appear/disappear with mouse interactions', async ({ page }) => {
+    console.log('Testing pop-up citation interactions')
+    expect(page.url()).toBe(essayPage)
+    const citation = await page
+      .locator('cite.quire-citation.expandable')
+      .first()
+    expect(citation).toBeDefined()
+    const citationButton = await citation.getByRole('button')
+    expect(citationButton).toBeDefined()
+    const citationPopup = await citation.locator('.quire-citation__content')
+    expect(citationPopup).toBeDefined()
+
+    expect(citationPopup).toBeHidden()
+    await citationButton.click()
+    expect(citationPopup).toBeVisible()
+    await page.locator('body').click()
+    expect(citationPopup).toBeHidden()
   })
 })
