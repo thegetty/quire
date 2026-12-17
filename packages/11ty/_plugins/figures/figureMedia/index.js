@@ -840,11 +840,11 @@ export default class FigureMedia {
 
         // Splice the array so `startFilename` is at the start
         const startIndex = sequenceItems.findIndex((item) => item.src.split('/').at(-1) === startFilename)
-        const spliced = sequenceItems.slice(startIndex).concat(startIndex > 0 ? sequenceItems.slice(0,startIndex) : [])
+        const spliced = sequenceItems.slice(startIndex).concat(startIndex > 0 ? sequenceItems.slice(0, startIndex) : [])
 
         // Choose a modulo for selection to match the desired count, splicing extra
         const selectEvery = Math.floor(spliced.length / selectCount)
-        const compositeItems = spliced.filter((_, index) => index % selectEvery === 0).splice(0,selectCount)
+        const compositeItems = spliced.filter((_, index) => index % selectEvery === 0).splice(0, selectCount)
         const { errors, metadata } = await this.compositePrintImage(compositeItems)
 
         if (errors) this.errors = this.errors.concat(errors)
