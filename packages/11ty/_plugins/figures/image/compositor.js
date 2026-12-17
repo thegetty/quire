@@ -85,19 +85,23 @@ class Layout {
       itemTileSize,
       leftMargin,
       rightMargin,
+      topMargin,
       width: maxImageWidth
     } = this.#config
 
-    // Determine the x,y for the first image
-    let x = leftMargin
-    let y = rightMargin
-
     // Scale the largest side to the item size and calculate the other dimension
     const { height: firstHeight, width: firstWidth } = this.#dimensions[0]
-
     const { height, width } = this.#scaleFittingLargest(firstHeight, firstWidth)
 
-    const coordinates = [{ height, x, y, width }]
+    // Offset the calculated y and x so the image is centered in its grid space
+    const yOffset = height < itemTileSize ? Math.ceil((itemTileSize - height) / 2) : 0
+    const xOffset = width < itemTileSize ? Math.ceil((itemTileSize - width) / 2) : 0
+
+    // Determine the x,y for the first image
+    let x = leftMargin
+    let y = topMargin
+
+    const coordinates = [{ height, x: x + xOffset, y: y + yOffset, width }]
 
     // Iterate the remaining items and scale them similarly
     for (let i = 1; i < this.#dimensions.length; i++) {
