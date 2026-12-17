@@ -839,7 +839,7 @@ export default class FigureMedia {
         } = this.unwrapSequencesData(this.sequences)
 
         // Splice the array so `startFilename` is at the start
-        const startIndex = sequenceItems.find((item) => item === startFilename)
+        const startIndex = sequenceItems.findIndex((item) => item.src.split('/').at(-1) === startFilename)
         const spliced = sequenceItems.slice(startIndex).concat(startIndex > 0 ? sequenceItems.slice(0,startIndex) : [])
 
         const compositeItems = spliced.filter((_, index) => index % selectEvery === 0)
@@ -910,7 +910,7 @@ export default class FigureMedia {
    **/
   unwrapSequencesData (sequences) {
     const [startFilename] = sequences.flatMap(({ files, start }) => {
-      const { name: firstFileName } = path.parse(files[0])
+      const { base: firstFileName } = path.parse(files[0])
       return start || firstFileName
     })
 
