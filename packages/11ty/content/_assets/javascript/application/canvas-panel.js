@@ -154,7 +154,7 @@ const goToFigureState = function ({
 const handleSelect = (element) => {
   const elementId = element.getAttribute('id')
   const serviceId = getServiceId(element.closest('.q-figure, .q-lightbox-slides__slide'))
-  const inLightbox = document.querySelector('q-lightbox').contains(element)
+  const inLightbox = elementId.startsWith('lightbox')
   const annotation = annotationData(element)
   const { checked, input, type } = annotation
   /**
