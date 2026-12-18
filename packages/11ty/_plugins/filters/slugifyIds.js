@@ -10,6 +10,6 @@ export default (documentElement, eleventyConfig) => {
   Array
     .from(documentElement.querySelectorAll('[id]'))
     .forEach((element) => {
-      element.id = slugify(element.id)
+      element.setAttribute('id', slugify(element.getAttribute('id')))
     })
 }
