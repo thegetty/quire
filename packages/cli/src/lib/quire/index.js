@@ -285,7 +285,7 @@ async function remove(version) {
  * @param  {String}  version  a version identifier or distribution tag
  * @param  {Object}  options  options passed from `quire new` command
  */
-function setVersion(projectPath, version) {
+function setVersion(projectPath, version, options) {
   const projectName = path.basename(projectPath)
   if (!!options.quirePath) {
     console.info(`${projectName} set to use quire-11ty path ${options.quirePath}`)
