@@ -11,7 +11,7 @@ export default function (eleventyConfig, collections) {
   /**
    * Registers a transform to format output using Prettier
    */
-  eleventyConfig.addTransform('format', formatOutput)
+  eleventyConfig.addTransform('format', formatOutput(eleventyConfig))
 
   /**
    * Register plugin to generate output for epub, html, and pdf using `transforms`
