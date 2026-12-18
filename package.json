@@ -54,5 +54,8 @@
     "playwright": "^1.52.0",
     "sinon": "^21.0.3",
     "tap-xunit": "^2.4.1"
+  },
+  "dependencies": {
+    "node-html-parser": "^9.0.22"
   }
 }

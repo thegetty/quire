@@ -1,8 +1,8 @@
-import { JSDOM } from 'jsdom'
 import filterOutputs from '../filter.js'
 import path from 'node:path'
 import registerWebComponents from './web-components.js'
 import { markPerformanceStart, markPerformanceEnd } from '#lib/performance/index.js'
+import { parse } from 'node-html-parser'
 
 /**
  * Content transforms for html output
@@ -18,17 +18,17 @@ export default function (eleventyConfig, collections, content) {
   content = pages.includes(this.outputPath) ? content : undefined
 
   if (content && ext === '.html') {
-    const dom = new JSDOM(content)
+    const root = parse(content, { comment: true })
     /**
      * Remove elements excluded from this output type
      */
-    filterOutputs(dom.window.document, 'html')
+    filterOutputs(root, 'html')
     /**
      * Add web component script tags to <head>
      */
-    registerWebComponents(dom)
-    slugifyIds(dom.window.document)
-    content = dom.serialize()
+    registerWebComponents(root)
+    slugifyIds(root)
+    content = root.toString()
   }
 
   markPerformanceEnd('HtmlGeneration', eleventyConfig)
