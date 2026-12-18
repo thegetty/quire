@@ -186,6 +186,7 @@ jobs:
       # - restore_cache:
       #     keys:
       #       - *npm_cache_key
+      - build_install_cli-<< parameters.os >>
       - restore_cache:
           keys:
             - npm-v1-{{ .Branch }}-{{ arch }}-{{ checksum "package-lock.json" }}
@@ -206,7 +207,6 @@ jobs:
           paths:
             - ~/.npm
             - node_modules
-      - build_install_cli-<< parameters.os >>
       - save_cache:
           key: *npm_cache_key
           paths:
