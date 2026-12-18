@@ -85,22 +85,26 @@ export default class ImageProcessor {
     const errors = []
     const metadata = {}
 
+    // Skip IIIF-backed figures
     const imagePath = imagePaths.at(0)
     if (imagePath.startsWith('http') && !options.iiifEndpoint) {
       if (this.debugLog) logger.debug(`processing skipped for '${imagePath}'`)
       return {}
     }
 
-    let inputPath = iiifEndpoint ? imagePath : path.join(this.inputRoot, imagePath)
+    // Set the path for possible transformation -- composites will override this
+    let pathToTransform = iiifEndpoint ? imagePath : path.join(this.inputRoot, imagePath)
 
     // Process composite and use its output as the image for further processing
     if (composite) {
       try {
         const outputPath = path.posix.join(destinationDir, 'composite.jpg')
-        const { filepath, height, width } = await this.#composite(imagePaths, composite, outputPath)
+        const images = imagePaths.map((imagePath) => path.posix.join(this.inputRoot, imagePath))
+
+        const { filepath, height, width } = await this.#composite(images, composite, outputPath)
 
         metadata.composite = { height, width }
-        inputPath = filepath
+        pathToTransform = filepath
       } catch (error) {
         errors.push(`Failed to composite images ${imagePaths} ${error}`)
       }
@@ -116,7 +120,7 @@ export default class ImageProcessor {
         const { name } = transformation
 
         try {
-          const result = await this.transform(inputPath, destinationDir, transformation, options)
+          const result = await this.transform(pathToTransform, destinationDir, transformation, options)
 
           metadata[name] = { ...result }
         } catch (error) {
@@ -125,6 +129,8 @@ export default class ImageProcessor {
       }
     }
 
+    // Tiling and asset copies proceed with the first image
+    const inputPath = iiifEndpoint ? imagePath : path.join(this.inputRoot, imagePath)
     if (tile) {
       /**
        * Tile image
@@ -136,18 +142,16 @@ export default class ImageProcessor {
       }
     }
 
-    // NB: Early exit here avoids copy routine
-    // TODO: The issue is that imagePath is coming in as absolute where other paths are relative to inputRoot
-    if (composite) return { errors, metadata }
-
     /**
      * Copy full file for use by downstream components
+     * 
+     * TODO: Consider removal
      */
-    const { base } = path.parse(imagePath)
+    const { base } = path.parse(inputPath)
     try {
       fs.copySync(inputPath, path.join(this.outputRoot, destinationDir, base))
     } catch (error) {
-      errors.push(`Failed to copy source image ${imagePath} ${error}`)
+      errors.push(`Failed to copy source image ${inputPath} ${error}`)
     }
 
     return { errors, metadata }

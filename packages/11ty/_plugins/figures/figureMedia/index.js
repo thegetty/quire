@@ -553,9 +553,9 @@ export default class FigureMedia {
     switch (true) {
       case (this.annotations?.some((a) => a.input === 'checkbox')): {
         const items = this.annotations.flatMap((annotation) => annotation.items)
-        const base = path.posix.join(inputRoot, imagesDir, this.src)
-        const annotationPaths = items.map((item) => path.posix.join(inputRoot, imagesDir, item.src))
-        const paths = [base].concat(annotationPaths)
+        const annotationPaths = items.map((item) => item.src)
+
+        const paths = [this.src].concat(annotationPaths)
 
         const { errors, metadata } = await this.processImages(paths, this.outputDir, { composite: 'overlay', transformations })
 
@@ -566,7 +566,7 @@ export default class FigureMedia {
 
       case (this.annotations?.some((a) => a.input === 'radio')): {
         const items = this.annotations.flatMap((annotation) => annotation.items)
-        const paths = items.map((item) => path.posix.join(inputRoot, imagesDir, item.src))
+        const paths = items.map((item) => item.src)
 
         const { errors, metadata } = await this.processImages(paths, this.outputDir, { composite: 'grid', transformations })
 
@@ -576,7 +576,7 @@ export default class FigureMedia {
       }
 
       case (this.isSequence): {
-        const paths = images.map((item) => path.posix.join(inputRoot, imagesDir, item.src))
+        const paths = images.map((item) => item.src)
         const { errors, metadata } = await this.processImages(paths, this.outputDir, { composite: 'grid', transformations })
 
         if (errors.length > 0) logger.error(errors)
