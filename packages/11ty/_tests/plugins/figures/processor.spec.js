@@ -29,9 +29,10 @@ test('processor should call compositor when passed a non-zero `composite` option
   const processor = new MockProcessor(iiifConfig)
 
   processor.processImages(['test.jpg'], 'destination', { composite: 'grid' })
+
   t.truthy(
     composite.calledWith(
-      sinon.match(['test.jpg']),
+      sinon.match(['/test-project/_site/_assets/images/test.jpg']),
       sinon.match('grid'),
       sinon.match.any
     )
@@ -40,7 +41,7 @@ test('processor should call compositor when passed a non-zero `composite` option
   processor.processImages(['test.jpg'], 'destination', { composite: 'overlay' })
   t.truthy(
     composite.calledWith(
-      sinon.match(['test.jpg']),
+      sinon.match(['/test-project/_site/_assets/images/test.jpg']),
       sinon.match('overlay'),
       sinon.match.any
     )
@@ -52,7 +53,7 @@ test('processor should call compositor when passed a non-zero `composite` option
   processor.processImages(['test.jpg'], 'destination', { composite: false })
   t.truthy(
     composite.neverCalledWith(
-      sinon.match(['test.jpg']),
+      sinon.match(['/test-project/_site/_assets/images/test.jpg']),
       sinon.match.any,
       sinon.match.any
     )
