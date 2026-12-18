@@ -4,35 +4,40 @@ import { PerformanceObserver, constants } from 'node:perf_hooks';
 import { getHeapStatistics } from 'node:v8';
 import { stripVTControlCharacters } from 'node:util';
 import Eleventy from '@11ty/eleventy';
-import test from 'ava'
+
 
 const isWorker = process.argv.includes('--worker');
-let workPromise = undefined;
+const isBuild = process.argv.includes('--build');
+
+
+let budget = undefined;
+
+// capture the maximum average time
+process.argv.forEach(arg => {
+  const key = "--fail-after";
+  if (arg.startsWith(key)) {
+    budget = parseFloat(arg.substring(key.length+1));
+  }
+})
+
 if (isWorker) {
   runWorker().catch((err) => {
     console.error('Worker error:', err);
     process.exit(1);
   });
 } else {
-  worker = runCoordinator();
+   runCoordinator().catch((err) => {
+    console.error('Coordinator error:', err);
+    process.exit(1);
+  });
 }
 
-test.runIf(worker != undefined)("run performance test for worker", async (t) => {
-    if (worker) {
-     try {
-       const averageTime = await worker;
-       const budget = 1000;
-        if (averageTime < budget) {
-          t.fail(`average test execution took longer than performance budget ${budget}`);
-      } catch (err) {
-         console.error('Coordinator error:', err);
-      }
-    }
-});
 
-// ============================================================================
-// COORDINATOR (Main Process)
-// ============================================================================
+/**
+ * Runs the main process that coordinates the workers and tracks the results
+ * 
+ * @async
+ */
 async function runCoordinator() {
   const runInfo = [];
   const totalRuns = 4; // Set how many isolated runs you want
@@ -45,7 +50,11 @@ async function runCoordinator() {
 
     const metrics = await new Promise((resolve, reject) => {
       // Spawn a fresh Node process for this run
-      const child = fork(scriptPath, ['--worker'], {
+      const params = ['--worker'];
+      if (isBuild) {
+        params.push("--build");
+      }
+      const child = fork(scriptPath, params, {
         // Inherit stdio so you still see live Eleventy & GC logs in real time,
         // plus 'ipc' so the worker can send back the final JSON metrics.
         stdio: ['inherit', 'inherit', 'inherit', 'ipc'],
@@ -81,17 +90,86 @@ async function runCoordinator() {
   }
 
   console.log('Profiling complete. Summary:');
-  console.log(JSON.stringify(runInfo, null, 2));
-  printComparisonTable(runInfo);
+  let averageTime = printComparisonTable(runInfo);
 
+  if (budget && averageTime > budget) {
+    console.error(`Average Execution time (${averageTime}) is over time budget ${budget}`)
+    process.exit(9);
+  }
   
   process.exit(0);
 }
 
-// ============================================================================
-// WORKER (Child Process - Isolated V8 Heap & Event Loop)
-// ============================================================================
+/**
+ * Runs a worker to run Quire and track the GC and utilization of the results
+ * 
+ * @async
+ * 
+ */
 async function runWorker() {
+  const { obs, gcCount } = setupPerformanceObserver();
+
+  // Intercept stdout inside the worker to capture Eleventy's PERF logs
+  const perfLogs = getPerformanceLogsFromConsole();
+  const initialHeap = getHeapStatistics();
+  const start = performance.now();
+
+  await runEleventy(isBuild);
+
+  const elapsed = (performance.now() - start).toFixed(4);
+  const postRunHeap = getHeapStatistics();
+  obs.disconnect();
+
+  // Parse logs
+  const details = parsePerformanceLogs(perfLogs);
+
+  // Send collected metrics back to the parent process
+  process.send({
+    type: 'METRICS',
+    data: {
+      elapsed_ms: elapsed,
+      initial_heap: initialHeap.used_heap_size,
+      post_heap: postRunHeap.used_heap_size,
+      used_heap_size: postRunHeap.used_heap_size - initialHeap.used_heap_size,
+      gc_count: gcCount,
+      details,
+    },
+  });
+
+  // Force-kill this child process immediately so lingering watchers/sockets don't hang
+  process.exit(0);
+}
+
+/**
+ * Parses the console logs for performance entries
+ * 
+ * @param {array} perfLogs - the console output
+ * 
+ * @returns  {object}
+ */
+function parsePerformanceLogs(perfLogs) {
+  const details = {};
+  const regex = /^.+PERF:\s+(?<name>\w+)\s+\(ran\s+(?<count>\d+)\)\s+for a total of\s+(?<duration>[\d.]+)/;
+
+  for (const line of perfLogs) {
+    const match = line.match(regex);
+    if (match?.groups) {
+      const { name, count, duration } = match.groups;
+      details[name] = {
+        count: parseInt(count, 10),
+        duration_ms: parseFloat(duration),
+      };
+    }
+  }
+  return details;
+}
+
+/**
+ * Sets up the Performance Observer
+ * 
+ * @returns {PerformanceObserver} - the performance observer
+ */
+function setupPerformanceObserver() {
   const GC_KINDS = {
     [constants.NODE_PERFORMANCE_GC_MAJOR]: 'Major (Mark-Sweep-Compact)',
     [constants.NODE_PERFORMANCE_GC_MINOR]: 'Minor (Scavenge)',
@@ -111,16 +189,23 @@ async function runWorker() {
 
       console.log(
         `[GC #${gcCount}] Type: ${kind.padEnd(28)} | ` +
-          `Duration: ${duration.padStart(6)}ms | ` +
-          `Used Heap: ${toMB(heap.used_heap_size).padStart(9)} | ` +
-          `Total Heap: ${toMB(heap.total_heap_size).padStart(9)}`
+        `Duration: ${duration.padStart(6)}ms | ` +
+        `Used Heap: ${toMB(heap.used_heap_size).padStart(9)} | ` +
+        `Total Heap: ${toMB(heap.total_heap_size).padStart(9)}`
       );
     }
   });
 
   obs.observe({ entryTypes: ['gc'] });
+  return { obs, gcCount };
+}
 
-  // Intercept stdout inside the worker to capture Eleventy's PERF logs
+/**
+ * Extracts out the performance logs from the console logs
+ * 
+ * @returns {array}
+ */
+function getPerformanceLogsFromConsole() {
   const perfLogs = [];
   const originalWrite = process.stdout.write.bind(process.stdout);
 
@@ -128,60 +213,23 @@ async function runWorker() {
     const text = typeof chunk === 'string' ? chunk : chunk.toString();
     const cleanText = stripVTControlCharacters(text);
 
-    if (
-      cleanText.includes('PERF') ||
-      (cleanText.includes('Copied') && cleanText.includes('Wrote'))
-    ) {
+    if (cleanText.includes('PERF') ||
+      (cleanText.includes('Copied') && cleanText.includes('Wrote'))) {
       const lines = cleanText.split('\n').filter((line) => line.includes('PERF'));
       perfLogs.push(...lines);
     }
 
     return originalWrite(chunk, encoding, callback);
   };
-
-  const initialHeap = getHeapStatistics();
-  const start = performance.now();
-
-  await startEleventyServer();
-
-  const elapsed = (performance.now() - start).toFixed(4);
-  const postRunHeap = getHeapStatistics();
-  obs.disconnect();
-
-  // Parse PERF logs safely
-  const details = {};
-  const regex =
-    /^.+PERF:\s+(?<name>\w+)\s+\(ran\s+(?<count>\d+)\)\s+for a total of\s+(?<duration>[\d.]+)/;
-
-  for (const line of perfLogs) {
-    const match = line.match(regex);
-    if (match?.groups) {
-      const { name, count, duration } = match.groups;
-      details[name] = {
-        count: parseInt(count, 10),
-        duration_ms: parseFloat(duration),
-      };
-    }
-  }
-
-  // Send collected metrics back to the parent process
-  process.send({
-    type: 'METRICS',
-    data: {
-      elapsed_ms: elapsed,
-      initial_heap: initialHeap.used_heap_size,
-      post_heap: postRunHeap.used_heap_size,
-      used_heap_size: postRunHeap.used_heap_size - initialHeap.used_heap_size,
-      gc_count: gcCount,
-      details,
-    },
-  });
-
-  // Force-kill this child process immediately so lingering watchers/sockets don't hang
-  process.exit(0);
+  return perfLogs;
 }
 
-async function startEleventyServer() {
+/**
+ * Runs eleventy
+ * 
+ * @async
+ */
+async function runEleventy(runBuild) {
   let resolveServerReady;
   const serverReadyPromise = new Promise((resolve) => {
     resolveServerReady = resolve;
@@ -200,19 +248,30 @@ async function startEleventyServer() {
   });
 
   await elev.init();
-  await elev.watch();
-  await elev.serve();
+  if (runBuild) {
+    await elev.write()
+    console.log(`Eleventy is fully built`);
+  } else {
+    await elev.watch();
+    await elev.serve();
+    const { url, server } = await serverReadyPromise;
+    console.log(`Eleventy is fully built and serving at ${url}`);
+    await elev.stopWatch();
+    
+    try {
+      await server.close();
+    } catch (e) {}
+  }
 
-  const { url, server } = await serverReadyPromise;
-  console.log(`Eleventy is fully built and serving at ${url}`);
-
-  await elev.stopWatch();
-  try {
-    await server.close();
-  } catch (e) {}
 }
 
-
+/**
+ * Prints out the full comparison table and summarizes the average output time
+ * 
+ * @param {Array} runInfo 
+ * 
+ * @returns {Float} the average time
+ */
 function printComparisonTable(runInfo) {
   const toMB = (bytes) => `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 
@@ -236,12 +295,12 @@ function printComparisonTable(runInfo) {
   for (const metric of summaryMetrics) {
     const row = { Metric: metric.label };
     runInfo.forEach((run, idx) => {
-      totalTime += run.elapsed_ms;
+      totalTime += parseFloat(run.elapsed_ms);
       row[`Run ${idx + 1}`] = metric.getValue(run);
     });
     tableRows.push(row);
   }
-  const averageTime = totalTime / tableRows.length;
+  let averageTime = totalTime / parseFloat(tableRows.length);
 
   // 2. Add Eleventy PERF breakdown metrics
   for (const key of allPerfKeys) {
@@ -257,5 +316,7 @@ function printComparisonTable(runInfo) {
 
   console.log('\n=== Side-by-Side Run Comparison ===');
   console.table(tableRows);
+  averageTime = averageTime.toFixed(3)
+  console.log(`Average Execution Time: ${averageTime} ms`)
   return averageTime;
 }
