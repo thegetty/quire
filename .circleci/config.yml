@@ -78,7 +78,6 @@ commands:
           name: 'Modify chrome app'
           command: sudo sed -i 's|HERE/chrome"|HERE/chrome" --no-sandbox|g' /opt/google/chrome/google-chrome
       - browser-tools/install_chromedriver
-      - build_install_cli
 
   build_install_cli-macos:
     steps:
@@ -86,7 +85,6 @@ commands:
           node-version: '22.23.4'
       - browser-tools/install_chrome
       - browser-tools/install_chromedriver
-      - build_install_cli
 
   build_install_cli-win:
     steps:
@@ -94,7 +92,6 @@ commands:
       # Zip to package the test-built site
       - run: choco install zip
       - run: choco install googlechrome chromedriver --ignore-checksums
-      - build_install_cli
 
   install_deps-linux:
     steps:
@@ -205,16 +202,12 @@ jobs:
       - save_cache:
           key: npm-v1-{{ .Branch }}-{{ arch }}-{{ checksum "package-lock.json" }}
           paths:
-            - ~/.npm
-            - node_modules
-      - save_cache:
-          key: *npm_cache_key
-          paths:
             - node_modules
             - ~/.npm
             - ~/.cache
             - ~/AppData/Local/npm-cache
             - ~/AppData/Local/npm
+      - build_install_cli
       - test-<< parameters.os >>
 
   # Tests the output of the publication build -- must be separate for the playwright executor
