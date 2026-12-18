@@ -59,6 +59,10 @@ async function runCoordinator() {
         // Inherit stdio so you still see live Eleventy & GC logs in real time,
         // plus 'ipc' so the worker can send back the final JSON metrics.
         stdio: ['inherit', 'inherit', 'inherit', 'ipc'],
+        env: {
+          ...process.env,
+          QUIRE_ENABLE_PERFORMANCE_METRICS: true
+        }
       });
 
       let resultData = null;

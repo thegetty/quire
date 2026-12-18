@@ -332,7 +332,7 @@ export default async function (eleventyConfig) {
     return content
   })
 
-  if (process.env.QUIRE_ENABLE_PERFORMANCE_METRICS ? true : undefined === true) {
+  if (process.env?.QUIRE_ENABLE_PERFORMANCE_METRICS) {
     eleventyConfig.on('eleventy.after', async ({ runMode }) => {
       // Runs every time a build or preview rebuild completes
       Object.keys(eleventyConfig.globalData._quire_logging).forEach(key => {

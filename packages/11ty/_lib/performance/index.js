@@ -25,8 +25,7 @@ export function markPerformanceEnd (key, eleventyConfig) {
   performance.mark(`${key}End`)
   performance.measure(key, `${key}Start`, `${key}End`)
   const measure = performance.getEntriesByName(key)[0]
-
-  if (process.env.QUIRE_ENABLE_PERFORMANCE_METRICS ? true : undefined === false) {
+  if (!process.env?.QUIRE_ENABLE_PERFORMANCE_METRICS) {
     return
   }
 
