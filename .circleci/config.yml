@@ -181,7 +181,7 @@ jobs:
       - build_install_cli-<< parameters.os >>
       - restore_cache:
           keys:
-            - npm-v1-{{ .Branch }}-{{ arch }}-{{ checksum "package-lock.json" }}
+            - npm-v1-{{ .Branch }}-{{ arch }}-{{ checksum "package-lock.json" }}-{{ checksum "packages/11ty/package-lock.json" }}-{{ checksum "packages/cli/package-lock.json" }}
             - npm-v1-{{ .Branch }}-{{ arch }}-
             - npm-v1-
       - install_deps-<< parameters.os >>
@@ -195,7 +195,7 @@ jobs:
 
       # Save updated cache before running tests
       - save_cache:
-          key: npm-v1-{{ .Branch }}-{{ arch }}-{{ checksum "package-lock.json" }}
+          key: npm-v1-{{ .Branch }}-{{ arch }}-{{ checksum "package-lock.json" }}-{{ checksum "packages/11ty/package-lock.json" }}-{{ checksum "packages/cli/package-lock.json" }}
           paths:
             - node_modules
             - ~/.npm
