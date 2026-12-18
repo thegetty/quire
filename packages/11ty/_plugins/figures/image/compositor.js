@@ -31,10 +31,20 @@ class Layout {
   /**
    * @property #coordinates
    * @private
+   * @type {Object}
    *
    * Array of coordinates for gridding images
    **/
   #coordinates
+
+  /**
+   * @property #width
+   * @private
+   * @type {Number}
+   *
+   * Array of coordinates for gridding images
+   **/
+  #width
 
   /**
    * @function #scaleFittingLargest
@@ -89,6 +99,7 @@ class Layout {
       width: maxImageWidth
     } = this.#config
 
+    // TODO: DRY this down a little -- the scale + offset calculation is almost exactly copy-pasted
     // Scale the largest side to the item size and calculate the other dimension
     const { height: firstHeight, width: firstWidth } = this.#dimensions[0]
     const { height, width } = this.#scaleFittingLargest(firstHeight, firstWidth)
@@ -104,6 +115,7 @@ class Layout {
     const coordinates = [{ height, x: x + xOffset, y: y + yOffset, width }]
 
     // Iterate the remaining items and scale them similarly
+    let brokeLine = false
     for (let i = 1; i < this.#dimensions.length; i++) {
       const { height: firstHeight, width: firstWidth } = this.#dimensions[i]
 
@@ -114,6 +126,7 @@ class Layout {
         case (x + itemTileSize + rightMargin > maxImageWidth):
           x = leftMargin
           y += itemTileSize + itemGap
+          brokeLine = true
           break
 
         default:
@@ -128,7 +141,13 @@ class Layout {
       coordinates.push({ height, width, x: x + xOffset, y: y + yOffset })
     }
 
-    return coordinates
+    // Check for too-small grids and trim if necessary
+    let canvasWidth = maxImageWidth
+    if (!brokeLine) {
+      canvasWidth = coordinates.reduce((acc,cur) => acc + cur.width + itemGap, leftMargin) + rightMargin
+    }
+
+    return { coordinates, width: canvasWidth }
   }
 
   /**
@@ -141,7 +160,10 @@ class Layout {
   constructor (dimensions, config) {
     this.#config = config
     this.#dimensions = dimensions
-    this.#coordinates = this.#doLayout()
+
+    const {coordinates, width} = this.#doLayout()
+    this.#coordinates = coordinates
+    this.#width = width
   }
 
   /**
@@ -150,10 +172,10 @@ class Layout {
    * @property {Number} width
    **/
   get extents () {
-    const { bottomMargin, width } = this.#config
+    const { bottomMargin } = this.#config
     const height = Math.ceil(Math.max(...this.coordinates.map((coord) => coord.y + coord.height))) + bottomMargin
 
-    return { height, width }
+    return { height, width: this.#width }
   }
 
   get coordinates () {
