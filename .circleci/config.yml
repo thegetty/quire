@@ -41,8 +41,6 @@ executors:
       PUPPETEER_EXECUTABLE_PATH: 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 
 anchors:
-  - &npm_cache_key package-cache-{{ .Branch }}-{{ checksum "package-lock.json" }}-{{ .Environment.CACHE_VERSION }}
-
   - &os_param
     parameters:
       os:
@@ -180,9 +178,6 @@ jobs:
     executor: << parameters.os >>
     steps:
       - checkout
-      # - restore_cache:
-      #     keys:
-      #       - *npm_cache_key
       - build_install_cli-<< parameters.os >>
       - restore_cache:
           keys:
