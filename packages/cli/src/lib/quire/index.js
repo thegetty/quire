@@ -112,7 +112,7 @@ async function initStarter (starter, projectPath, options) {
    */
   const { quire11tyVersion, starterVersion } = await getVersionsFromStarter(projectPath)
   const quireVersion = await latest(options.quireVersion || quire11tyVersion)
-  setVersion(projectPath, quireVersion)
+  setVersion(projectPath, quireVersion, options)
 
   /**
    * Write quire-11ty, quire-cli, starter versions to the version file
@@ -159,7 +159,12 @@ async function installInProject(projectPath, quireVersion, options = {}) {
   const { quirePath } = options
   const quire11tyPackage = `${PACKAGE_NAME}@${quireVersion}`
 
-  console.debug(`[CLI:quire] installing ${quire11tyPackage} into ${projectPath}`)
+  if (!!options.quirePath) {
+    const fullpath = path.resolve(options.quirePath)
+    console.debug(`[CLI:quire] installing quire-11ty path ${fullpath} into ${projectPath}`)
+  } else {
+    console.debug(`[CLI:quire] installing ${quire11tyPackage} into ${projectPath}`)
+  }
 
   /**
    * Delete the starter project package configuration so that it can be replaced
@@ -279,10 +284,16 @@ async function remove(version) {
  * Sets the quire-11ty version for a project
  *
  * @param  {String}  version  a version identifier or distribution tag
+ * @param  {Object}  options  options passed from `quire new` command
  */
-function setVersion(projectPath, version) {
+function setVersion(projectPath, version, options) {
   const projectName = path.basename(projectPath)
-  console.info(`${projectName} set to use quire-11ty@${version}`)
+  if (!!options.quirePath) {
+    const fullpath = path.resolve(options.quirePath)
+    console.info(`${projectName} set to use quire-11ty from ${fullpath}`)
+  } else {
+    console.info(`${projectName} set to use quire-11ty@${version}`)
+  }
 }
 
 /**

@@ -39,7 +39,7 @@ export default function (eleventyConfig) {
     imageElement = figureModalLink({ content: imageElement, id })
 
     const captionElement = figureCaption({ caption, content: labelElement, credit })
-    const annotationsUIElement = !isSequence ? annotationsUI({ figure, lightbox: true }) : ''
+    const annotationsUIElement = !isSequence ? annotationsUI({ figure }) : ''
 
     return html`
       ${imageElement}
