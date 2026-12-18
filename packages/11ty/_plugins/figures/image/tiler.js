@@ -50,8 +50,22 @@ export default class Tiler {
 
     const outputPath = path.join(this.outputRoot, outputDir, name, this.tilesDir)
 
-    if (fs.existsSync(path.join(outputPath, 'info.json'))) {
+    const id = new URL(path.join(outputDir, name), this.baseURI).toString()
+    const infoPath = path.join(outputPath, 'info.json')
+
+    if (fs.existsSync(infoPath)) {
       if (this.debugLog) logger.debug(`skipping previously tiled image '${inputPath}'`)
+      /**
+       * Preview and build share the tile cache but may use different base
+       * URLs, so point a cached `info.json` at the current one.
+       */
+      const info = fs.readJsonSync(infoPath)
+      const idKey = '@id' in info ? '@id' : 'id'
+      const infoId = `${id}/${this.tilesDir}` // sharp appends the output directory name
+      if (info[idKey] !== infoId) {
+        info[idKey] = infoId
+        fs.writeJsonSync(infoPath, info, { spaces: 2 })
+      }
       return
     }
 
@@ -75,7 +89,7 @@ export default class Tiler {
     return sharp(imagePathOrBuf)
       .toFormat(format.output.replace('.', ''))
       .tile({
-        id: new URL(path.join(outputDir, name), this.baseURI).toString(),
+        id,
         layout: 'iiif',
         size: this.tileSize
       })

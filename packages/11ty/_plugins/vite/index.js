@@ -15,11 +15,16 @@ import path from 'node:path'
 export default function (eleventyConfig, { directoryConfig, publication }) {
   const { pathname } = publication
   const { inputDir, outputDir, publicDir } = directoryConfig
+  const resolvedPublicDir = publicDir ? path.resolve(publicDir) : false
 
   eleventyConfig.addPlugin(EleventyVitePlugin, {
     tempFolderName: '.11ty-vite',
     viteOptions: {
-      publicDir,
+      /**
+       * Resolve against the project, not the Vite `root`: during build the
+       * root is the temporary copy of the Eleventy output.
+       */
+      publicDir: resolvedPublicDir,
       /**
        * @see https://vitejs.dev/config/#build-options
        */
@@ -55,11 +60,14 @@ export default function (eleventyConfig, { directoryConfig, publication }) {
             copy({
               targets: [
                 {
-                  src: 'public/*',
-                  dest: outputDir
-                },
-                {
-                  src: path.posix.join(inputDir, '_assets', 'images', '*'),
+                  /**
+                   * Figure source images are not copied: pages use the IIIF
+                   * derivatives, and Vite bundles any image a page references.
+                   */
+                  src: [
+                    path.posix.join(inputDir, '_assets', 'images', '*'),
+                    '!' + path.posix.join(inputDir, '_assets', 'images', 'figures')
+                  ],
                   dest: path.posix.join(outputDir, '_assets', 'images')
                 },
                 {
@@ -112,4 +120,10 @@ export default function (eleventyConfig, { directoryConfig, publication }) {
       }
     }
   })
+
+  if (resolvedPublicDir) {
+    eleventyConfig.addPlugin(function skipPublicDirCopy (config) {
+      delete config.passthroughCopies[resolvedPublicDir]
+    })
+  }
 }

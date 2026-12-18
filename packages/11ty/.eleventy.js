@@ -62,7 +62,7 @@ const { error } = chalkFactory('eleventy config')
 
 const inputDir = process.env.ELEVENTY_INPUT || 'content'
 const outputDir = process.env.ELEVENTY_OUTPUT || '_site'
-const publicDir = process.env.ELEVENTY_ENV === 'production' ? 'public' : false // publicDir should be set explicitly to false in development
+const publicDir = 'public'
 const debugLog = process.env.QUIRE_DEBUG_LOG === true
 
 /**
@@ -289,7 +289,6 @@ export default async function (eleventyConfig) {
    * Copy static assets to the output directory
    * @see https://www.11ty.dev/docs/copy/
    */
-  if (process.env.ELEVENTY_ENV === 'production') eleventyConfig.addPassthroughCopy(publicDir)
   eleventyConfig.addPassthroughCopy(`${inputDir}/_assets`)
   eleventyConfig.addPassthroughCopy({ '_includes/web-components': '_assets/javascript' })
 
@@ -310,6 +309,7 @@ export default async function (eleventyConfig) {
   eleventyConfig.watchIgnores.add('_epub')
   eleventyConfig.watchIgnores.add('_pdf')
   eleventyConfig.watchIgnores.add('_temp')
+  eleventyConfig.watchIgnores.add(publicDir)
 
   /**
    * Suffix for template and directory specific data files
