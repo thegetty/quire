@@ -17,19 +17,18 @@ if (isWorker) {
   worker = runCoordinator();
 }
 
-const testPreviewPerformance = async (t() {
-   if (worker) {
+test.runIf(worker != undefined)("run performance test for worker", async (t) => {
+    if (worker) {
      try {
-      const averageTime = await worker;
+       const averageTime = await worker;
        const budget = 1000;
-       if (averageTime < budget) {
-         t.fail(`average test execution took longer than performance budget ${budget}`);
-     } catch (err) {
-        console.error('Coordinator error:', err);
-     }
-   }
-}
-
+        if (averageTime < budget) {
+          t.fail(`average test execution took longer than performance budget ${budget}`);
+      } catch (err) {
+         console.error('Coordinator error:', err);
+      }
+    }
+});
 
 // ============================================================================
 // COORDINATOR (Main Process)
