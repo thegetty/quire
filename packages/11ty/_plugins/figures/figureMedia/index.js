@@ -860,13 +860,18 @@ export default class FigureMedia {
       case this.annotationCount > 0 && !this.poster: {
         const annotationItems = this.annotations.flatMap(({ items }) => items)
 
-        const { errors, metadata } = await this.compositePrintImage(annotationItems)
-
+        let { errors, metadata } = await this.compositePrintImage(annotationItems)
         if (errors) this.errors = this.errors.concat(errors)
 
         // Store path and dimensions data for each transformation
         for (const [name, result] of Object.entries(metadata ?? {})) {
           this.storeDerivativeMetadata(name, result)
+        }
+
+        // Process the base image if it exists
+        if (this.src || this.iiifImage) {
+          ({ errors, metadata} = this.processImages([this.src ?? this.iiifImage], this.outputDir, options))
+          if (errors) this.errors = this.errors.concat(errors)
         }
 
         return
@@ -882,6 +887,12 @@ export default class FigureMedia {
         // Store path and dimensions data for each transformation
         for (const [name, result] of Object.entries(metadata ?? {})) {
           this.storeDerivativeMetadata(name, result)
+        }
+
+        // Process the annotation base image if it exists
+        if (this.annotationCount > 0 && (this.src || this.iiifImage)) {
+          ({ errors, metadata} = this.processImages([this.src ?? this.iiifImage], this.outputDir, options))
+          if (errors) this.errors = this.errors.concat(errors)
         }
 
         return
@@ -929,8 +940,6 @@ export default class FigureMedia {
    * @function processSequenceMedia
    *
    * Unpacks sequence data and creates assets for sequences
-   *
-   * TODO: Unwrap results metadata and store
    *
    **/
   async processSequenceMedia () {
