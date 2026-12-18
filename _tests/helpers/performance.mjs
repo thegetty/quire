@@ -5,6 +5,7 @@ import { getHeapStatistics } from 'node:v8';
 import { stripVTControlCharacters } from 'node:util';
 import Eleventy from '@11ty/eleventy';
 
+process.env.QUIRE_ENABLE_PERFORMANCE_METRICS=true; 
 
 const isWorker = process.argv.includes('--worker');
 const isBuild = process.argv.includes('--build');
