@@ -4,20 +4,32 @@ import { PerformanceObserver, constants } from 'node:perf_hooks';
 import { getHeapStatistics } from 'node:v8';
 import { stripVTControlCharacters } from 'node:util';
 import Eleventy from '@11ty/eleventy';
+import test from 'ava'
 
 const isWorker = process.argv.includes('--worker');
-
+let workPromise = undefined;
 if (isWorker) {
   runWorker().catch((err) => {
     console.error('Worker error:', err);
     process.exit(1);
   });
 } else {
-  runCoordinator().catch((err) => {
-    console.error('Coordinator error:', err);
-    process.exit(1);
-  });
+  worker = runCoordinator();
 }
+
+const testPreviewPerformance = async (t() {
+   if (worker) {
+     try {
+      const averageTime = await worker;
+       const budget = 1000;
+       if (averageTime < budget) {
+         t.fail(`average test execution took longer than performance budget ${budget}`);
+     } catch (err) {
+        console.error('Coordinator error:', err);
+     }
+   }
+}
+
 
 // ============================================================================
 // COORDINATOR (Main Process)
@@ -72,6 +84,8 @@ async function runCoordinator() {
   console.log('Profiling complete. Summary:');
   console.log(JSON.stringify(runInfo, null, 2));
   printComparisonTable(runInfo);
+
+  
   process.exit(0);
 }
 
@@ -219,13 +233,16 @@ function printComparisonTable(runInfo) {
     { label: 'GC Cycles', getValue: (r) => r.gc_count },
   ];
 
+  let totalTime = 0;
   for (const metric of summaryMetrics) {
     const row = { Metric: metric.label };
     runInfo.forEach((run, idx) => {
+      totalTime += run.elapsed_ms;
       row[`Run ${idx + 1}`] = metric.getValue(run);
     });
     tableRows.push(row);
   }
+  const averageTime = totalTime / tableRows.length;
 
   // 2. Add Eleventy PERF breakdown metrics
   for (const key of allPerfKeys) {
@@ -241,4 +258,5 @@ function printComparisonTable(runInfo) {
 
   console.log('\n=== Side-by-Side Run Comparison ===');
   console.table(tableRows);
+  return averageTime;
 }
