@@ -32,6 +32,7 @@
     "itemTileSize": 900,
     "leftMargin": 24,
     "rightMargin": 24,
+    "selectCount": 9,
     "topMargin": 24,
     "width": 1800
   },
