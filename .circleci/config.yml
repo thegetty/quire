@@ -116,25 +116,6 @@ commands:
 
   run_tests:
     steps:
-      - restore_cache:
-          keys:
-            - npm-v1-{{ .Branch }}-{{ arch }}-{{ checksum "package-lock.json" }}
-            - npm-v1-{{ .Branch }}-{{ arch }}-
-            - npm-v1-
-      - run:
-          name: Set git email
-          command: git config --global user.email quire@getty.edu
-      # Install test dependencies only
-      - run:
-          name: Install deps
-          command: npm install --ignore-scripts --foreground-scripts
-
-      # Save updated cache before running tests
-      - save_cache:
-          key: npm-v1-{{ .Branch }}-{{ arch }}-{{ checksum "package-lock.json" }}
-          paths:
-            - ~/.npm
-
       - run:
           name: Run integration tests
           command: mkdir -p reports && npm run test:integration
@@ -202,17 +183,38 @@ jobs:
     executor: << parameters.os >>
     steps:
       - checkout
+      # - restore_cache:
+      #     keys:
+      #       - *npm_cache_key
       - restore_cache:
           keys:
-            - *npm_cache_key
-      - build_install_cli-<< parameters.os >>
+            - npm-v1-{{ .Branch }}-{{ arch }}-{{ checksum "package-lock.json" }}
+            - npm-v1-{{ .Branch }}-{{ arch }}-
+            - npm-v1-
       - install_deps-<< parameters.os >>
+      - run:
+          name: Set git email
+          command: git config --global user.email quire@getty.edu
+      # Install test dependencies only
+      - run:
+          name: Install deps
+          command: npm install --ignore-scripts --foreground-scripts
+
+      # Save updated cache before running tests
+      - save_cache:
+          key: npm-v1-{{ .Branch }}-{{ arch }}-{{ checksum "package-lock.json" }}
+          paths:
+            - ~/.npm
+            - node_modules
+      - build_install_cli-<< parameters.os >>
       - save_cache:
           key: *npm_cache_key
           paths:
             - node_modules
             - ~/.npm
             - ~/.cache
+            - ~/AppData/Local/npm-cache
+            - ~/AppData/Local/npm
       - test-<< parameters.os >>
 
   # Tests the output of the publication build -- must be separate for the playwright executor
