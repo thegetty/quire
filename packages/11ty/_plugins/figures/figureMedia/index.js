@@ -548,8 +548,8 @@ export default class FigureMedia {
    *
    **/
   async compositePrintImage (images) {
-    const { dirs, transformations } = this.iiifConfig
-    const { imagesDir, inputRoot } = dirs
+    const { transformations } = this.iiifConfig
+
     switch (true) {
       case (this.annotations?.some((a) => a.input === 'checkbox')): {
         const items = this.annotations.flatMap((annotation) => annotation.items)
@@ -870,7 +870,7 @@ export default class FigureMedia {
 
         // Process the base image if it exists
         if (this.src || this.iiifImage) {
-          ({ errors, metadata} = this.processImages([this.src ?? this.iiifImage], this.outputDir, options))
+          ({ errors, metadata } = this.processImages([this.src ?? this.iiifImage], this.outputDir, options))
           if (errors) this.errors = this.errors.concat(errors)
         }
 
@@ -880,7 +880,7 @@ export default class FigureMedia {
       // Sequence or annotation with poster, process the poster
       case (this.annotationCount > 0 || this.isSequence) &&
             Boolean(this.poster): {
-        const { errors, metadata } = await this.processImages([this.poster], this.outputDir, options)
+        let { errors, metadata } = await this.processImages([this.poster], this.outputDir, options)
 
         if (errors) this.errors = this.errors.concat(errors)
 
@@ -891,7 +891,7 @@ export default class FigureMedia {
 
         // Process the annotation base image if it exists
         if (this.annotationCount > 0 && (this.src || this.iiifImage)) {
-          ({ errors, metadata} = this.processImages([this.src ?? this.iiifImage], this.outputDir, options))
+          ({ errors, metadata } = this.processImages([this.src ?? this.iiifImage], this.outputDir, options))
           if (errors) this.errors = this.errors.concat(errors)
         }
 

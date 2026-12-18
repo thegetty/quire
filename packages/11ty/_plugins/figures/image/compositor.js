@@ -144,7 +144,7 @@ class Layout {
     // Check for too-small grids and trim if necessary
     let canvasWidth = maxImageWidth
     if (!brokeLine) {
-      canvasWidth = coordinates.reduce((acc,cur) => acc + cur.width + itemGap, leftMargin) + rightMargin
+      canvasWidth = coordinates.reduce((acc, cur) => acc + cur.width + itemGap, leftMargin) + rightMargin
     }
 
     return { coordinates, width: canvasWidth }
@@ -161,7 +161,7 @@ class Layout {
     this.#config = config
     this.#dimensions = dimensions
 
-    const {coordinates, width} = this.#doLayout()
+    const { coordinates, width } = this.#doLayout()
     this.#coordinates = coordinates
     this.#width = width
   }

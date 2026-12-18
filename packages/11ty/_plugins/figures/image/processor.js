@@ -110,7 +110,7 @@ export default class ImageProcessor {
       }
     }
 
-    if (this.debugLog) logger.debug(`processing inputPath: ${inputPath}`)
+    if (this.debugLog) logger.debug(`processing inputPath: ${imagePath}`)
 
     if (transformations) {
       /**
@@ -144,7 +144,7 @@ export default class ImageProcessor {
 
     /**
      * Copy full file for use by downstream components
-     * 
+     *
      * TODO: Consider removal
      */
     const { base } = path.parse(inputPath)
