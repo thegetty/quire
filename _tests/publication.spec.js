@@ -11,7 +11,7 @@
  * 
  **/ 
 
-import { expect, test } from '@playwright/test'
+import { expect, takeSnapshot, test } from '@chromatic-com/playwright'
 import { JSDOM } from 'jsdom'
 import { readFile, readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -135,11 +135,12 @@ siteURLs = siteURLs.concat(loadSitemapUrls(path.join('_site-test','sitemap.xml')
 for (const url of siteURLs) {
   if (!url) continue
 
-  test(`${url} should have non-empty title, valid images`, async ({ page }) => {
+  test(`${url} should have non-empty title, valid images`, async ({ page }, testInfo ) => {
     await page.goto(url)
     await page.waitForLoadState('domcontentloaded')
     await expect.soft(page).toHaveTitle(/.{1,}/)
     await checkAllImgsOK(page)
     await checkCanvasPanelCanvasDims(page)
+    await takeSnapshot(page, url.split('/').at(-2), testInfo )
   })  
 }
