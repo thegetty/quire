@@ -160,7 +160,8 @@ async function installInProject(projectPath, quireVersion, options = {}) {
   const quire11tyPackage = `${PACKAGE_NAME}@${quireVersion}`
 
   if (!!options.quirePath) {
-    console.debug(`[CLI:quire] installing quire-11ty path ${options.quirePath} into ${projectPath}`)
+    const fullpath = path.resolve(options.quirePath)
+    console.debug(`[CLI:quire] installing quire-11ty path ${fullpath} into ${projectPath}`)
   } else {
     console.debug(`[CLI:quire] installing ${quire11tyPackage} into ${projectPath}`)
   }
@@ -288,7 +289,8 @@ async function remove(version) {
 function setVersion(projectPath, version, options) {
   const projectName = path.basename(projectPath)
   if (!!options.quirePath) {
-    console.info(`${projectName} set to use quire-11ty path ${options.quirePath}`)
+    const fullpath = path.resolve(options.quirePath)
+    console.info(`${projectName} set to use quire-11ty from ${fullpath}`)
   } else {
     console.info(`${projectName} set to use quire-11ty@${version}`)
   }
