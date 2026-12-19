@@ -97,3 +97,52 @@ test('epub transform should set accordion `details` to open and `summary` should
   const summary = accordion.querySelector('summary')
   t.is(summary.tabIndex, 0, '`summary` tag should have no tabIndex')
 })
+
+// Build a manifest from a publication stub so tests can vary only the publication fields
+const manifestFor = async (publication) => {
+  const eleventy = await initEleventyEnvironment({
+    config: {
+      epub: { defaultCoverImage: 'test-default.png', outputDir: '_epub' },
+      figures: { imageDir: '/_assets/images' },
+      pageTitle: { labelDivider: '|' }
+    },
+    publication: {
+      title: 'Test Publication',
+      description: { full: 'Test Publication' },
+      pub_date: new Date('2022-12-01'),
+      promo_image: 'test.png',
+      ...publication
+    }
+  })
+
+  const content = '<main data-output-path="test.html"><img src="/_assets/test.jpg"></main>'
+  const collections = { epub: [{ path: 'test.md', outputPath: 'test.html', data: { title: 'Test Page' } }] }
+
+  await eleventy.toJSON()
+  const eleventyConfig = eleventy.writer.userConfig
+  transform.call({ outputPath: 'test.html' }, eleventyConfig, collections, content)
+
+  return manifestFactory(eleventyConfig)
+}
+
+// Parse text the way an XML consumer of package.opf would; JSDOM throws on malformed XML
+const parseXMLText = (text) => new JSDOM(`<root>${text}</root>`, { contentType: 'text/xml' }).window.document.documentElement.textContent
+
+test('Manifest factory should escape XML special characters in text the EPUB library prints into package.opf', async (t) => {
+  const manifest = await manifestFor({
+    subtitle: 'Art & Science <Draft>',
+    copyright: 'Copyright Smith & Sons',
+    contributor: [{ type: 'primary', full_name: 'Smith & Jones' }]
+  })
+
+  t.is(parseXMLText(manifest.title), 'Test Publication: Art & Science <Draft>')
+  t.is(parseXMLText(manifest.rights), 'Copyright Smith & Sons')
+  t.is(parseXMLText(manifest.creators[0].name), 'Smith & Jones')
+})
+
+test('Manifest factory should keep existing character references so they are not double escaped', async (t) => {
+  const manifest = await manifestFor({ subtitle: 'Art &#38; Science' })
+
+  t.is(manifest.title, 'Test Publication: Art &#38; Science')
+  t.is(parseXMLText(manifest.title), 'Test Publication: Art & Science')
+})

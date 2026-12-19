@@ -6,6 +6,21 @@ import path from 'node:path'
 const logger = chalkFactory('_plugins:epub:manifest')
 
 /**
+ * Escape XML special characters in text that the EPUB library writes
+ * into package.opf unescaped. Existing character references are kept.
+ *
+ * @param  {String} value
+ * @return {String}
+ */
+const escapeXML = (value) => {
+  if (typeof value !== 'string') return value
+  return value
+    .replace(/&(?!(?:#\d+|#x[0-9a-f]+|amp|lt|gt|quot|apos);)/gi, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+}
+
+/**
  * Returns publication.yaml data as JSON for the EPUB generation library
  *
  * @param  {Object} publication
@@ -42,7 +57,7 @@ export default (eleventyConfig) => {
     return contributors.map(({ first_name, full_name, last_name, role }) => {
       const name = full_name || `${first_name} ${last_name}`
       const item = {
-        name,
+        name: escapeXML(name),
         role: `${role || 'aut'}`
       }
 
@@ -156,7 +171,7 @@ export default (eleventyConfig) => {
       'https://schema.org',
       'https://www.w3.org/ns/pub-context'
     ],
-    accessibilitySummary,
+    accessibilitySummary: escapeXML(accessibilitySummary),
     accessMode,
     accessModeSufficient,
     accessibilityFeature,
@@ -171,8 +186,8 @@ export default (eleventyConfig) => {
     publisher: publisherNameAndLocations(),
     readingOrder: readingOrder.sort(sortByKeys(['url'])),
     resources,
-    rights: copyright,
-    title: pubTitle(),
+    rights: escapeXML(copyright),
+    title: escapeXML(pubTitle()),
     type: 'Book'
   }
 }
