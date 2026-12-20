@@ -1,4 +1,4 @@
-import { JSDOM } from 'jsdom'
+import { JSDOM } from '../dom.js'
 import chalkFactory from '#lib/chalk/index.js'
 import filterOutputs from '../filter.js'
 import truncate from '#lib/truncate/index.js'

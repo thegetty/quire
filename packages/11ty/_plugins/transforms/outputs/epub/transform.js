@@ -1,8 +1,10 @@
-import { JSDOM } from 'jsdom'
+import { JSDOM } from '../dom.js'
 import filterOutputs from '../filter.js'
 import layout from './layout.js'
 import path from 'node:path'
 import writer from './writer.js'
+
+const OPEN_ACCORDION_MARKER = 'data-epub-accordion-open'
 
 /**
  * Content transforms for EPUB output
@@ -173,9 +175,12 @@ export default function (eleventyConfig, collections, content, returnTransformed
 
   /**
    * Set accordions to open and ensure they don't carry `tabindex` attributes
+   *
+   * `open` is added after serializing, because setting it on the
+   * element makes JSDOM queue a timer that keeps the document in memory.
    **/
   body.querySelectorAll('details.accordion-section').forEach((details) => {
-    details.open = true
+    details.setAttribute(OPEN_ACCORDION_MARKER, '')
   })
 
   body.querySelectorAll('summary.accordion-section__heading').forEach((summary) => {
@@ -190,7 +195,9 @@ export default function (eleventyConfig, collections, content, returnTransformed
 
   const serializer = new window.XMLSerializer()
   slugifyIds(document)
-  const xml = serializer.serializeToString(body)
+  const xml = serializer
+    .serializeToString(body)
+    .replaceAll(`${OPEN_ACCORDION_MARKER}=""`, 'open="open"')
 
   epubContent = layout({ body: xml, language, title })
 
