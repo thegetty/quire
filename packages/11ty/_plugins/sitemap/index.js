@@ -18,7 +18,7 @@ export default async function (eleventyConfig, collections) {
   })
 
   eleventyConfig.on('eleventy.after', async () => {
-    markPerformanceStart('SitemapGeneration')
+    const performanceMark = markPerformanceStart('SitemapGeneration')
     // Ensure the page's canonical URL is used so pub pathname is preserved
     const urls = collections.html.map(p => {
       return { ...p, url: p.data.canonicalURL }
@@ -29,6 +29,6 @@ export default async function (eleventyConfig, collections) {
     const outputPath = path.join(publicDir || outputDir, 'sitemap.xml')
 
     fs.writeFileSync(outputPath, sitemap)
-    markPerformanceEnd('SitemapGeneration', eleventyConfig)
+    markPerformanceEnd(eleventyConfig, performanceMark)
   })
 }

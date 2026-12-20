@@ -322,21 +322,31 @@ export default async function (eleventyConfig) {
 
   const { pathname } = globalData.publication
 
+  /**
+   * Transforms for different pages can run concurrently,
+   * so each page's start mark is kept by its output path
+   */
+  const transformMarks = new Map()
+
   eleventyConfig.addTransform('before-transforms', async function (content) {
-    markPerformanceStart('transforms')
+    const performanceMark = markPerformanceStart('transforms')
+    if (performanceMark) transformMarks.set(this.outputPath, performanceMark)
     return content
   })
 
   eleventyConfig.addTransform('after-transforms', async function (content) {
-    markPerformanceEnd('transforms', eleventyConfig)
+    markPerformanceEnd(eleventyConfig, transformMarks.get(this.outputPath))
+    transformMarks.delete(this.outputPath)
     return content
   })
 
   if (process.env?.QUIRE_ENABLE_PERFORMANCE_METRICS) {
     eleventyConfig.on('eleventy.after', async ({ runMode }) => {
       // Runs every time a build or preview rebuild completes
-      Object.keys(eleventyConfig.globalData._quire_logging).forEach(key => {
-        const values = eleventyConfig.globalData._quire_logging[key]
+      const logging = eleventyConfig.globalData._quire_logging ?? {}
+      eleventyConfig.globalData._quire_logging = {}
+      Object.keys(logging).forEach(key => {
+        const values = logging[key]
         logger.info(`PERF: ${key} (ran ${values.length}) for a total of ${values.reduce((accumulator, current) => Number(accumulator) + Number(current), 0).toFixed(3)}`)
       })
     })

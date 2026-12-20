@@ -17,7 +17,7 @@ export default function (eleventyConfig) {
   const tableOfContentsItem = eleventyConfig.getFilter('tableOfContentsItem')
 
   return function (params) {
-    markPerformanceStart('MenuGeneration')
+    const performanceMark = markPerformanceStart('MenuGeneration')
     const { collection, currentPageUrl, key, presentation } = params
 
     const sectionNavigation = eleventyNavigation(collection, key)
@@ -48,7 +48,7 @@ export default function (eleventyConfig) {
       `
     }
 
-    markPerformanceEnd('MenuGeneration', eleventyConfig)
+    markPerformanceEnd(eleventyConfig, performanceMark)
 
     return html`
       <nav class="table-of-contents menu-list">

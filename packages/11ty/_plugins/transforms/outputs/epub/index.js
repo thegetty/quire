@@ -26,7 +26,7 @@ export default (eleventyConfig, collections) => {
    * Write publication JSON and copy assets
    */
   eleventyConfig.on('eleventy.after', () => {
-    markPerformanceStart('EPubGeneration')
+    const performanceMark = markPerformanceStart('EPubGeneration')
     const manifest = manifestFactory(eleventyConfig)
     write('manifest.json', JSON.stringify(manifest))
 
@@ -109,9 +109,9 @@ export default (eleventyConfig, collections) => {
 
       try {
         fs.copySync(srcPath, destPath)
-        markPerformanceEnd('EPubGeneration', eleventyConfig)
+        markPerformanceEnd(eleventyConfig, performanceMark)
       } catch (err) {
-        markPerformanceEnd('EPubGeneration', eleventyConfig)
+        markPerformanceEnd(eleventyConfig, performanceMark)
         console.error(err)
         process.exit(1)
       }

@@ -13,14 +13,14 @@ export default function (eleventyConfig) {
    * @return     {String}  transformed content
    */
   return async function (content) {
-    markPerformanceStart('HtmlFormatting')
+    const performanceMark = markPerformanceStart('HtmlFormatting')
     let result
     try {
       result = await prettier.format(content, { filepath: this.outputPath })
     } catch (error) {
       logger.error(`Eleventy transform error formatting output for ${this.outputPath}.\n${error}`)
     }
-    markPerformanceEnd('HtmlFormatting', eleventyConfig)
+    markPerformanceEnd(eleventyConfig, performanceMark)
     return result || content
   }
 }

@@ -15,7 +15,7 @@ const logger = chalkFactory('pdf:transform')
  * @return     {Array}   The transformed content string
  */
 export default function (eleventyConfig, collections, content) {
-  markPerformanceStart('PDFTransform')
+  const performanceMark = markPerformanceStart('PDFTransform')
   const pageTitle = eleventyConfig.getFilter('pageTitle')
   const slugify = eleventyConfig.getFilter('slugify')
   const citation = eleventyConfig.getFilter('citation')
@@ -299,7 +299,7 @@ export default function (eleventyConfig, collections, content) {
     writeOutput(collections.pdf)
   }
 
-  markPerformanceEnd('PDFTransform', eleventyConfig)
+  markPerformanceEnd(eleventyConfig, performanceMark)
 
   // Return unmodified `content`
   return content

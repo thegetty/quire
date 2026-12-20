@@ -8,7 +8,7 @@ import { markPerformanceStart, markPerformanceEnd } from '#lib/performance/index
  * Content transforms for html output
  */
 export default function (eleventyConfig, collections, content) {
-  markPerformanceStart('HtmlGeneration')
+  const performanceMark = markPerformanceStart('HtmlGeneration')
   const slugifyIds = eleventyConfig.getFilter('slugifyIds')
   /**
    * Remove pages excluded from this output type
@@ -31,6 +31,6 @@ export default function (eleventyConfig, collections, content) {
     content = dom.serialize()
   }
 
-  markPerformanceEnd('HtmlGeneration', eleventyConfig)
+  markPerformanceEnd(eleventyConfig, performanceMark)
   return content
 }

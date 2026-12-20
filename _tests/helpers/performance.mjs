@@ -97,8 +97,14 @@ async function runCoordinator() {
   console.log('Profiling complete. Summary:');
   let averageTime = printComparisonTable(runInfo);
 
+  if (budget) {
+    const status = averageTime > budget ? 'FAIL' : 'PASS';
+    const percent = ((averageTime / budget) * 100).toFixed(0);
+    console.log(`Budget: ${budget} ms | Mean: ${averageTime.toFixed(3)} ms | ${status} (${percent}% of budget)`);
+  }
+
   if (budget && averageTime > budget) {
-    console.error(`Average Execution time (${averageTime}) is over time budget ${budget}`)
+    console.error(`Average Execution time (${averageTime.toFixed(3)} ms) is over time budget ${budget} ms`)
     process.exit(9);
   }
   
@@ -272,56 +278,71 @@ async function runEleventy(runBuild) {
 
 /**
  * Prints out the full comparison table and summarizes the average output time
- * 
- * @param {Array} runInfo 
- * 
- * @returns {Float} the average time
+ *
+ * Each row is one metric, with its unit in the label and plain numbers in the
+ * cells, followed by the mean, min, max, and spread ((max - min) / mean) across
+ * runs. Eleventy PERF steps are sorted slowest first, each followed by a row
+ * with its call count. A run without a value is left blank and out of that
+ * row's statistics.
+ *
+ * @param {Array} runInfo
+ *
+ * @returns {Number} the average elapsed time of a run, in ms
  */
 function printComparisonTable(runInfo) {
-  const toMB = (bytes) => `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+  const MB = 1024 * 1024;
+  const round = (value, decimals) => Number(value.toFixed(decimals));
 
-  // Collect all unique PERF metric names across every run
-  const allPerfKeys = Array.from(
+  /**
+   * @param {Array<Number|undefined>} values - one value per run
+   * @param {Number} decimals
+   * @returns {Object} table row: Run 1..n, Mean, Min, Max, Spread %
+   */
+  const statsRow = (values, decimals) => {
+    const row = {};
+    values.forEach((value, idx) => {
+      if (value !== undefined) row[`Run ${idx + 1}`] = round(value, decimals);
+    });
+    const present = values.filter((value) => value !== undefined);
+    const mean = present.reduce((sum, value) => sum + value, 0) / present.length;
+    const min = Math.min(...present);
+    const max = Math.max(...present);
+    row.Mean = round(mean, decimals);
+    row.Min = round(min, decimals);
+    row.Max = round(max, decimals);
+    row['Spread %'] = mean ? round(((max - min) / mean) * 100, 1) : 0;
+    return { row, mean };
+  };
+
+  const rows = {};
+
+  // 1. Top-level summary metrics
+  const elapsed = statsRow(runInfo.map((run) => parseFloat(run.elapsed_ms)), 2);
+  rows['Elapsed (ms)'] = elapsed.row;
+  rows['Initial Heap (MB)'] = statsRow(runInfo.map((run) => run.initial_heap / MB), 2).row;
+  rows['Post-Run Heap (MB)'] = statsRow(runInfo.map((run) => run.post_heap / MB), 2).row;
+  rows['Net Heap Delta (MB)'] = statsRow(runInfo.map((run) => run.used_heap_size / MB), 2).row;
+  rows['GC Cycles'] = statsRow(runInfo.map((run) => run.gc_count), 0).row;
+
+  // 2. Eleventy PERF breakdown, slowest step first
+  const perfKeys = Array.from(
     new Set(runInfo.flatMap((run) => Object.keys(run.details || {})))
-  ).sort();
+  );
+  const perfSteps = perfKeys
+    .map((key) => ({
+      key,
+      duration: statsRow(runInfo.map((run) => run.details?.[key]?.duration_ms), 2),
+      calls: statsRow(runInfo.map((run) => run.details?.[key]?.count), 0),
+    }))
+    .sort((a, b) => b.duration.mean - a.duration.mean);
 
-  const tableRows = [];
-
-  // 1. Add top-level summary metrics
-  const summaryMetrics = [
-    { label: 'Total Elapsed', getValue: (r) => `${r.elapsed_ms} ms` },
-    { label: 'Initial Heap', getValue: (r) => toMB(r.initial_heap) },
-    { label: 'Post-Run Heap', getValue: (r) => toMB(r.post_heap) },
-    { label: 'Net Heap Delta', getValue: (r) => toMB(r.used_heap_size) },
-    { label: 'GC Cycles', getValue: (r) => r.gc_count },
-  ];
-
-  let totalTime = 0;
-  for (const metric of summaryMetrics) {
-    const row = { Metric: metric.label };
-    runInfo.forEach((run, idx) => {
-      totalTime += parseFloat(run.elapsed_ms);
-      row[`Run ${idx + 1}`] = metric.getValue(run);
-    });
-    tableRows.push(row);
-  }
-  let averageTime = totalTime / parseFloat(tableRows.length);
-
-  // 2. Add Eleventy PERF breakdown metrics
-  for (const key of allPerfKeys) {
-    const row = { Metric: `PERF: ${key}` };
-    runInfo.forEach((run, idx) => {
-      const detail = run.details?.[key];
-      row[`Run ${idx + 1}`] = detail
-        ? `${detail.duration_ms.toFixed(2)}ms (${detail.count}x)`
-        : '—';
-    });
-    tableRows.push(row);
+  for (const { key, duration, calls } of perfSteps) {
+    rows[`PERF ${key} (ms)`] = duration.row;
+    rows[`PERF ${key} (calls)`] = calls.row;
   }
 
   console.log('\n=== Side-by-Side Run Comparison ===');
-  console.table(tableRows);
-  averageTime = averageTime.toFixed(3)
-  console.log(`Average Execution Time: ${averageTime} ms`)
-  return averageTime;
+  console.table(rows);
+  console.log(`Average Execution Time: ${elapsed.mean.toFixed(3)} ms`)
+  return elapsed.mean;
 }

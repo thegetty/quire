@@ -35,7 +35,7 @@ export default function (eleventyConfig) {
    * @param  {Object} collection collections.pdf with `sectionElement` and `coverPageData`
    */
   return async (collection) => {
-    markPerformanceStart('PDFGeneration')
+    const performanceMark = markPerformanceStart('PDFGeneration')
     const publicationHtml = await eleventyConfig.javascript.shortcodes.renderFile(pdfTemplatePath, { pages: collection, publication }, 'liquid')
 
     const coversMarkups = collection.filter(collex => collex.coverPageData).map((collex) => collex.coverPageData)
@@ -78,6 +78,6 @@ export default function (eleventyConfig) {
     } catch (error) {
       logger.error(`Eleventy transform for PDF error compiling SASS. Error message: ${error}`)
     }
-    markPerformanceEnd('PDFGeneration', eleventyConfig)
+    markPerformanceEnd(eleventyConfig, performanceMark)
   }
 }

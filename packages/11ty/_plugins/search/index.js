@@ -23,7 +23,7 @@ export default async function (eleventyConfig, collections, {
   searchIndexDir = SEARCH_INDEX_DIR
 } = {}) {
   if (eleventyConfig.globalData.config?.searchEnabled === false) return
-  markPerformanceStart('SearchIndexInit')
+  const searchIndexInitMark = markPerformanceStart('SearchIndexInit')
   /**
    * Create a new search index.
    */
@@ -31,10 +31,10 @@ export default async function (eleventyConfig, collections, {
     excludeSelectors
   })
   await index.create()
-  markPerformanceEnd('SearchIndexInit', eleventyConfig)
+  markPerformanceEnd(eleventyConfig, searchIndexInitMark)
   eleventyConfig.on('eleventy.after', async ({ results }) => {
     const { outputDir, publicDir } = eleventyConfig.globalData.directoryConfig
-    markPerformanceStart('SearchIndexCreate')
+    const searchIndexCreateMark = markPerformanceStart('SearchIndexCreate')
 
     /**
      * Adds each results HTML content to the search index.
@@ -60,6 +60,6 @@ export default async function (eleventyConfig, collections, {
      */
     const outputPath = path.join(publicDir || outputDir, searchIndexDir)
     await index.write(outputPath)
-    markPerformanceEnd('SearchIndexCreate', eleventyConfig)
+    markPerformanceEnd(eleventyConfig, searchIndexCreateMark)
   })
 }

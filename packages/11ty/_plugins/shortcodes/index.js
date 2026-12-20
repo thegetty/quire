@@ -14,7 +14,7 @@ import { markPerformanceStart, markPerformanceEnd } from '#lib/performance/index
 
 export default function (eleventyConfig, collections, options) {
   const { addShortcode, addPairedShortcode } = shortcodeFactory(eleventyConfig, collections)
-  markPerformanceStart('ShortCodeProcessing')
+  const performanceMark = markPerformanceStart('ShortCodeProcessing')
 
   addPairedShortcode('accordion', accordion)
   addComponentTag(eleventyConfig, 'ref', ref)
@@ -27,5 +27,5 @@ export default function (eleventyConfig, collections, options) {
   addShortcode('title', title)
   addShortcode('tombstone', tombstone)
 
-  markPerformanceEnd('ShortCodeProcessing', eleventyConfig)
+  markPerformanceEnd(eleventyConfig, performanceMark)
 }
