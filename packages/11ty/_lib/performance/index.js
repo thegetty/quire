@@ -15,12 +15,6 @@ export function markPerformanceStart (key) {
     return
   }
   return new PerformanceMark(key)
-
-  // we could use this instead...
-  // const bench = eleventyConfig.benchmarkManager.get("Quire");
-  // const customTask = bench.get(key)
-  // customTask.before()
-  // return customTask
 }
 
 /**

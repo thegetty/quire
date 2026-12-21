@@ -4,9 +4,15 @@ import { markPerformanceStart, markPerformanceEnd } from '#lib/performance/index
 
 const logger = chalkFactory('transforms:format')
 
+/**
+ * A wrapper function for the format transformer to allow us to inject the eleventyConfig into the transformer and enable performance logging
+ *
+ * @param   {Object} eleventyConfig - the Eleventy Config object
+ * @returns {string} - the content
+ */
 export default function (eleventyConfig) {
   /**
-   * An Eleventy transform function to format ouput HTML using Prettier
+   * An Eleventy transform function to format output HTML using Prettier
    * @see https://prettier.io/docs/en/api.html
    *
    * @param      {String}  content
