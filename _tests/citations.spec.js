@@ -139,3 +139,46 @@ test.describe('Pop-up citations', () => {
     }
   })
 })
+
+test.describe('Bibliography page', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(bibliographyPage)
+    await page.waitForLoadState('domcontentloaded')
+  })
+
+  test('All works in references.yaml should appear in Bibliography', async ({ page }) => {
+    const md = new MarkdownIt()
+    const data = readFileSync(path.join('test-publication', 'content', '_data', 'references.yaml'))
+    const references = yaml.load(data)
+
+    const fullReferencesEntries = references?.entries?.map((entry) => entry.full) ?? []
+    const normalizedFullReferencesEntries = fullReferencesEntries.map((citation) =>
+      normalizeHTMLString(md.renderInline(citation))
+    )
+
+    const bibliographyEntries = await page
+      .locator('.quire-page__content__references > dl > dd')
+      .all()
+    const bibliographyEntriesHTML = await Promise.all(
+      bibliographyEntries.map((bibliographyEntry) => bibliographyEntry.innerHTML())
+    )
+    const normalizedBibliographyEntries = new Set(
+      bibliographyEntriesHTML.map((html) => normalizeHTMLString(html))
+    )
+
+    for (let normalizedFullReferencesEntry of normalizedFullReferencesEntries) {
+      expect(normalizedBibliographyEntries.has(normalizedFullReferencesEntry)).toBeTruthy()
+    }
+  })
+
+  test('Bibliography entries should be sorted alphabetically', async ({ page }) => {
+    const bibliographyEntries = await page
+      .locator('.quire-page__content__references > dl > dt')
+      .all()
+    const bibliographyEntriesText = await Promise.all(
+      bibliographyEntries.map((bibliographyEntry) => bibliographyEntry.innerText())
+    )
+    const sortedBibliographyEntriesText = bibliographyEntriesText.toSorted()
+    expect(bibliographyEntriesText).toEqual(sortedBibliographyEntriesText)
+  })
+})
