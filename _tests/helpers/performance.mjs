@@ -4,7 +4,7 @@ import { PerformanceObserver, constants } from 'node:perf_hooks';
 import { GCProfiler, getHeapStatistics } from 'node:v8';
 import { stripVTControlCharacters } from 'node:util';
 import Eleventy from '@11ty/eleventy';
-
+import fs from "node:fs"
 process.env.QUIRE_ENABLE_PERFORMANCE_METRICS=true; 
 
 const isWorker = process.argv.includes('--worker');
@@ -398,5 +398,14 @@ function printComparisonTable(runInfo) {
   console.log('\n=== Side-by-Side Run Comparison ===');
   console.table(rows);
   console.log(`Average Execution Time: ${elapsed.mean.toFixed(3)} ms`)
+  let mode = 'preview';
+  if (isBuild) {
+    mode = 'build';
+  }
+    try {
+      fs.writeFileSync(`Quire_perf_${mode}_${performance.now()}.json`, JSON.stringify(rows, null, 2), 'utf8')
+    } catch (e) {
+      logger.error(`Error writing out performance log data ${e}}`)
+    }
   return elapsed.mean;
 }

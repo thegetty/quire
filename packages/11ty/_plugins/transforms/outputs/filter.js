@@ -1,7 +1,7 @@
 /**
  * Remove elements that should not be rendered in the provided output type
  *
- * @param  {Object} element HTML elmeent
+ * @param  {Object} element HTML element
  * @param  {String} output  pdf, epub, html
  */
 export default function (element, output) {
