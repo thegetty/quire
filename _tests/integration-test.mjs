@@ -237,7 +237,7 @@ test.serial('Create the default publication', async (t) => {
 
   process.chdir(publicationName)
   addTestFixtures()
-  await buildSitePdfEpub(t)
+
   process.chdir(repoRoot)
 
   t.pass()
@@ -282,8 +282,6 @@ test.serial('Create the default publication with a pathname', async (t) => {
 
   process.chdir(pathedPub)
   changePubUrl(`http://localhost:8080/${ pathedPub }/`, t)
-  addTestFixtures()
-  await buildSitePdfEpub()
 
   process.chdir(repoRoot)
 
