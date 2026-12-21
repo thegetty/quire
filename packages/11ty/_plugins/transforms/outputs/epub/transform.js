@@ -175,11 +175,10 @@ export default function (eleventyConfig, collections, content, returnTransformed
 
   /**
    * Set accordions to open and ensure they don't carry `tabindex` attributes
-   *
-   * `open` is added after serializing, because setting it on the
-   * element makes JSDOM queue a timer that keeps the document in memory.
    **/
   body.querySelectorAll('details.accordion-section').forEach((details) => {
+    // `open` is added after serializing, because setting it on the
+    // element makes JSDOM queue a timer that keeps the document in memory.
     details.setAttribute(OPEN_ACCORDION_MARKER, '')
   })
 
@@ -197,6 +196,7 @@ export default function (eleventyConfig, collections, content, returnTransformed
   slugifyIds(document)
   const xml = serializer
     .serializeToString(body)
+    // restoring the proper 'open' attribute
     .replaceAll(`${OPEN_ACCORDION_MARKER}=""`, 'open="open"')
 
   epubContent = layout({ body: xml, language, title })
