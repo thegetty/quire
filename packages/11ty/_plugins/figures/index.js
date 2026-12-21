@@ -2,6 +2,7 @@ import FigureMediaFactory from './figureMedia/factory.js'
 import chalkFactory from '#lib/chalk/index.js'
 import iiifConfig from './iiif/config.js'
 import slugify from '@sindresorhus/slugify'
+import { markPerformanceStart, markPerformanceEnd } from '#lib/performance/index.js'
 
 const logger = chalkFactory('Figures', process.env.QUIRE_DEBUG_LOG ?? 'info')
 
@@ -19,6 +20,7 @@ const logger = chalkFactory('Figures', process.env.QUIRE_DEBUG_LOG ?? 'info')
 const preparePublicationImages = (eleventyConfig) => {
   const { defaultCoverImage } = eleventyConfig.globalData.config.epub
   const { contributor, promo_image: promoImageData, publisher } = eleventyConfig.globalData.publication
+  markPerformanceStart('Figures')
 
   let publicationImages = []
   if (promoImageData) {
@@ -106,7 +108,7 @@ export default function (eleventyConfig, options) {
      */
     eleventyConfig.addGlobalData('iiifConfig', config)
     eleventyConfig.addGlobalData('figureMedia', allFigures.map(({ figure }) => figure.media()))
-
+    markPerformanceEnd('Figures', eleventyConfig)
     logger.info('Processing complete')
   })
 }

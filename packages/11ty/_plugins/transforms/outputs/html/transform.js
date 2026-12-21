@@ -2,11 +2,13 @@ import { JSDOM } from 'jsdom'
 import filterOutputs from '../filter.js'
 import path from 'node:path'
 import registerWebComponents from './web-components.js'
+import { markPerformanceStart, markPerformanceEnd } from '#lib/performance/index.js'
 
 /**
  * Content transforms for html output
  */
 export default function (eleventyConfig, collections, content) {
+  markPerformanceStart('HtmlGeneration')
   const slugifyIds = eleventyConfig.getFilter('slugifyIds')
   /**
    * Remove pages excluded from this output type
@@ -29,5 +31,6 @@ export default function (eleventyConfig, collections, content) {
     content = dom.serialize()
   }
 
+  markPerformanceEnd('HtmlGeneration', eleventyConfig)
   return content
 }

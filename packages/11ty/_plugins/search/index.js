@@ -1,6 +1,6 @@
 import SearchIndex from './search.js'
 import path from 'node:path'
-
+import { markPerformanceStart, markPerformanceEnd } from '#lib/performance/index.js'
 const SEARCH_INDEX_DIR = '_search'
 
 /**
@@ -23,7 +23,7 @@ export default async function (eleventyConfig, collections, {
   searchIndexDir = SEARCH_INDEX_DIR
 } = {}) {
   if (eleventyConfig.globalData.config?.searchEnabled === false) return
-
+  markPerformanceStart('SearchIndexInit')
   /**
    * Create a new search index.
    */
@@ -31,9 +31,10 @@ export default async function (eleventyConfig, collections, {
     excludeSelectors
   })
   await index.create()
-
+  markPerformanceEnd('SearchIndexInit', eleventyConfig)
   eleventyConfig.on('eleventy.after', async ({ results }) => {
     const { outputDir, publicDir } = eleventyConfig.globalData.directoryConfig
+    markPerformanceStart('SearchIndexCreate')
 
     /**
      * Adds each results HTML content to the search index.
@@ -59,5 +60,6 @@ export default async function (eleventyConfig, collections, {
      */
     const outputPath = path.join(publicDir || outputDir, searchIndexDir)
     await index.write(outputPath)
+    markPerformanceEnd('SearchIndexCreate', eleventyConfig)
   })
 }
