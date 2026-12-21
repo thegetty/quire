@@ -3,7 +3,7 @@ import chalkFactory from '#lib/chalk/index.js'
 import iiifConfig from './iiif/config.js'
 import slugify from '@sindresorhus/slugify'
 
-const logger = chalkFactory('Figures', 'DEBUG')
+const logger = chalkFactory('Figures', process.env.QUIRE_DEBUG_LOG ?? 'info')
 
 /**
  * @function preparePublicationImages
