@@ -1,7 +1,7 @@
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { PerformanceObserver, constants } from 'node:perf_hooks';
-import { getHeapStatistics } from 'node:v8';
+import { GCProfiler, getHeapStatistics } from 'node:v8';
 import { stripVTControlCharacters } from 'node:util';
 import Eleventy from '@11ty/eleventy';
 
@@ -118,18 +118,26 @@ async function runCoordinator() {
  * 
  */
 async function runWorker() {
-  const { obs, gcCount } = setupPerformanceObserver();
+  const obs = setupPerformanceObserver();
+  const gcProfiler = new GCProfiler();
 
   // Intercept stdout inside the worker to capture Eleventy's PERF logs
   const perfLogs = getPerformanceLogsFromConsole();
   const initialHeap = getHeapStatistics();
   const start = performance.now();
+  gcProfiler.start();
 
   await runEleventy(isBuild);
 
+  const gcProfile = gcProfiler.stop();
   const elapsed = (performance.now() - start).toFixed(4);
   const postRunHeap = getHeapStatistics();
   obs.disconnect();
+
+  const gc = summarizeGarbageCollection(gcProfile, [
+    initialHeap.used_heap_size,
+    postRunHeap.used_heap_size,
+  ]);
 
   // Parse logs
   const details = parsePerformanceLogs(perfLogs);
@@ -142,13 +150,46 @@ async function runWorker() {
       initial_heap: initialHeap.used_heap_size,
       post_heap: postRunHeap.used_heap_size,
       used_heap_size: postRunHeap.used_heap_size - initialHeap.used_heap_size,
-      gc_count: gcCount,
+      peak_heap: gc.peakHeap,
+      gc_count: gc.total,
+      gc_major: gc.major,
+      gc_minor: gc.minor,
+      gc_incremental: gc.incremental,
       details,
     },
   });
 
   // Force-kill this child process immediately so lingering watchers/sockets don't hang
   process.exit(0);
+}
+
+/**
+ * Summarizes a V8 GC profile: collections by type and the peak heap used
+ *
+ * @param {Object} profile - result of `GCProfiler.stop()`
+ * @param {Array<Number>} heapSamples - other used heap sizes to include, in bytes
+ *
+ * @returns {Object} { total, major, minor, incremental, peakHeap }
+ */
+function summarizeGarbageCollection(profile, heapSamples = []) {
+  const kinds = {
+    MarkSweepCompact: 'major',
+    Scavenge: 'minor',
+    MinorMarkSweep: 'minor',
+    IncrementalMarking: 'incremental',
+  };
+  const summary = { total: 0, major: 0, minor: 0, incremental: 0, peakHeap: Math.max(...heapSamples) };
+
+  for (const { gcType, beforeGC, afterGC } of profile?.statistics ?? []) {
+    summary.total++;
+    if (kinds[gcType]) summary[kinds[gcType]]++;
+    summary.peakHeap = Math.max(
+      summary.peakHeap,
+      beforeGC.heapStatistics.usedHeapSize,
+      afterGC.heapStatistics.usedHeapSize
+    );
+  }
+  return summary;
 }
 
 /**
@@ -178,6 +219,9 @@ function parsePerformanceLogs(perfLogs) {
 /**
  * Sets up the Performance Observer
  * 
+ * Logs each garbage collection as it happens; counts for the run summary
+ * come from the GC profile in `runWorker`
+ *
  * @returns {PerformanceObserver} - the performance observer
  */
 function setupPerformanceObserver() {
@@ -208,7 +252,7 @@ function setupPerformanceObserver() {
   });
 
   obs.observe({ entryTypes: ['gc'] });
-  return { obs, gcCount };
+  return obs;
 }
 
 /**
@@ -282,8 +326,8 @@ async function runEleventy(runBuild) {
  * Each row is one metric, with its unit in the label and plain numbers in the
  * cells, followed by the mean, min, max, and spread ((max - min) / mean) across
  * runs. Eleventy PERF steps are sorted slowest first, each followed by a row
- * with its call count. A run without a value is left blank and out of that
- * row's statistics.
+ * with its call count unless the step ran exactly once in every run. A run
+ * without a value is left blank and out of that row's statistics.
  *
  * @param {Array} runInfo
  *
@@ -307,7 +351,8 @@ function printComparisonTable(runInfo) {
     const mean = present.reduce((sum, value) => sum + value, 0) / present.length;
     const min = Math.min(...present);
     const max = Math.max(...present);
-    row.Mean = round(mean, decimals);
+    // Whole-number rows (counts) still show a fractional mean
+    row.Mean = round(mean, Math.max(decimals, 1));
     row.Min = round(min, decimals);
     row.Max = round(max, decimals);
     row['Spread %'] = mean ? round(((max - min) / mean) * 100, 1) : 0;
@@ -322,23 +367,32 @@ function printComparisonTable(runInfo) {
   rows['Initial Heap (MB)'] = statsRow(runInfo.map((run) => run.initial_heap / MB), 2).row;
   rows['Post-Run Heap (MB)'] = statsRow(runInfo.map((run) => run.post_heap / MB), 2).row;
   rows['Net Heap Delta (MB)'] = statsRow(runInfo.map((run) => run.used_heap_size / MB), 2).row;
-  rows['GC Cycles'] = statsRow(runInfo.map((run) => run.gc_count), 0).row;
+  rows['Peak Heap (MB)'] = statsRow(runInfo.map((run) => run.peak_heap / MB), 2).row;
+  rows['GC Total'] = statsRow(runInfo.map((run) => run.gc_count), 0).row;
+  rows['GC Major (mark-sweep)'] = statsRow(runInfo.map((run) => run.gc_major), 0).row;
+  rows['GC Minor (scavenge)'] = statsRow(runInfo.map((run) => run.gc_minor), 0).row;
+  rows['GC Incremental (marking)'] = statsRow(runInfo.map((run) => run.gc_incremental), 0).row;
 
   // 2. Eleventy PERF breakdown, slowest step first
   const perfKeys = Array.from(
     new Set(runInfo.flatMap((run) => Object.keys(run.details || {})))
   );
   const perfSteps = perfKeys
-    .map((key) => ({
-      key,
-      duration: statsRow(runInfo.map((run) => run.details?.[key]?.duration_ms), 2),
-      calls: statsRow(runInfo.map((run) => run.details?.[key]?.count), 0),
-    }))
+    .map((key) => {
+      const counts = runInfo.map((run) => run.details?.[key]?.count);
+      return {
+        key,
+        duration: statsRow(runInfo.map((run) => run.details?.[key]?.duration_ms), 2),
+        calls: statsRow(counts, 0),
+        // A step that ran exactly once in every run gets no calls row
+        ranOnce: counts.every((count) => count === undefined || count === 1),
+      };
+    })
     .sort((a, b) => b.duration.mean - a.duration.mean);
 
-  for (const { key, duration, calls } of perfSteps) {
+  for (const { key, duration, calls, ranOnce } of perfSteps) {
     rows[`PERF ${key} (ms)`] = duration.row;
-    rows[`PERF ${key} (calls)`] = calls.row;
+    if (!ranOnce) rows[`PERF ${key} (calls)`] = calls.row;
   }
 
   console.log('\n=== Side-by-Side Run Comparison ===');

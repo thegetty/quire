@@ -329,7 +329,7 @@ export default async function (eleventyConfig) {
   const transformMarks = new Map()
 
   eleventyConfig.addTransform('before-transforms', async function (content) {
-    const performanceMark = markPerformanceStart('transforms')
+    const performanceMark = markPerformanceStart('Transforms')
     if (performanceMark) transformMarks.set(this.outputPath, performanceMark)
     return content
   })
