@@ -9,12 +9,9 @@
 version: 2.1
 
 orbs:
-  browser-tools: circleci/browser-tools@2.1.2
-  cypress: cypress-io/cypress@3.4.3
-  mac: circleci/macos@2.5.2
-  node: circleci/node@7.2.1
-  win: circleci/windows@5.1.0
-  gh: circleci/github-cli@2.7.2
+  browser-tools: circleci/browser-tools@2.4.3
+  node: circleci/node@7.3.0
+  gh: circleci/github-cli@3.0.1
 
 executors:
   pw-noble-development:
