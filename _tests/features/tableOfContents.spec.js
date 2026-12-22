@@ -1,20 +1,8 @@
 import { expect, test } from '@playwright/test'
-import { getTestUrls } from './helpers/publication-urls.js'
-
-let pageUrl;
-
-test.beforeAll(() => {
-  const TEST_URLS = getTestUrls();
-
-  pageUrl = TEST_URLS.find((path) =>
-    path.split('/').filter(Boolean).pop() === 'contents'
-  );
-  expect(pageUrl).toBeDefined();
-})
+import { testWrapper } from '../helpers/shared.js'
 
 test.beforeEach(async ({ page }) => {
-  await page.goto(pageUrl);
-  await page.waitForLoadState('domcontentloaded');
+  await testWrapper(page, '/contents/')
 })
 
 test('table of contents has the correct page title', async ({ page }) => {

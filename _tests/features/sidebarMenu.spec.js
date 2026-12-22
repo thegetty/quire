@@ -1,25 +1,10 @@
 import { expect, test } from '@playwright/test'
-import { getTestUrls } from './helpers/publication-urls.js'
-
-let pageUrl;
-
-test.beforeAll(() => {
-  const TEST_URLS = getTestUrls();
-
-  pageUrl = TEST_URLS.find((path) =>
-    new URL(path).pathname == '/'
-  ) || TEST_URLS[0];
-
-  expect(pageUrl).toBeDefined();
-});
-
+import { testWrapper } from '../helpers/shared.js'
 
 test.beforeEach(async ({ page }) => {
-  await page.goto(pageUrl);
-  await page.waitForLoadState('domcontentloaded');
+  await testWrapper(page, '/')
 
   const menuButton = page.locator('#quire-controls-menu-button');
-  
   await menuButton.click();
 
   await expect(page.locator('#site-menu')).toBeVisible();

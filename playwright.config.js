@@ -47,7 +47,6 @@ export default defineConfig({
     },
     {
       name: 'chromium',
-      testMatch: '**/*.spec.js',
       use: { ...devices['Desktop Chrome'] },
       testMatch: 'features/**',
       dependencies: ['setup']
@@ -55,14 +54,12 @@ export default defineConfig({
 
     {
       name: 'firefox',
-      testMatch: '**/*.spec.js',
       use: { ...devices['Desktop Firefox'] },
       testIgnore: 'features/**',
       dependencies: ['setup']
     },
     {
       name: 'webkit',
-      testMatch: '**/*.spec.js',
       use: { ...devices['Desktop Safari'] },
       testIgnore: 'features/**',
       dependencies: ['setup']
