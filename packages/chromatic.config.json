@@ -1,5 +1,4 @@
 {
-  "$schema": "https://www.chromatic.com/config-file.schema.json",
   "projectId": "Project:6b22f95e15e0f50c4ca2f903",
   "autoAcceptChanges": "main",
   "exitOnceUploaded": true

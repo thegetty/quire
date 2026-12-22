@@ -212,6 +212,9 @@ jobs:
       - run:
           name: Run browser testing on integration test artifacts
           command: npm run test:browsers-circleci
+      - run: 
+          name: Run chromatic
+          command: npx chromatic --project-token $CHROMATIC_PROJECT_TOKEN --exit-once-uploaded
       - store_test_results:
           path: reports
 
