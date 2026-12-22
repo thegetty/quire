@@ -35,7 +35,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.5",
     "@eslint/js": "^9.39.4",
-    "@playwright/test": "^1.52.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.15.29",
     "ava": "^6.2.0",
     "cross-env": "^10.1.0",
@@ -50,7 +50,7 @@
     "js-yaml": "^4.3.3",
     "jsdom": "^26.1.0",
     "memfs": "^4.57.1",
-    "playwright": "^1.52.0",
+    "playwright": "^1.66.1",
     "sinon": "^21.0.3",
     "tap-xunit": "^2.4.1"
   }
