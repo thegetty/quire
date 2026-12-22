@@ -2,6 +2,7 @@ import FigureMediaFactory from './figureMedia/factory.js'
 import chalkFactory from '#lib/chalk/index.js'
 import iiifConfig from './iiif/config.js'
 import slugify from '@sindresorhus/slugify'
+import { markPerformanceStart, markPerformanceEnd } from '#lib/performance/index.js'
 
 const logger = chalkFactory('Figures', process.env.QUIRE_DEBUG_LOG ?? 'info')
 
@@ -73,6 +74,7 @@ export default function (eleventyConfig, options) {
     const { figure_list: figureList } = eleventyConfig.globalData.figures
 
     // Run publication assets through the figure factory
+    const performanceMark = markPerformanceStart('Figures')
     const publicationImages = preparePublicationImages(eleventyConfig)
     const publicationFigures = await Promise.all(
       publicationImages.map((data) => {
@@ -106,7 +108,7 @@ export default function (eleventyConfig, options) {
      */
     eleventyConfig.addGlobalData('iiifConfig', config)
     eleventyConfig.addGlobalData('figureMedia', allFigures.map(({ figure }) => figure.media()))
-
+    markPerformanceEnd(eleventyConfig, performanceMark)
     logger.info('Processing complete')
   })
 }

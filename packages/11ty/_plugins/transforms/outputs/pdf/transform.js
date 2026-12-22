@@ -3,6 +3,7 @@ import chalkFactory from '#lib/chalk/index.js'
 import filterOutputs from '../filter.js'
 import truncate from '#lib/truncate/index.js'
 import writer from './write.js'
+import { markPerformanceStart, markPerformanceEnd } from '#lib/performance/index.js'
 
 const logger = chalkFactory('pdf:transform')
 
@@ -14,6 +15,7 @@ const logger = chalkFactory('pdf:transform')
  * @return     {Array}   The transformed content string
  */
 export default function (eleventyConfig, collections, content) {
+  const performanceMark = markPerformanceStart('PDFTransform')
   const pageTitle = eleventyConfig.getFilter('pageTitle')
   const slugify = eleventyConfig.getFilter('slugify')
   const citation = eleventyConfig.getFilter('citation')
@@ -296,6 +298,8 @@ export default function (eleventyConfig, collections, content) {
   if (collections.pdf.every(({ sectionElement }) => !!sectionElement)) {
     writeOutput(collections.pdf)
   }
+
+  markPerformanceEnd(eleventyConfig, performanceMark)
 
   // Return unmodified `content`
   return content

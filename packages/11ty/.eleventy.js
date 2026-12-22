@@ -49,7 +49,8 @@ import vitePlugin from '#plugins/vite/index.js'
  * Application modules
  */
 import chalkFactory from '#lib/chalk/index.js'
-
+import { markPerformanceStart, markPerformanceEnd } from '#lib/performance/index.js'
+const logger = chalkFactory('config')
 // Read package.json manually for now, see: https://github.com/11ty/eleventy/issues/3128
 // When issue merged, use: import packageJSON from './package.json' with { type: 'json' };
 const packageJSON = JSON.parse(
@@ -320,6 +321,36 @@ export default async function (eleventyConfig) {
   eleventyConfig.setDataFileSuffixes(['.data', ''])
 
   const { pathname } = globalData.publication
+
+  /**
+   * Transforms for different pages can run concurrently,
+   * so each page's start mark is kept by its output path
+   */
+  const transformMarks = new Map()
+
+  eleventyConfig.addTransform('before-transforms', async function (content) {
+    const performanceMark = markPerformanceStart('Transforms')
+    if (performanceMark) transformMarks.set(this.outputPath, performanceMark)
+    return content
+  })
+
+  eleventyConfig.addTransform('after-transforms', async function (content) {
+    markPerformanceEnd(eleventyConfig, transformMarks.get(this.outputPath))
+    transformMarks.delete(this.outputPath)
+    return content
+  })
+
+  if (process.env?.QUIRE_ENABLE_PERFORMANCE_METRICS) {
+    eleventyConfig.on('eleventy.after', async ({ runMode }) => {
+      // Runs every time a build or preview rebuild completes
+      const logging = eleventyConfig.globalData._quire_logging ?? {}
+      eleventyConfig.globalData._quire_logging = {}
+      Object.keys(logging).forEach(key => {
+        const values = logging[key]
+        logger.info(`PERF: ${key} (ran ${values.length}) for a total of ${values.reduce((accumulator, current) => Number(accumulator) + Number(current), 0).toFixed(3)}`)
+      })
+    })
+  }
 
   return { pathPrefix: pathname }
 }

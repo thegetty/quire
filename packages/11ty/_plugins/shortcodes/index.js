@@ -10,9 +10,11 @@ import ref from './ref.js'
 import shortcodeFactory from '../components/shortcodeFactory.js'
 import title from './title.js'
 import tombstone from './tombstone.js'
+import { markPerformanceStart, markPerformanceEnd } from '#lib/performance/index.js'
 
 export default function (eleventyConfig, collections, options) {
   const { addShortcode, addPairedShortcode } = shortcodeFactory(eleventyConfig, collections)
+  const performanceMark = markPerformanceStart('ShortCodeProcessing')
 
   addPairedShortcode('accordion', accordion)
   addComponentTag(eleventyConfig, 'ref', ref)
@@ -24,4 +26,6 @@ export default function (eleventyConfig, collections, options) {
   addShortcode('figuregroup', figureGroup)
   addShortcode('title', title)
   addShortcode('tombstone', tombstone)
+
+  markPerformanceEnd(eleventyConfig, performanceMark)
 }
