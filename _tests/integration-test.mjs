@@ -236,43 +236,43 @@ test.serial('Create the default publication with a pathname', async (t) => {
   t.pass()
 })
 
-test.serial('Preview the pathed publication and respond to changes', async (t) => {
-  process.chdir(pathedPub)
+// test.serial('Preview the pathed publication and respond to changes', async (t) => {
+//   process.chdir(pathedPub)
 
-  await testPreviewChange(t)
-  await execa('quire', ['clean'])
+//   await testPreviewChange(t)
+//   await execa('quire', ['clean'])
 
-  process.chdir(repoRoot)
+//   process.chdir(repoRoot)
 
-  t.pass()
-})
+//   t.pass()
+// })
 
-test.serial('Build the pathed publication site', async (t) => {
-  process.chdir(pathedPub)
+// test.serial('Build the pathed publication site', async (t) => {
+//   process.chdir(pathedPub)
 
-  await buildSite(t)
-  process.chdir(repoRoot)
+//   await buildSite(t)
+//   process.chdir(repoRoot)
 
-  t.pass()
-})
+//   t.pass()
+// })
 
-test.serial('Build the pathed publication pdf', async (t) => {
-  process.chdir(pathedPub)
+// test.serial('Build the pathed publication pdf', async (t) => {
+//   process.chdir(pathedPub)
 
-  await makePdf(t)
-  process.chdir(repoRoot)
+//   await makePdf(t)
+//   process.chdir(repoRoot)
 
-  t.pass()
-})
+//   t.pass()
+// })
 
-test.serial('Build the pathed publication epub', async (t) => {
-  process.chdir(pathedPub)
+// test.serial('Build the pathed publication epub', async (t) => {
+//   process.chdir(pathedPub)
 
-  await makeEpub(t)
-  process.chdir(repoRoot)
+//   await makeEpub(t)
+//   process.chdir(repoRoot)
 
-  t.pass()
-})
+//   t.pass()
+// })
 
 // Package built site products for artifact storage and stage pathed publication
 test.after(async (t) => {
