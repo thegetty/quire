@@ -34,5 +34,3 @@ if (!!process.env.QUIRE_TEST_PUB_PATHNAME) {
 } else {
   fs.cpSync(publication, site, {recursive: true})
 }
-
-
