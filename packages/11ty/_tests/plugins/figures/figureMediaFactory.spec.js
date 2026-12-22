@@ -10,6 +10,7 @@ import fs from 'fs'
 import path from 'path'
 import sinon from 'sinon'
 import test from 'ava'
+import Sequence from '#plugins/figures/sequence/index.js'
 
 const iiifConfigPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../_plugins/figures/test/__fixtures__/iiif-config.json')
 
@@ -23,17 +24,29 @@ const iiifConfigPath = path.resolve(path.dirname(fileURLToPath(import.meta.url))
  * Creates a FigureMediaFactory with `processStub` as mock processor
  *
  **/
-async function MockFigureMediaFactory (sandbox, iiifConfig, processStub, fetchStub = () => {}) {
-  const FigureMedia = await esmock('#plugins/figures/figureMedia/index.js', {
+async function MockFigureMediaFactory (
+  sandbox,
+  iiifConfig,
+  processStub,
+  fetchStub = () => {},
+  sequenceFactory
+) {
+  const options = {
     '@11ty/eleventy-fetch': sandbox.stub().callsFake(fetchStub),
     sharp: sandbox.stub().returns({
       metadata: sandbox.stub().returns({ height: 1000, width: 1000 })
     })
-  })
+  }
+
+  if (sequenceFactory) {
+    options['#plugins/figures/sequence/factory.js'] = sequenceFactory
+  }
+
+  const FigureMedia = await esmock('#plugins/figures/figureMedia/index.js', options)
 
   const FigureMediaFactory = await esmock('#plugins/figures/figureMedia/factory.js', {
     '#plugins/figures/image/processor.js': sandbox.stub().returns({
-      processImage: sandbox.stub().callsFake(processStub)
+      processImages: sandbox.stub().callsFake(processStub)
     }),
     '#plugins/figures/figureMedia/index.js': FigureMedia
   })
@@ -102,7 +115,7 @@ test('FigureMediaFactory should create derivatives for zoomable figures', async 
   // Check if processor was called with at least one transformation and tile=true
   t.truthy(
     processor.calledWith(
-      sinon.match('iiif-figure.jpg'),
+      sinon.match(['iiif-figure.jpg']),
       sinon.match('iiif/iiif-figure'),
       sinon.match.has('transformations', sinon.match.some(sinon.match.defined)).and(sinon.match.has('tile', sinon.match.truthy))
     ),
@@ -125,15 +138,16 @@ test('FigureMediaFactory should create a staticInlineFigureImage for static figu
 
   t.truthy(
     processor.calledWith(
-      sinon.match('static-figure.jpg'),
+      sinon.match(['static-figure.jpg']),
       sinon.match('iiif/static-figure'),
       sinon.match((val) => ('transformations' in val && val.transformations.length > 0) && !('tile' in val))
     ),
     'Image figures without zoom should be transformed but not tiled'
   )
 
-  iiifConfig.baseURI = new URL('subpath', iiifConfig.baseURI).href
-  const factorySubpath = await MockFigureMediaFactory(sandbox, iiifConfig, processor)
+  const subpathIiif = structuredClone(iiifConfig)
+  subpathIiif.baseURI = new URL('subpath', iiifConfig.baseURI).href
+  const factorySubpath = await MockFigureMediaFactory(sandbox, subpathIiif, processor)
   const { figure: subpathFigureMedia } = await factorySubpath.create(figure)
 
   const { paths, dimensions } = subpathFigureMedia.derivatives.full
@@ -178,7 +192,7 @@ test('Media factory should correctly handle metadata and posters for video figur
   // Test that the poster is transformed but not tiled
   t.truthy(
     processor.calledWith(
-      sinon.match('cat-1-video-poster.jpg'),
+      sinon.match(['cat-1-video-poster.jpg']),
       sinon.match('iiif/video-figure'),
       sinon.match((val) => ('transformations' in val && val.transformations.length > 0) && !('tile' in val))
     ),
@@ -195,6 +209,7 @@ test('Media factory should correctly handle metadata and posters for video figur
   t.truthy(media.paths.internal === '_assets/images/cat-1-video.mp4',
     'Video media should have paths')
 
+  // Ensure that posters with HTTPs URLs are also handled correctly
   const httpsPosterFigure = {
     id: 'video-figure',
     src: 'cat-1-video.mp4',
@@ -204,6 +219,7 @@ test('Media factory should correctly handle metadata and posters for video figur
 
   const { figure: { derivatives } } = await factoryRoot.create(httpsPosterFigure)
   const { full: httpsFull, printImage, thumbnail, staticInlineFigureImage } = derivatives
+
   t.is(httpsFull.paths.internal, 'https://example.org/test.jpg')
   t.is(httpsFull.paths.absolute, 'https://example.org/test.jpg')
   t.is(httpsFull.paths.uri, 'https://example.org/test.jpg')
@@ -299,4 +315,71 @@ test('Media factory should properly handle figures with http(s) sources', async 
       figure.src,
       `URI path of ${type} derivative for http(s) figures should be the original URL`)
   }
+})
+
+test('Media factory should use poster for sequence figures\' static image outputs', async (t) => {
+  const { iiifConfig, sandbox } = t.context
+
+  // Sequence with a poster image
+  const sequencePoster = {
+    id: 'sequence-poster-figure',
+    poster: 'cool-poster.jpg',
+    sequences: [{
+      id: 'figures/sequence-figure/',
+      behavior: ['continuous', 'sequence']
+    }],
+    viewing_direction: 'right-to-left',
+    zoom: true
+  }
+
+  // Fake processor for checking in on media derivative operations
+  const processor = sandbox.fake.returns({
+    errors: [],
+    metadata: {
+      full: { height: 1000, width: 1000 },
+      thumbnail: { height: 250, width: 250 },
+      staticInlineFigureImage: { height: 500, width: 500 },
+      printImage: { height: 750, width: 750 }
+    }
+  })
+  const sequenceFactory = sandbox.fake((figure) => {
+    return {
+      create: () => [new Sequence(figure, { id: 'poster' }, ['006.jpg'])]
+    }
+  })
+
+  const factoryRoot = await MockFigureMediaFactory(
+    sandbox,
+    iiifConfig,
+    processor,
+    () => {},
+    sequenceFactory
+  )
+
+  const {
+    figure: {
+      derivatives: {
+        full,
+        printImage,
+        thumbnail,
+        staticInlineFigureImage
+      }
+    }
+  } = await factoryRoot.create(sequencePoster)
+
+  t.is(full.paths.internal, '/iiif/sequence-poster-figure/cool-poster/full.jpg')
+  t.is(full.paths.absolute, '/iiif/sequence-poster-figure/cool-poster/full.jpg')
+  t.is(full.paths.uri, 'http://localhost:8080/iiif/sequence-poster-figure/cool-poster/full.jpg')
+
+  t.is(printImage.paths.internal, '/iiif/sequence-poster-figure/cool-poster/printImage.jpg')
+  t.is(printImage.paths.absolute, '/iiif/sequence-poster-figure/cool-poster/printImage.jpg')
+  t.is(printImage.paths.uri, 'http://localhost:8080/iiif/sequence-poster-figure/cool-poster/printImage.jpg')
+
+  t.is(thumbnail.paths.internal, '/iiif/sequence-poster-figure/cool-poster/thumbnail.jpg')
+  t.is(thumbnail.paths.absolute, '/iiif/sequence-poster-figure/cool-poster/thumbnail.jpg')
+  t.is(thumbnail.paths.uri, 'http://localhost:8080/iiif/sequence-poster-figure/cool-poster/thumbnail.jpg')
+
+  t.is(staticInlineFigureImage.paths.internal, '/iiif/sequence-poster-figure/cool-poster/staticInlineFigureImage.jpg')
+  t.is(staticInlineFigureImage.paths.absolute, '/iiif/sequence-poster-figure/cool-poster/staticInlineFigureImage.jpg')
+  t.is(staticInlineFigureImage.paths.uri, 'http://localhost:8080/iiif/sequence-poster-figure/cool-poster/staticInlineFigureImage.jpg')
 })

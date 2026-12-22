@@ -16,7 +16,7 @@ const logger = chalkFactory('Figures:FigureMedia', process.env.QUIRE_DEBUG_LOG ?
 
 /**
  * @param {Object} iiifConfig
- * @param {Function} processImage  Function to generate IIIF assets
+ * @param {Function} processImages  Function to generate IIIF assets
  * @param {Object} data  Figure data from and entry in `figures.yaml`
  *
  * @typedef {Object} FigureMedia
@@ -150,7 +150,7 @@ export default class FigureMedia {
     this.outputPathname = outputPathname
     this.outputFormat = format && format.output
     this.poster = poster
-    this.processImage = imageProcessor
+    this.processImages = imageProcessor
     this.src = src
 
     /**
@@ -483,12 +483,8 @@ export default class FigureMedia {
       case 'image':
         await this.calculateDimensions()
 
-        if (this.isSequence) {
-          await this.processSequenceMedia()
-        } else {
-          await this.processImageMedia()
-        }
-
+        await this.processSequenceMedia()
+        await this.processImageMedia()
         await this.processAnnotationsMedia()
 
         if (this.isCanvas) {
@@ -542,12 +538,62 @@ export default class FigureMedia {
   }
 
   /**
+   * @function compositePrintImage
+   *
+   * @param {Array} images
+   *
+   * Creates print composites and metadata for annotations and sequences.
+   *
+   * Montages images into a print image with `sharp` or handles the poster image
+   *
+   **/
+  async compositePrintImage (images) {
+    const { transformations } = this.iiifConfig
+
+    switch (true) {
+      case (this.annotations?.some((a) => a.input === 'checkbox')): {
+        const items = this.annotations.flatMap((annotation) => annotation.items)
+        const annotationPaths = items.map((item) => item.src)
+
+        const paths = [this.src].concat(annotationPaths)
+
+        const { errors, metadata } = await this.processImages(paths, this.outputDir, { composite: 'overlay', transformations })
+
+        if (errors.length > 0) logger.error(errors)
+
+        return { errors, metadata }
+      }
+
+      case (this.annotations?.some((a) => a.input === 'radio')): {
+        const items = this.annotations.flatMap((annotation) => annotation.items)
+        const paths = items.map((item) => item.src)
+
+        const { errors, metadata } = await this.processImages(paths, this.outputDir, { composite: 'grid', transformations })
+
+        if (errors.length > 0) logger.error(errors)
+
+        return { errors, metadata }
+      }
+
+      case (this.isSequence): {
+        const paths = images.map((item) => item.src)
+        const { errors, metadata } = await this.processImages(paths, this.outputDir, { composite: 'grid', transformations })
+
+        if (errors.length > 0) logger.error(errors)
+
+        return { errors, metadata }
+      }
+
+      default:
+        break
+    }
+  }
+
+  /**
    * @function processAnnotationsMedia
    *
    * Processes annotation assets
    *
-   * TODO: Define a compositing transform for choice annotations
-   * TODO: Transform each annotation for radio button annotations
    */
   async processAnnotationsMedia () {
     if (!this.annotations) return
@@ -558,7 +604,7 @@ export default class FigureMedia {
     const results = await Promise.all(annotationItems.map((item) => {
       if (this.debugLog) logger.debug(`processing annotation image ${item.src}`)
       if (item.isImageService) this.validateImageForTiling(item.src)
-      return item.src && this.processImage(item.src, this.outputDir, {
+      return item.src && this.processImages([item.src], this.outputDir, {
         tile: item.isImageService
       })
     }))
@@ -598,6 +644,14 @@ export default class FigureMedia {
 
     let paths = {}
 
+    const timeBasedFigures = [
+      'audio',
+      'soundcloud',
+      'video',
+      'vimeo',
+      'youtube'
+    ]
+
     switch (true) {
       // External resources should pass their URLs unmutated
       case this.isExternalResource: {
@@ -618,7 +672,8 @@ export default class FigureMedia {
         break
       }
 
-      case ['video', 'soundcloud', 'youtube', 'audio'].includes(this.mediaType) &&
+      case timeBasedFigures.includes(this.mediaType) &&
+        this.poster &&
         !/https?:\/\//.test(this.poster): {
         // NB: Transformed derivatives are stored in a directory with the name of the transform and a filename of <name>.<format>
         outputFilename ??= `${name}.jpg`
@@ -638,7 +693,7 @@ export default class FigureMedia {
         break
       }
 
-      case ['video', 'soundcloud', 'youtube', 'audio'].includes(this.mediaType) &&
+      case timeBasedFigures.includes(this.mediaType) &&
         /https?:\/\//.test(this.poster): {
         paths = {
           absolute: this.poster,
@@ -647,6 +702,30 @@ export default class FigureMedia {
         }
         break
       }
+
+      case this.annotationCount > 0 || this.isSequence: {
+        // NB: Transformed derivatives are stored in a directory with the name of the transform and a filename of <name>.<format>
+        outputFilename ??= `${name}.jpg`
+
+        // Parse this.poster into the name of its file or use 'composite'
+        let dirname = 'composite'
+        if (this.poster) {
+          const { name } = path.posix.parse(this.poster)
+          dirname = name
+        }
+
+        const internal = path.posix.join(this.outputPathname, dirname, outputFilename)
+        const absolute = path.posix.join(pathname, internal)
+        const uri = urlPathJoin(baseURI, internal)
+
+        paths = {
+          absolute,
+          internal: path.posix.join('/', internal),
+          uri
+        }
+        break
+      }
+
       default: {
         // NB: Transformed derivatives are stored in a directory with the name of the transform and a filename of <name>.<format>
         outputFilename ??= `${name}.jpg`
@@ -701,9 +780,11 @@ export default class FigureMedia {
    *
    */
   async processImageMedia () {
-    if (!(this.src || this.iiifImage || this.poster)) return
+    const imageToProcess = this.src || this.iiifImage || this.poster || this.isSequence || this.annotationCount > 0
+    if (!imageToProcess) return
 
-    const { transformations } = this.iiifConfig
+    const { printComposites, transformations } = this.iiifConfig
+    const { selectCount } = printComposites
 
     const options = {
       transformations
@@ -726,33 +807,132 @@ export default class FigureMedia {
       options.tile = true
     }
 
-    let imageSrc
-    switch (this.mediaType) {
-      case 'video':
-      case 'youtube':
-      case 'vimeo':
-      case 'soundcloud':
-        if (/https?:\/\//.test(this.poster)) {
-          for (const { name } of transformations) {
-            this.storeDerivativeMetadata(name, { height: this.height, width: this.width })
-          }
-          return
+    const motionMedia = ['video', 'youtube', 'vimeo', 'soundcloud']
+
+    // TODO: These are *just* large enough that they should be their own functions
+    switch (true) {
+      // Motion media and URL poster, store the URL as derivatives
+      case motionMedia.includes(this.mediaType) && /https?:\/\//.test(this.poster): {
+        for (const { name } of transformations) {
+          this.storeDerivativeMetadata(name, { height: this.height, width: this.width })
+        }
+        return
+      }
+
+      // Motion media and file poster, process the poster into the images
+      case motionMedia.includes(this.mediaType) && !/https?:\/\//.test(this.poster): {
+        const { errors, metadata } = await this.processImages([this.poster], this.outputDir, options)
+        if (errors) this.errors = this.errors.concat(errors)
+
+        // Store path and dimensions data for each transformation
+        for (const [name, result] of Object.entries(metadata ?? {})) {
+          this.storeDerivativeMetadata(name, result)
+        }
+        return
+      }
+
+      // Sequence without a poster, process the sequence into a composite
+      case this.isSequence && !this.poster: {
+        const {
+          items: sequenceItems,
+          startFilename
+        } = this.unwrapSequencesData(this.sequences)
+
+        // Splice the array so `startFilename` is at the start
+        const startIndex = sequenceItems.findIndex((item) => item.src.split('/').at(-1) === startFilename)
+        const spliced = sequenceItems.slice(startIndex).concat(startIndex > 0 ? sequenceItems.slice(0, startIndex) : [])
+
+        // Choose a modulo for selection to match the desired count, splicing extra
+        const selectEvery = Math.floor(spliced.length / selectCount)
+        const compositeItems = spliced.filter((_, index) => index % selectEvery === 0).splice(0, selectCount)
+        const { errors, metadata } = await this.compositePrintImage(compositeItems)
+
+        if (errors) this.errors = this.errors.concat(errors)
+        // Store path and dimensions data for each transformation
+        for (const [name, result] of Object.entries(metadata ?? {})) {
+          this.storeDerivativeMetadata(name, result)
         }
 
-        imageSrc = this.poster
+        return
+      }
 
-        break
+      // Annoations but no poster, process the annotations into a composite
+      case this.annotationCount > 0 && !this.poster: {
+        const annotationItems = this.annotations.flatMap(({ items }) => items)
 
-      default:
-        imageSrc = this.src ?? this.iiifImage
+        let { errors, metadata } = await this.compositePrintImage(annotationItems)
+        if (errors) this.errors = this.errors.concat(errors)
+
+        // Store path and dimensions data for each transformation
+        for (const [name, result] of Object.entries(metadata ?? {})) {
+          this.storeDerivativeMetadata(name, result)
+        }
+
+        // Process the base image if it exists
+        if (this.src || this.iiifImage) {
+          ({ errors, metadata } = this.processImages([this.src ?? this.iiifImage], this.outputDir, options))
+          if (errors) this.errors = this.errors.concat(errors)
+        }
+
+        return
+      }
+
+      // Sequence or annotation with poster, process the poster
+      case (this.annotationCount > 0 || this.isSequence) &&
+            Boolean(this.poster): {
+        let { errors, metadata } = await this.processImages([this.poster], this.outputDir, options)
+
+        if (errors) this.errors = this.errors.concat(errors)
+
+        // Store path and dimensions data for each transformation
+        for (const [name, result] of Object.entries(metadata ?? {})) {
+          this.storeDerivativeMetadata(name, result)
+        }
+
+        // Process the annotation base image if it exists
+        if (this.annotationCount > 0 && (this.src || this.iiifImage)) {
+          ({ errors, metadata } = this.processImages([this.src ?? this.iiifImage], this.outputDir, options))
+          if (errors) this.errors = this.errors.concat(errors)
+        }
+
+        return
+      }
+
+      default: {
+        const imageSrc = this.src ?? this.iiifImage
+        const { errors, metadata } = await this.processImages([imageSrc], this.outputDir, options)
+        if (errors) this.errors = this.errors.concat(errors)
+
+        // Store path and dimensions data for each transformation
+        for (const [name, result] of Object.entries(metadata ?? {})) {
+          this.storeDerivativeMetadata(name, result)
+        }
+      }
     }
+  }
 
-    const { errors, metadata } = await this.processImage(imageSrc, this.outputDir, options)
-    if (errors) this.errors = this.errors.concat(errors)
+  /**
+   * @function {object} unwrapSequencesData
+   *
+   * @returns {object}
+   * @property {array}  items
+   * @property {string} startFilename
+   *
+   * Processes sequence data into a start property and the array of items
+   *
+   **/
+  unwrapSequencesData (sequences) {
+    const [startFilename] = sequences.flatMap(({ files, start }) => {
+      const { base: firstFileName } = path.parse(files[0])
+      return start || firstFileName
+    })
 
-    // Store path and dimensions data for each transformation
-    for (const [name, result] of Object.entries(metadata ?? {})) {
-      this.storeDerivativeMetadata(name, result)
+    // Process the static composite image
+    const items = sequences.flatMap(({ items }) => items)
+
+    return {
+      items,
+      startFilename
     }
   }
 
@@ -761,25 +941,24 @@ export default class FigureMedia {
    *
    * Unpacks sequence data and creates assets for sequences
    *
-   * TODO: Unwrap results metadata and store
-   *
    **/
   async processSequenceMedia () {
     if (!this.sequences) return
 
     const { transformations } = this.iiifConfig
-    const [sequenceStartFilename] = this.sequences.flatMap(({ files, start }) => {
-      const { name: firstFileName } = path.parse(files[0])
-      return start || firstFileName
-    })
 
-    const { name: startId } = sequenceStartFilename ? path.parse(sequenceStartFilename) : {}
-    const sequenceItems = this.sequences.flatMap(({ items }) => items)
+    // Process the static composite image
+    const {
+      startFilename: sequenceStartFilename,
+      items: sequenceItems
+    } = this.unwrapSequencesData(this.sequences)
+
+    const { name: startId } = path.parse(sequenceStartFilename)
 
     const results = await Promise.all(sequenceItems.map((item) => {
       const isStartItem = startId === item.id
       if (this.debugLog) logger.debug(`processing sequence image ${item.src}`)
-      return item.src && this.processImage(item.src, this.outputDir, {
+      return item.src && this.processImages([item.src], this.outputDir, {
         tile: item.isImageService,
         transformations: isStartItem ? transformations : []
       })
