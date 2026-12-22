@@ -1,4 +1,4 @@
-import { JSDOM } from 'jsdom'
+import { JSDOM } from '../dom.js'
 import filterOutputs from '../filter.js'
 import path from 'node:path'
 import registerWebComponents from './web-components.js'

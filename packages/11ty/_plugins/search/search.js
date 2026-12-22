@@ -111,11 +111,12 @@ export default class SearchIndex {
       url: canonicalURL + '#' + id,
       content,
       meta: {
-        title: label || fallbackLabel,
+        // each of these entries _must_ be a string or indexing fails
+        title: label || fallbackLabel || '',
         image: this.assetSrc(src) || '',
         image_alt: alt || '',
-        credit,
-        type: mediaType
+        credit: credit || '',
+        type: mediaType || ''
       },
       language: this.publication.language || 'en'
     })
