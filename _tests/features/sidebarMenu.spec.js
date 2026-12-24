@@ -1,15 +1,13 @@
-import { expect, test } from '@playwright/test'
-import { testWrapper } from '../helpers/shared.js'
+import { expect, test } from '@playwright/test';
+import { testWrapper } from '../helpers/shared.js';
 
 test.beforeEach(async ({ page }) => {
-  await testWrapper(page, '/')
+  await testWrapper(page, '/');
 
   const menuButton = page.locator('#quire-controls-menu-button');
   await menuButton.click();
-
   await expect(page.locator('#site-menu')).toBeVisible();
 });
-
 
 test('sidebar has a table of contents with text and links', async ({ page }) => {
   const tocList = page.locator('#site-menu nav.quire-menu__list > ol');
@@ -32,7 +30,6 @@ test('sidebar has a table of contents with text and links', async ({ page }) => 
   }
 });
 
-
 test('sidebar has other format links', async ({ page }) => {
   const formats = page.locator('#site-menu .quire-menu__formats').filter({
     has: page.locator('#other-formats')
@@ -50,10 +47,9 @@ test('sidebar has other format links', async ({ page }) => {
   }
 });
 
-
 test('sidebar has citations', async ({ page }) => {
   const citations = page.locator('#site-menu .quire-menu__formats').filter({
-    has: page.locator('#cite-this-page')
+    has: page.locator('#cite-this-page'),
   });
 
   await expect(citations).toBeVisible();
@@ -71,8 +67,7 @@ test('sidebar has citations', async ({ page }) => {
   }
 });
 
-
-test('sidebar has copyright information', async ({ page }) => {
+test('sidebar has copyright & license information', async ({ page }) => {
   const copyright = page.locator('#site-menu .quire-copyright');
 
   await expect(copyright).toBeVisible();
@@ -80,6 +75,14 @@ test('sidebar has copyright information', async ({ page }) => {
   const copyrightText = copyright.locator('p');
 
   await expect(copyrightText).toHaveText(/\S+/);
+
+  const licenseIcons = page.locator('.quire-copyright__icon');
+
+  expect(await licenseIcons.count()).toBeGreaterThan(0);
+
+  for (const icon of await licenseIcons.all()) {
+    await expect.soft(icon).toBeVisible();
+  }
 
   const licenseLinks = copyright.locator('a[rel="license"]');
 
@@ -89,7 +92,6 @@ test('sidebar has copyright information', async ({ page }) => {
     await expect.soft(link).toHaveAttribute('href', /\S+/);
   }
 });
-
 
 test('sidebar has footer links', async ({ page }) => {
   const footer = page.locator('#site-menu .quire-menu__footer');
@@ -106,19 +108,18 @@ test('sidebar has footer links', async ({ page }) => {
   }
 });
 
-
 test('sidebar closes when menu button is clicked again', async ({ page }) => {
-  const menuButton = page.locator('#quire-controls-menu-button')
-  const menu = page.locator('#site-menu')
+  const menuButton = page.locator('#quire-controls-menu-button');
+  const menu = page.locator('#site-menu');
 
-  await expect(menuButton).toHaveAttribute('aria-expanded', 'true')
-  await expect(menu).toHaveClass(/is-expanded/)
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+  await expect(menu).toHaveClass(/is-expanded/);
 
-  await menuButton.click()
+  await menuButton.click();
 
   // TODO: it looks like the menuButton's aria-expanded attribute isn't
   // getting updated to false.
 
   // await expect(menuButton).toHaveAttribute('aria-expanded', 'false')
-  await expect(menu).not.toHaveClass(/is-expanded/)
+  await expect(menu).not.toHaveClass(/is-expanded/);
 });
