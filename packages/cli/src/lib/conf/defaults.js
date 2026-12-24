@@ -8,30 +8,30 @@ export default {
   /**
    * Logging level for the Quire CLI output.
    */
-  logLevel: 'info',
+  logLevel: "info",
   /**
    * Project starter template to use when creating new projects.
    */
-  projectTemplate: 'https://github.com/thegetty/quire-starter-default',
+  projectTemplate: "https://github.com/thegetty/quire-starter-default",
   /**
    * Relative path to quire-11ty installed in the project directory.
    */
-  quire11tyPath: '.',
+  quire11tyPath: ".",
   /**
    * Version of quire-11ty to install when creating new projects.
    */
-  quireVersion: 'latest',
+  quireVersion: "latest",
   /**
    * Npm distribution tag to use when checking for version updates
    */
-  updateChannel: 'rc',
+  updateChannel: "rc",
   /**
    * Interval at which to check for updates to the Quire CLI
    * and to quire-11ty version for a prject.
    */
-  updateInterval: 'DAILY',
+  updateInterval: "DAILY",
   /**
    * File name for the quire-11ty version file.
    */
-  versionFile: '.quire',
-}
+  versionFile: ".quire",
+};

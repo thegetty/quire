@@ -3,9 +3,7 @@
   "id": "http://localhost:8080/iiif/zoom/manifest.json",
   "type": "Manifest",
   "label": {
-    "en": [
-      "Figure 1"
-    ]
+    "en": ["Figure 1"]
   },
   "items": [
     {
@@ -30,9 +28,7 @@
                 "height": 3221,
                 "width": 4096,
                 "label": {
-                  "en": [
-                    "Figure 1"
-                  ]
+                  "en": ["Figure 1"]
                 },
                 "service": [
                   {

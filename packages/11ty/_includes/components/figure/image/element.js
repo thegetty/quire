@@ -7,10 +7,10 @@
  * @return     {String}  An HTML <img> element, `<canvas-panel>` or `<image-service>` web components
  */
 export default function (eleventyConfig) {
-  const canvasPanel = eleventyConfig.getFilter('canvasPanel')
-  const imageService = eleventyConfig.getFilter('imageService')
-  const imageSequence = eleventyConfig.getFilter('figureImageSequence')
-  const imageTag = eleventyConfig.getFilter('imageTag')
+  const canvasPanel = eleventyConfig.getFilter("canvasPanel");
+  const imageService = eleventyConfig.getFilter("imageService");
+  const imageSequence = eleventyConfig.getFilter("figureImageSequence");
+  const imageTag = eleventyConfig.getFilter("imageTag");
 
   return function (figure, options) {
     const {
@@ -20,34 +20,34 @@ export default function (eleventyConfig) {
       isImageService,
       isSequence,
       staticInlineFigureImage,
-      lazyLoading
-    } = figure
+      lazyLoading,
+    } = figure;
 
-    const { interactive, preset, lightbox } = options
+    const { interactive, preset, lightbox } = options;
 
     if (preset) {
-      figure.preset = preset
+      figure.preset = preset;
     }
 
     switch (true) {
       case isSequence && interactive:
-        return imageSequence(figure, options)
+        return imageSequence(figure, options);
 
       case isCanvas && interactive:
-        return canvasPanel(figure)
+        return canvasPanel(figure);
 
       case isImageService && interactive:
-        return imageService(figure)
+        return imageService(figure);
 
       case isSequence && !interactive && staticInlineFigureImage:
       case isCanvas && !interactive && staticInlineFigureImage:
       case isImageService && !interactive && staticInlineFigureImage:
       case !lightbox && Boolean(staticInlineFigureImage): {
-        const { paths, dimensions } = derivatives.staticInlineFigureImage
-        const { height, width } = dimensions ?? {}
+        const { paths, dimensions } = derivatives.staticInlineFigureImage;
+        const { height, width } = dimensions ?? {};
 
         // Choose media path based on whether path will be loaded as-is or processed by 11ty
-        const src = lightbox ? paths.absolute : paths.internal
+        const src = lightbox ? paths.absolute : paths.internal;
 
         return imageTag({
           alt,
@@ -56,16 +56,16 @@ export default function (eleventyConfig) {
           lazyLoading,
           lightbox,
           src,
-          width
-        })
+          width,
+        });
       }
 
       default: {
-        const { full } = derivatives
-        const { paths } = full
+        const { full } = derivatives;
+        const { paths } = full;
 
-        return imageTag({ ...figure, lightbox, src: paths.absolute })
+        return imageTag({ ...figure, lightbox, src: paths.absolute });
       }
     }
-  }
+  };
 }

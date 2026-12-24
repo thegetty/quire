@@ -1,7 +1,7 @@
-import { execa } from 'execa'
-import fs from 'node:fs'
-import path from 'node:path'
-import paths, { eleventyRoot, projectRoot } from './paths.js'
+import { execa } from "execa";
+import fs from "node:fs";
+import path from "node:path";
+import paths, { eleventyRoot, projectRoot } from "./paths.js";
 
 /**
  * A factory function to configure an Eleventy CLI command
@@ -10,42 +10,37 @@ import paths, { eleventyRoot, projectRoot } from './paths.js'
  * @return  {Array} Eleventy CLI options
  */
 const factory = (options = {}) => {
-  const { config, input, output } = paths
+  const { config, input, output } = paths;
 
   if (options.debug) {
-    console.debug('[CLI:11ty] projectRoot %s\n%o', projectRoot, paths)
+    console.debug("[CLI:11ty] projectRoot %s\n%o", projectRoot, paths);
   }
 
   /**
    * Use the version of Eleventy installed to `lib/quire/versions`
-   * 
+   *
    * NB: in eleventy v3 the CLI extension (".cjs") is load-bearing but v2 is simply ".js"
-   * 
+   *
    */
-  const eleventyModuleDir = path.join(eleventyRoot, 'node_modules', '@11ty', 'eleventy')
-  const packagePath = path.join(eleventyModuleDir,'package.json')  
+  const eleventyModuleDir = path.join(eleventyRoot, "node_modules", "@11ty", "eleventy");
+  const packagePath = path.join(eleventyModuleDir, "package.json");
 
-  const pack = JSON.parse(fs.readFileSync(packagePath))
+  const pack = JSON.parse(fs.readFileSync(packagePath));
 
-  const { version } = pack
+  const { version } = pack;
 
-  const eleventyMajorVer = version.split('.').at(0)
+  const eleventyMajorVer = version.split(".").at(0);
 
-  let eleventy = path.join(eleventyModuleDir,'cmd.cjs')
+  let eleventy = path.join(eleventyModuleDir, "cmd.cjs");
 
-  if ( Number(eleventyMajorVer) < 3 ) {
-    eleventy = path.join(eleventyModuleDir,'cmd.js')
+  if (Number(eleventyMajorVer) < 3) {
+    eleventy = path.join(eleventyModuleDir, "cmd.js");
   }
 
-  const command = [
-    eleventy,
-    `--config=${config}`,
-    `--input=${input}`,
-    `--output=${output}`
-  ]
+  const command = [eleventy, `--config=${config}`, `--input=${input}`, `--output=${output}`];
 
-  if (options.quiet) command.push('--quiet')
-  if (options.verbose) command.push('--verbose')
+  if (options.quiet) command.push("--quiet");
+  if (options.verbose) command.push("--verbose");
 
   /**
    * Set execa environment variables
@@ -61,13 +56,13 @@ const factory = (options = {}) => {
     ELEVENTY_DATA: paths.data,
     ELEVENTY_INCLUDES: paths.includes,
     ELEVENTY_LAYOUTS: paths.layouts,
-    QUIRE_DEBUG_LOG: options.debug
-  }
+    QUIRE_DEBUG_LOG: options.debug,
+  };
 
-  if (options.debug) env.DEBUG = 'Eleventy*'
+  if (options.debug) env.DEBUG = "Eleventy*";
 
-  return { command, env }
-}
+  return { command, env };
+};
 
 /**
  * A wrapper module for using the Eleventy CLI programmatically
@@ -75,48 +70,47 @@ const factory = (options = {}) => {
  */
 export default {
   build: async (options = {}) => {
-    console.info('[CLI:11ty] running eleventy build')
+    console.info("[CLI:11ty] running eleventy build");
 
-    const { command, env } = factory(options)
+    const { command, env } = factory(options);
 
-    if (options.dryRun) command.push('--dryrun')
-    if (options.debug) env.QUIRE_DEBUG_LOG = 'DEBUG'
-    env.ELEVENTY_ENV = 'production'
+    if (options.dryRun) command.push("--dryrun");
+    if (options.debug) env.QUIRE_DEBUG_LOG = "DEBUG";
+    env.ELEVENTY_ENV = "production";
 
-    const build = execa('node', command, {
+    const build = execa("node", command, {
       all: true,
       cwd: projectRoot,
       env,
-      nodePath: process.execPath
-    })
-    build.all.pipe(process.stdout)
-    await build
+      nodePath: process.execPath,
+    });
+    build.all.pipe(process.stdout);
+    await build;
 
     if (build.exitCode !== 0) {
-      process.exit(build.exitCode)
+      process.exit(build.exitCode);
     }
-
   },
 
   serve: async (options = {}) => {
-    console.info(`[CLI:11ty] running eleventy serve`)
+    console.info(`[CLI:11ty] running eleventy serve`);
 
-    const { command, env } = factory(options)
+    const { command, env } = factory(options);
 
-    command.push('--serve')
+    command.push("--serve");
 
-    if (options.port) command.push(`--port=${options.port}`)
-    if (options.debug) env.QUIRE_DEBUG_LOG = 'DEBUG'
+    if (options.port) command.push(`--port=${options.port}`);
+    if (options.debug) env.QUIRE_DEBUG_LOG = "DEBUG";
 
-    env.ELEVENTY_ENV = 'development'
+    env.ELEVENTY_ENV = "development";
 
-    const serve = execa('node', command, {
+    const serve = execa("node", command, {
       all: true,
       cwd: projectRoot,
-      env, 
-      nodePath: process.execPath
-    })
-    serve.all.pipe(process.stdout)
-    await serve
-  }
-}
+      env,
+      nodePath: process.execPath,
+    });
+    serve.all.pipe(process.stdout);
+    await serve;
+  },
+};

@@ -1,4 +1,4 @@
-import outputFilter from './output.js'
+import outputFilter from "./output.js";
 
 /**
  * Returns `true` if page should be included in the pagination
@@ -6,5 +6,5 @@ import outputFilter from './output.js'
  * @return {Boolean}
  */
 export default function (page) {
-  return outputFilter('html', page) && page.data.type !== 'data'
+  return outputFilter("html", page) && page.data.type !== "data";
 }

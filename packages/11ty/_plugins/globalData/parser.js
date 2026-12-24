@@ -1,8 +1,8 @@
-import chalkFactory from '#lib/chalk/index.js'
-import fs from 'fs-extra'
-import path from 'node:path'
+import chalkFactory from "#lib/chalk/index.js";
+import fs from "fs-extra";
+import path from "node:path";
 
-const logger = chalkFactory('globalData:parser')
+const logger = chalkFactory("globalData:parser");
 
 /**
  * A proxy method for parsing Eleventy data extensions
@@ -19,24 +19,24 @@ export default function (eleventyConfig) {
    * @property {Function} parser
    * @property {Object} options
    */
-  const { dataExtensions } = eleventyConfig
+  const { dataExtensions } = eleventyConfig;
 
   return (filePath) => {
-    const { ext } = path.parse(filePath)
-    const fileExt = ext.slice(1)
-    const extension = dataExtensions.get(fileExt)
+    const { ext } = path.parse(filePath);
+    const fileExt = ext.slice(1);
+    const extension = dataExtensions.get(fileExt);
     try {
       if (extension && extension.parser) {
-        const { options, parser } = extension
-        const input = options && options.read
-          ? fs.readFileSync(filePath)
-          : filePath
-        return parser(input)
+        const { options, parser } = extension;
+        const input = options && options.read ? fs.readFileSync(filePath) : filePath;
+        return parser(input);
       } else {
-        logger.warn(`Unable to parse ${filePath}\nNo data extension is configured for '.${fileExt}' data files`)
+        logger.warn(
+          `Unable to parse ${filePath}\nNo data extension is configured for '.${fileExt}' data files`,
+        );
       }
     } catch (error) {
-      logger.error(`Error parsing ${filePath} ${error}`)
+      logger.error(`Error parsing ${filePath} ${error}`);
     }
-  }
+  };
 }

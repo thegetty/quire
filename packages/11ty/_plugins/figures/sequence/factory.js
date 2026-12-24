@@ -1,6 +1,6 @@
-import Sequence from './index.js'
-import fs from 'fs-extra'
-import path from 'node:path'
+import Sequence from "./index.js";
+import fs from "fs-extra";
+import path from "node:path";
 
 /**
  * The SequenceFactory creates sequences for a Figure instance
@@ -9,9 +9,9 @@ export default class SequenceFactory {
   /**
    * @param  {FigureMedia} figure
    */
-  constructor (figure) {
-    this.figure = figure
-    this.dirs = figure.iiifConfig.dirs
+  constructor(figure) {
+    this.figure = figure;
+    this.dirs = figure.iiifConfig.dirs;
   }
 
   /**
@@ -20,15 +20,15 @@ export default class SequenceFactory {
    * @property {<Array[String]>} files  (Optional) An array of sequence image filenames (only used for passing through fixture data in tests)
    * @return {<Array[Sequence]>}
    */
-  create (files) {
-    const { sequences } = this.figure.data
-    if (!sequences) return
+  create(files) {
+    const { sequences } = this.figure.data;
+    if (!sequences) return;
     return sequences.map((sequence) => {
       if (!files) {
-        files = this.getSequenceFiles(sequence)
+        files = this.getSequenceFiles(sequence);
       }
-      return new Sequence(this.figure, sequence, files)
-    })
+      return new Sequence(this.figure, sequence, files);
+    });
   }
 
   /**
@@ -38,28 +38,24 @@ export default class SequenceFactory {
    * @param  {Object} iiifConfig IIIF Config data
    * @return {Array<string>}     An array of filenames
    */
-  getSequenceFiles (sequence) {
-    if (!sequence) return
+  getSequenceFiles(sequence) {
+    if (!sequence) return;
 
-    const { imagesDir, inputRoot } = this.dirs
-    const sequenceDir = path.join(inputRoot, imagesDir, sequence.id)
+    const { imagesDir, inputRoot } = this.dirs;
+    const sequenceDir = path.join(inputRoot, imagesDir, sequence.id);
 
     /**
      * Default file name pattern for 360° images,
      * zero padded three digit degrees
      * @todo refactor to use default pattern in publication configuration
      */
-    const defaultPattern = /^\d{3}\.(jpg|png)$/
+    const defaultPattern = /^\d{3}\.(jpg|png)$/;
 
-    const sequenceRegex = sequence.regex
-      ? new RegExp(sequence.regex.slice(1, -1))
-      : defaultPattern
+    const sequenceRegex = sequence.regex ? new RegExp(sequence.regex.slice(1, -1)) : defaultPattern;
 
     // @todo log a warning or perhaps throw an error?
-    if (!fs.existsSync(sequenceDir)) return
+    if (!fs.existsSync(sequenceDir)) return;
 
-    return fs
-      .readdirSync(sequenceDir)
-      .filter((filename) => filename.match(sequenceRegex))
+    return fs.readdirSync(sequenceDir).filter((filename) => filename.match(sequenceRegex));
   }
 }

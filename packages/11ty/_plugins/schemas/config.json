@@ -7,17 +7,17 @@
   "properties": {
     "pdf": {
       "type": "object",
-      "required": [ "pagePDF", "publicationPDF", "outputDir", "filename" ],
+      "required": ["pagePDF", "publicationPDF", "outputDir", "filename"],
       "properties": {
-        "outputDir": { 
+        "outputDir": {
           "type": "string"
         },
-        "filename": { 
-          "type": "string" 
+        "filename": {
+          "type": "string"
         },
-        "pagePDF": { 
+        "pagePDF": {
           "type": "object",
-          "required": [ "accessLinks", "coverPage", "output" ],
+          "required": ["accessLinks", "coverPage", "output"],
           "properties": {
             "accessLinks": {
               "type": "array",
@@ -29,7 +29,7 @@
                   "label": { "type": "string" }
                 }
               }
-            }, 
+            },
             "coverPage": { "type": "boolean" },
             "output": { "type": "boolean" }
           }

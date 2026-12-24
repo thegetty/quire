@@ -1,5 +1,5 @@
-import { html } from '#lib/common-tags/index.js'
-import path from 'node:path'
+import { html } from "#lib/common-tags/index.js";
+import path from "node:path";
 
 /**
  * Renders an iframe element with the SoundCloud audio player
@@ -10,28 +10,23 @@ import path from 'node:path'
  * @return     {String}  An embedded SoundCloud player and a caption
  */
 export default function (eleventyConfig) {
-  const { imageDir } = eleventyConfig.globalData.config.figures
+  const { imageDir } = eleventyConfig.globalData.config.figures;
 
-  const figureCaption = eleventyConfig.getFilter('figureCaption')
-  const figureLabel = eleventyConfig.getFilter('figureLabel')
+  const figureCaption = eleventyConfig.getFilter("figureCaption");
+  const figureLabel = eleventyConfig.getFilter("figureLabel");
 
-  return function ({ caption, credit, derivatives, id, label, poster = '' }) {
-    const labelElement = figureLabel({ caption, id, label })
-    const captionElement = figureCaption({ caption, content: labelElement, derivatives, credit })
+  return function ({ caption, credit, derivatives, id, label, poster = "" }) {
+    const labelElement = figureLabel({ caption, id, label });
+    const captionElement = figureCaption({ caption, content: labelElement, derivatives, credit });
 
-    const posterSrc = poster.startsWith('http')
-      ? poster
-      : path.join(imageDir, poster)
+    const posterSrc = poster.startsWith("http") ? poster : path.join(imageDir, poster);
 
     const imageElement = poster
       ? `<div class="q-figure__media-wrapper">
           <img src="${posterSrc}" />
         </div>`
-      : ''
+      : "";
 
-    return html`
-      ${imageElement}
-      ${captionElement}
-    `
-  }
+    return html` ${imageElement} ${captionElement} `;
+  };
 }

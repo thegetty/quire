@@ -41,10 +41,7 @@
           "$ref": "#/types/lngString"
         }
       },
-      "required": [
-        "label",
-        "value"
-      ]
+      "required": ["label", "value"]
     },
     "BCP47": {
       "anyOf": [
@@ -76,10 +73,7 @@
           "$ref": "#/types/lngString"
         }
       },
-      "required": [
-        "id",
-        "type"
-      ]
+      "required": ["id", "type"]
     },
     "duration": {
       "type": "number",
@@ -129,14 +123,9 @@
           }
         }
       },
-      "required": [
-        "id",
-        "type"
-      ],
+      "required": ["id", "type"],
       "not": {
-        "required": [
-          "items"
-        ]
+        "required": ["items"]
       }
     }
   },
@@ -192,10 +181,7 @@
           "type": "array"
         }
       },
-      "required": [
-        "type",
-        "items"
-      ]
+      "required": ["type", "items"]
     },
     "resource": {
       "oneOf": [
@@ -253,10 +239,7 @@
               }
             }
           },
-          "required": [
-            "id",
-            "type"
-          ]
+          "required": ["id", "type"]
         },
         {
           "title": "Annotation bodies which are TextualBody MUST have an type and value property.",
@@ -280,10 +263,7 @@
               "type": "string"
             }
           },
-          "required": [
-            "value",
-            "type"
-          ]
+          "required": ["value", "type"]
         }
       ]
     },
@@ -345,10 +325,7 @@
                 "$ref": "#/classes/service"
               }
             },
-            "required": [
-              "@id",
-              "@type"
-            ]
+            "required": ["@id", "@type"]
           }
         ]
       }
@@ -394,9 +371,7 @@
           }
         }
       },
-      "required": [
-        "type"
-      ]
+      "required": ["type"]
     },
     "viewingDirection": {
       "anyOf": [
@@ -620,11 +595,7 @@
               }
             }
           },
-          "required": [
-            "id",
-            "type",
-            "label"
-          ]
+          "required": ["id", "type", "label"]
         }
       ]
     },
@@ -748,11 +719,7 @@
               }
             }
           },
-          "required": [
-            "id",
-            "type",
-            "label"
-          ]
+          "required": ["id", "type", "label"]
         }
       ]
     },
@@ -773,9 +740,7 @@
               "$ref": "#/types/lngString"
             }
           },
-          "required": [
-            "label"
-          ]
+          "required": ["label"]
         }
       ]
     },
@@ -795,9 +760,7 @@
               "$ref": "#/types/lngString"
             }
           },
-          "required": [
-            "label"
-          ]
+          "required": ["label"]
         }
       ]
     },
@@ -942,33 +905,21 @@
               }
             }
           },
-          "required": [
-            "items"
-          ],
+          "required": ["items"],
           "anyOf": [
             {
-              "required": [
-                "width"
-              ]
+              "required": ["width"]
             },
             {
-              "required": [
-                "height"
-              ]
+              "required": ["height"]
             },
             {
-              "required": [
-                "duration"
-              ]
+              "required": ["duration"]
             }
           ],
           "dependencies": {
-            "width": [
-              "height"
-            ],
-            "height": [
-              "width"
-            ]
+            "width": ["height"],
+            "height": ["width"]
           }
         }
       ]
@@ -1060,39 +1011,24 @@
               }
             }
           },
-          "required": [
-            "items"
-          ],
+          "required": ["items"],
           "anyOf": [
             {
-              "required": [
-                "width"
-              ]
+              "required": ["width"]
             },
             {
-              "required": [
-                "height"
-              ]
+              "required": ["height"]
             },
             {
-              "required": [
-                "duration"
-              ]
+              "required": ["duration"]
             }
           ],
           "dependencies": {
-            "width": [
-              "height"
-            ],
-            "height": [
-              "width"
-            ]
+            "width": ["height"],
+            "height": ["width"]
           },
           "not": {
-            "required": [
-              "placeholderCanvas",
-              "accompanyingCanvas"
-            ]
+            "required": ["placeholderCanvas", "accompanyingCanvas"]
           }
         }
       ]
@@ -1184,39 +1120,24 @@
               }
             }
           },
-          "required": [
-            "items"
-          ],
+          "required": ["items"],
           "anyOf": [
             {
-              "required": [
-                "width"
-              ]
+              "required": ["width"]
             },
             {
-              "required": [
-                "height"
-              ]
+              "required": ["height"]
             },
             {
-              "required": [
-                "duration"
-              ]
+              "required": ["duration"]
             }
           ],
           "dependencies": {
-            "width": [
-              "height"
-            ],
-            "height": [
-              "width"
-            ]
+            "width": ["height"],
+            "height": ["width"]
           },
           "not": {
-            "required": [
-              "placeholderCanvas",
-              "accompanyingCanvas"
-            ]
+            "required": ["placeholderCanvas", "accompanyingCanvas"]
           }
         }
       ]
@@ -1324,11 +1245,7 @@
               }
             }
           },
-          "required": [
-            "id",
-            "type",
-            "items"
-          ],
+          "required": ["id", "type", "items"],
           "additionalProperties": false
         }
       ]
@@ -1392,9 +1309,7 @@
                           }
                         }
                       },
-                      "required": [
-                        "items"
-                      ]
+                      "required": ["items"]
                     }
                   ]
                 },
@@ -1420,11 +1335,7 @@
               ]
             }
           },
-          "required": [
-            "id",
-            "target",
-            "type"
-          ]
+          "required": ["id", "target", "type"]
         }
       ]
     },
@@ -1449,10 +1360,7 @@
               "$ref": "#/types/id"
             }
           },
-          "required": [
-            "source",
-            "scope"
-          ]
+          "required": ["source", "scope"]
         }
       ]
     },
@@ -1497,10 +1405,7 @@
           ]
         }
       },
-      "required": [
-        "source",
-        "selector"
-      ]
+      "required": ["source", "selector"]
     },
     "annoSelector": {
       "oneOf": [
@@ -1519,10 +1424,7 @@
               "$ref": "#/types/duration"
             }
           },
-          "required": [
-            "type",
-            "t"
-          ]
+          "required": ["type", "t"]
         },
         {
           "type": "object",
@@ -1542,10 +1444,7 @@
               "type:": "string"
             }
           },
-          "required": [
-            "type",
-            "value"
-          ]
+          "required": ["type", "value"]
         }
       ]
     },
@@ -1620,9 +1519,7 @@
                             "type": "array"
                           }
                         },
-                        "required": [
-                          "items"
-                        ]
+                        "required": ["items"]
                       }
                     ]
                   },
@@ -1636,9 +1533,7 @@
               }
             }
           },
-          "required": [
-            "items"
-          ]
+          "required": ["items"]
         }
       ]
     }

@@ -1,4 +1,4 @@
-import { html } from '#lib/common-tags/index.js'
+import { html } from "#lib/common-tags/index.js";
 
 /**
  * Generate HTML <script> tags for document head
@@ -12,5 +12,5 @@ import { html } from '#lib/common-tags/index.js'
 export default function (eleventyConfig) {
   return () => html`
     <script type="module" src="/_assets/javascript/application/index.js"></script>
-  `
+  `;
 }

@@ -6,5 +6,5 @@
  * @return     {boolean}  A styled HTML <div> element with the content
  */
 export default function (eleventyConfig) {
-  return (content) => `<div class="backmatter">${content}</div>`
+  return (content) => `<div class="backmatter">${content}</div>`;
 }

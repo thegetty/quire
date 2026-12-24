@@ -1,7 +1,7 @@
-import chalkFactory from '#lib/chalk/index.js'
+import chalkFactory from "#lib/chalk/index.js";
 
 // eslint-disable-next-line no-unused-vars
-const logger = chalkFactory('plugins:linters')
+const logger = chalkFactory("plugins:linters");
 /**
  * Register linters that will be run on input templates
  * @see {@link https://www.11ty.dev/docs/config/#linters}

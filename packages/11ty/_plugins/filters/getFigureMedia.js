@@ -7,6 +7,6 @@
  * @return {Object}                figure
  */
 export default function (eleventyConfig, id) {
-  const { figureMedia } = eleventyConfig.globalData
-  return figureMedia.find((item) => item.id === id)
+  const { figureMedia } = eleventyConfig.globalData;
+  return figureMedia.find((item) => item.id === id);
 }

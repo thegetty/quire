@@ -8,16 +8,16 @@
  */
 
 // Stylesheets
-import '../../fonts/index.scss'
-import '../../styles/application.scss'
-import '../../styles/screen.scss'
-import '../../styles/custom.css'
+import "../../fonts/index.scss";
+import "../../styles/application.scss";
+import "../../styles/screen.scss";
+import "../../styles/custom.css";
 
 // Modules (feel free to define your own and import here)
-import './soundcloud-api.min.js'
-import { goToFigureState, setUpUIEventHandlers } from './canvas-panel.js'
-import Accordion from './accordion.js'
-import scrollToHash from './scroll-to-hash.js'
+import "./soundcloud-api.min.js";
+import { goToFigureState, setUpUIEventHandlers } from "./canvas-panel.js";
+import Accordion from "./accordion.js";
+import scrollToHash from "./scroll-to-hash.js";
 
 /**
  * toggleMenu
@@ -26,20 +26,20 @@ import scrollToHash from './scroll-to-hash.js'
  * templates without additional binding.
  */
 window.toggleMenu = () => {
-  const menu = document.getElementById('site-menu')
+  const menu = document.getElementById("site-menu");
   const catalogEntryImage = document.querySelector(
-    '.side-by-side > .quire-entry__image-wrap > .quire-entry__image'
-  )
-  const menuAriaStatus = menu.getAttribute('aria-expanded')
-  menu.classList.toggle('is-expanded', !menu.classList.contains('is-expanded'))
-  if (menuAriaStatus === 'true') {
-    catalogEntryImage && catalogEntryImage.classList.remove('menu_open')
-    menu.setAttribute('aria-expanded', 'false')
+    ".side-by-side > .quire-entry__image-wrap > .quire-entry__image",
+  );
+  const menuAriaStatus = menu.getAttribute("aria-expanded");
+  menu.classList.toggle("is-expanded", !menu.classList.contains("is-expanded"));
+  if (menuAriaStatus === "true") {
+    catalogEntryImage && catalogEntryImage.classList.remove("menu_open");
+    menu.setAttribute("aria-expanded", "false");
   } else {
-    catalogEntryImage && catalogEntryImage.classList.add('menu_open')
-    menu.setAttribute('aria-expanded', 'true')
+    catalogEntryImage && catalogEntryImage.classList.add("menu_open");
+    menu.setAttribute("aria-expanded", "true");
   }
-}
+};
 
 /**
  * toggleSearch
@@ -48,81 +48,77 @@ window.toggleMenu = () => {
  * templates without additinoal binding.
  */
 window.toggleSearch = () => {
-  const searchControls = document.getElementById('js-search')
-  const searchInput = document.getElementById('js-search-input')
-  const searchAriaStatus = searchControls.getAttribute('aria-expanded')
-  searchControls.classList.toggle(
-    'is-active',
-    !searchControls.classList.contains('is-active')
-  )
-  if (searchAriaStatus === 'true') {
-    searchInput.value = ''
-    searchControls.setAttribute('aria-expanded', 'false')
+  const searchControls = document.getElementById("js-search");
+  const searchInput = document.getElementById("js-search-input");
+  const searchAriaStatus = searchControls.getAttribute("aria-expanded");
+  searchControls.classList.toggle("is-active", !searchControls.classList.contains("is-active"));
+  if (searchAriaStatus === "true") {
+    searchInput.value = "";
+    searchControls.setAttribute("aria-expanded", "false");
   } else {
-    searchInput.focus()
-    searchControls.setAttribute('aria-expanded', 'true')
+    searchInput.focus();
+    searchControls.setAttribute("aria-expanded", "true");
   }
-}
+};
 
 /**
  * search
  * @description makes a search query using Pagefind
  */
 window.search = async () => {
-  const searchInput = document.getElementById('js-search-input')
-  const resultsList = document.getElementById('js-search-results-list')
-  if (!searchInput || !resultsList) return
-  resultsList.query = searchInput.value
-}
+  const searchInput = document.getElementById("js-search-input");
+  const resultsList = document.getElementById("js-search-results-list");
+  if (!searchInput || !resultsList) return;
+  resultsList.query = searchInput.value;
+};
 
-function onHashLinkClick (event) {
+function onHashLinkClick(event) {
   // only override default link behavior if it points to the same page
-  const anchor = event.target.closest('a')
-  const hash = anchor.hash
+  const anchor = event.target.closest("a");
+  const hash = anchor.hash;
   if (anchor.pathname.includes(window.location.pathname)) {
     // prevent default scrolling behavior
-    event.preventDefault()
+    event.preventDefault();
     // ensure the hash is manually set after preventing default
-    window.location.hash = hash
+    window.location.hash = hash;
   }
-  scrollToHash(hash)
+  scrollToHash(hash);
 }
 
-function setupCustomScrollToHash () {
+function setupCustomScrollToHash() {
   const invalidHashLinkSelectors = [
     '[href="#"]',
     '[href="#0"]',
-    '.accordion-section__heading-link',
-    '.q-figure__modal-link'
-  ]
+    ".accordion-section__heading-link",
+    ".q-figure__modal-link",
+  ];
   const validHashLinkSelector =
-    'a[href*="#"]' +
-    invalidHashLinkSelectors
-      .map((selector) => `:not(${selector})`)
-      .join('')
+    'a[href*="#"]' + invalidHashLinkSelectors.map((selector) => `:not(${selector})`).join("");
   // Select all links with hashes, ignoring links that don't point anywhere
-  const validHashLinks = document.querySelectorAll(validHashLinkSelector)
+  const validHashLinks = document.querySelectorAll(validHashLinkSelector);
   validHashLinks.forEach((link) => {
-    link.addEventListener('click', onHashLinkClick)
-  })
+    link.addEventListener("click", onHashLinkClick);
+  });
 }
 
 /**
  * globalSetup
  * @description Initial setup on first page load.
  */
-function globalSetup () {
-  const container = document.getElementById('container')
-  container.classList.remove('no-js')
-  const classNames = []
-  if (navigator.userAgent.match(/(iPad|iPhone|iPod)/i)) { classNames.push('device-ios') }
+function globalSetup() {
+  const container = document.getElementById("container");
+  container.classList.remove("no-js");
+  const classNames = [];
+  if (navigator.userAgent.match(/(iPad|iPhone|iPod)/i)) {
+    classNames.push("device-ios");
+  }
 
-  if (navigator.userAgent.match(/android/i)) classNames.push('device-android')
+  if (navigator.userAgent.match(/android/i)) classNames.push("device-android");
 
-  if (classNames.length) classNames.push('on-device')
+  if (classNames.length) classNames.push("on-device");
 
-  loadSearchData()
-  setupCustomScrollToHash()
+  loadSearchData();
+  setupCustomScrollToHash();
 }
 
 /**
@@ -130,10 +126,10 @@ function globalSetup () {
  * @description Load full-text index data from the specified URL
  * and pass it to the search module.
  */
-async function loadSearchData () {
+async function loadSearchData() {
   // Import path must exactly match the string in rollupOptions.external
-  const pagefind = await import('../../../_search/pagefind.js')
-  window.QUIRE_SEARCH = pagefind
+  const pagefind = await import("../../../_search/pagefind.js");
+  window.QUIRE_SEARCH = pagefind;
 }
 
 /**
@@ -142,22 +138,22 @@ async function loadSearchData () {
  * @param  {Date}   date   javascript date object
  * @return {String}        MLA formatted date
  */
-function mlaDate (date) {
+function mlaDate(date) {
   const options = {
-    month: 'long'
-  }
-  const monthNum = date.getMonth()
-  let month
+    month: "long",
+  };
+  const monthNum = date.getMonth();
+  let month;
   if ([4, 5, 6].includes(monthNum)) {
-    const dateString = date.toLocaleDateString('en-US', options)
-    month = dateString.replace(/[^A-Za-z]+/, '')
+    const dateString = date.toLocaleDateString("en-US", options);
+    month = dateString.replace(/[^A-Za-z]+/, "");
   } else {
-    month = (month === 8) ? 'Sept' : date.toLocaleDateString('en-US', options).slice(0, 3)
-    month += '.'
+    month = month === 8 ? "Sept" : date.toLocaleDateString("en-US", options).slice(0, 3);
+    month += ".";
   }
-  const day = date.getDate()
-  const year = date.getFullYear()
-  return [day, month, year].join(' ')
+  const day = date.getDate();
+  const year = date.getFullYear();
+  return [day, month, year].join(" ");
 }
 
 /**
@@ -168,37 +164,37 @@ function mlaDate (date) {
  * For MLA, the citations need to include a date the page was accessed by the reader.
  *
  */
-function setDate () {
-  const dateSpans = document.querySelectorAll('.cite-current-date')
-  const formattedDate = mlaDate(new Date())
+function setDate() {
+  const dateSpans = document.querySelectorAll(".cite-current-date");
+  const formattedDate = mlaDate(new Date());
   dateSpans.forEach((dateSpan) => {
-    dateSpan.innerHTML = formattedDate
-  })
+    dateSpan.innerHTML = formattedDate;
+  });
 }
 
 /**
-* Translates the X-position of an element inside a container so that its contents
-* are contained
-* Expects the contained element to already be translated so that it's centered above
-* another element
-*
-* @param {object} element to position
-* @param {object} container element
-* @param {number} container margin
-*/
-function setPositionInContainer (el, container) {
-  const margin = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--gap'))
-  const elRect = el.getBoundingClientRect()
-  const containerRect = container.getBoundingClientRect()
+ * Translates the X-position of an element inside a container so that its contents
+ * are contained
+ * Expects the contained element to already be translated so that it's centered above
+ * another element
+ *
+ * @param {object} element to position
+ * @param {object} container element
+ * @param {number} container margin
+ */
+function setPositionInContainer(el, container) {
+  const margin = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--gap"));
+  const elRect = el.getBoundingClientRect();
+  const containerRect = container.getBoundingClientRect();
 
-  const leftDiff = containerRect.left - elRect.left
-  const rightDiff = elRect.right - containerRect.right
-  const halfElWidth = elRect.width / 2
+  const leftDiff = containerRect.left - elRect.left;
+  const rightDiff = elRect.right - containerRect.right;
+  const halfElWidth = elRect.width / 2;
   // x
   if (rightDiff > 0) {
-    el.style.transform = `translateX(-${halfElWidth + rightDiff + margin}px)`
+    el.style.transform = `translateX(-${halfElWidth + rightDiff + margin}px)`;
   } else if (leftDiff > 0) {
-    el.style.transform = `translateX(-${halfElWidth - leftDiff - margin}px)`
+    el.style.transform = `translateX(-${halfElWidth - leftDiff - margin}px)`;
   }
   // @todo y
 }
@@ -211,53 +207,51 @@ function setPositionInContainer (el, container) {
  * citationPopupStyle - text for text only | icon for text and icon
  * citationPopupLinkText which is whatever text you it to say
  */
-function toggleCite () {
-  const expandables = document.querySelectorAll('.expandable [aria-expanded]')
+function toggleCite() {
+  const expandables = document.querySelectorAll(".expandable [aria-expanded]");
   for (let i = 0; i < expandables.length; i++) {
-    expandables[i].addEventListener('click', event => {
+    expandables[i].addEventListener("click", (event) => {
       // Allow these links to bubble up
-      event.stopPropagation()
-      const expanded = event.target.getAttribute('aria-expanded')
-      if (expanded === 'false') {
-        event.target.setAttribute('aria-expanded', 'true')
+      event.stopPropagation();
+      const expanded = event.target.getAttribute("aria-expanded");
+      if (expanded === "false") {
+        event.target.setAttribute("aria-expanded", "true");
       } else {
-        event.target.setAttribute('aria-expanded', 'false')
+        event.target.setAttribute("aria-expanded", "false");
       }
-      const content = event.target.parentNode.querySelector(
-        '.quire-citation__content'
-      )
+      const content = event.target.parentNode.querySelector(".quire-citation__content");
       if (content) {
-        content.getAttribute('hidden')
-        if (typeof content.getAttribute('hidden') === 'string') {
-          content.removeAttribute('hidden')
+        content.getAttribute("hidden");
+        if (typeof content.getAttribute("hidden") === "string") {
+          content.removeAttribute("hidden");
         } else {
-          content.setAttribute('hidden', 'hidden')
+          content.setAttribute("hidden", "hidden");
         }
-        setPositionInContainer(content, document.documentElement)
+        setPositionInContainer(content, document.documentElement);
       }
-    })
+    });
   }
-  document.addEventListener('click', event => {
-    const content = event.target.parentNode
-    if (!content) return
+  document.addEventListener("click", (event) => {
+    const content = event.target.parentNode;
+    if (!content) return;
     if (
-      content.classList.contains('quire-citation') ||
-      content.classList.contains('quire-citation__content')
+      content.classList.contains("quire-citation") ||
+      content.classList.contains("quire-citation__content")
     ) {
       // do nothing
     } else {
       // find all Buttons/Cites
-      const citeButtons = document.querySelectorAll('.quire-citation__button')
-      const citesContents = document.querySelectorAll('.quire-citation__content')
+      const citeButtons = document.querySelectorAll(".quire-citation__button");
+      const citesContents = document.querySelectorAll(".quire-citation__content");
       // hide all buttons
-      if (!citesContents) return
+      if (!citesContents) return;
       for (let i = 0; i < citesContents.length; i++) {
-        if (!citeButtons[i]) return
-        citeButtons[i].setAttribute('aria-expanded', 'false')
-        citesContents[i].setAttribute('hidden', 'hidden')
+        if (!citeButtons[i]) return;
+        citeButtons[i].setAttribute("aria-expanded", "false");
+        citesContents[i].setAttribute("hidden", "hidden");
       }
     }
-  })
+  });
 }
 
 /**
@@ -265,49 +259,46 @@ function toggleCite () {
  * @description This function is called after each smoothState reload.
  * Set up page UI elements here.
  */
-function pageSetup () {
-  setDate()
-  toggleCite()
+function pageSetup() {
+  setDate();
+  toggleCite();
 }
 
-function parseQueryParams () {
-  const url = new URL(window.location)
-  const uniqueKeys = [...new Set(url.searchParams.keys())]
+function parseQueryParams() {
+  const url = new URL(window.location);
+  const uniqueKeys = [...new Set(url.searchParams.keys())];
   return Object.fromEntries(
-    uniqueKeys.map((key) => [
-      key,
-      url.searchParams.getAll(key).map(decodeURIComponent)
-    ])
-  )
+    uniqueKeys.map((key) => [key, url.searchParams.getAll(key).map(decodeURIComponent)]),
+  );
 }
 
 // Start
 // -----------------------------------------------------------------------------
 //
 // Run immediately
-globalSetup()
+globalSetup();
 
 // Run when DOM content has loaded
-window.addEventListener('load', () => {
-  pageSetup()
-  scrollToHash(window.location.hash, 75, 'swing')
-  const params = parseQueryParams()
+window.addEventListener("load", () => {
+  pageSetup();
+  scrollToHash(window.location.hash, 75, "swing");
+  const params = parseQueryParams();
   /**
    * Accordion Setup
    */
-  Accordion.setup()
+  Accordion.setup();
   /**
    * Canvas Panel Setup
    */
-  setUpUIEventHandlers()
+  setUpUIEventHandlers();
   if (window.location.hash) {
     goToFigureState({
-      figureId: window.location.hash.replace(/^#/, ''),
-      annotationIds: params['annotation-id'],
+      figureId: window.location.hash.replace(/^#/, ""),
+      annotationIds: params["annotation-id"],
       region: params.region ? params.region[0] : null,
       sequence: {
-        index: params['sequence-index'] ? params['sequence-index'][0] : null
-      }
-    })
+        index: params["sequence-index"] ? params["sequence-index"][0] : null,
+      },
+    });
   }
-})
+});

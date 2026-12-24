@@ -1,12 +1,12 @@
-import { html } from '#lib/common-tags/index.js'
-import chalkFactory from '#lib/chalk/index.js'
+import { html } from "#lib/common-tags/index.js";
+import chalkFactory from "#lib/chalk/index.js";
 
 /**
  * SequencePanel shortcode that renders the Digirati <sequence-panel> web component
  * @see {@link https://iiif-canvas-panel.netlify.app/docs/api-reference/sequence-panel/ Sequence Panel Documentation}
  */
 export default function (eleventyConfig) {
-  const logger = chalkFactory('shortcodes:sequence-panel')
+  const logger = chalkFactory("shortcodes:sequence-panel");
 
   /**
    * Sequence Panel Shortcode
@@ -23,16 +23,16 @@ export default function (eleventyConfig) {
     const {
       id,
       manifestId,
-      margin = '',
-      preset = 'static',
+      margin = "",
+      preset = "static",
       startCanvas,
-      textEnabled = 'false',
-      textSelectionEnabled = 'false'
-    } = data
+      textEnabled = "false",
+      textSelectionEnabled = "false",
+    } = data;
 
     if (!manifestId) {
-      logger.error(`Invalid params for figure "${id}": `, data)
-      return ''
+      logger.error(`Invalid params for figure "${id}": `, data);
+      return "";
     }
 
     return html`
@@ -45,6 +45,6 @@ export default function (eleventyConfig) {
         text-enabled="${textEnabled}"
         text-selection-enabled="${textSelectionEnabled}"
       ></sequence-panel>
-    `
-  }
+    `;
+  };
 }

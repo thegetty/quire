@@ -1,7 +1,7 @@
-import { html } from '#lib/common-tags/index.js'
-import chalkFactory from '#lib/chalk/index.js'
+import { html } from "#lib/common-tags/index.js";
+import chalkFactory from "#lib/chalk/index.js";
 
-const logger = chalkFactory('Figure Video')
+const logger = chalkFactory("Figure Video");
 
 /**
  * Renders a native or embedded video player
@@ -19,34 +19,36 @@ const logger = chalkFactory('Figure Video')
  */
 export default function (eleventyConfig) {
   const videoElements = {
-    video ({ derivatives, id, lightbox }) {
-      const { media, staticInlineFigureImage } = derivatives
+    video({ derivatives, id, lightbox }) {
+      const { media, staticInlineFigureImage } = derivatives;
       if (!media) {
-        logger.error(`Cannot render Video without 'src'. Check that figures data for id: ${id} has a valid 'src'`)
-        return ''
+        logger.error(
+          `Cannot render Video without 'src'. Check that figures data for id: ${id} has a valid 'src'`,
+        );
+        return "";
       }
 
       if (!staticInlineFigureImage) {
-        logger.warn(`Figure '${id}' does not have a 'poster' property. A poster image for id: ${id} will not be rendered`)
+        logger.warn(
+          `Figure '${id}' does not have a 'poster' property. A poster image for id: ${id} will not be rendered`,
+        );
       }
 
-      const unsupported = 'Sorry, your browser does not support embedded videos.'
-      const poster = lightbox ? staticInlineFigureImage?.paths?.absolute : staticInlineFigureImage?.paths?.internal
-      const video = lightbox ? media.paths.absolute : media.paths.internal
+      const unsupported = "Sorry, your browser does not support embedded videos.";
+      const poster = lightbox
+        ? staticInlineFigureImage?.paths?.absolute
+        : staticInlineFigureImage?.paths?.internal;
+      const video = lightbox ? media.paths.absolute : media.paths.internal;
 
       return html`
-        <video
-          class="q-figure-video-element"
-          controls
-          poster="${poster}"
-        >
-          <source src="${video}" type="video/mp4"/>
+        <video class="q-figure-video-element" controls poster="${poster}">
+          <source src="${video}" type="video/mp4" />
           ${unsupported}
         </video>
-      `
+      `;
     },
-    vimeo ({ id, derivatives, lazyLoading }) {
-      const { embedUrl } = derivatives.embed
+    vimeo({ id, derivatives, lazyLoading }) {
+      const { embedUrl } = derivatives.embed;
 
       return html`
         <iframe
@@ -55,12 +57,12 @@ export default function (eleventyConfig) {
           class="q-figure-video-element q-figure-video-element--embed"
           frameborder="0"
           src="${embedUrl}"
-          loading="${lazyLoading ?? 'lazy'}"
+          loading="${lazyLoading ?? "lazy"}"
         ></iframe>
-      `
+      `;
     },
-    youtube ({ id, derivatives, lazyLoading }) {
-      const { embedUrl } = derivatives.embed
+    youtube({ id, derivatives, lazyLoading }) {
+      const { embedUrl } = derivatives.embed;
 
       return html`
         <iframe
@@ -69,22 +71,13 @@ export default function (eleventyConfig) {
           class="q-figure-video-element q-figure-video-element--embed"
           frameborder="0"
           src="${embedUrl}"
-          loading="${lazyLoading ?? 'lazy'}"
+          loading="${lazyLoading ?? "lazy"}"
         ></iframe>
-      `
-    }
-  }
+      `;
+    },
+  };
 
-  return function ({
-    derivatives,
-    id,
-    lazyLoading,
-    lightbox,
-    mediaId,
-    mediaType,
-    poster,
-    src
-  }) {
-    return videoElements[mediaType]({ derivatives, id, lightbox, mediaId, mediaType, lazyLoading })
-  }
+  return function ({ derivatives, id, lazyLoading, lightbox, mediaId, mediaType, poster, src }) {
+    return videoElements[mediaType]({ derivatives, id, lightbox, mediaId, mediaType, lazyLoading });
+  };
 }

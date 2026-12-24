@@ -4,5 +4,5 @@
  * @return     {String}  A formatted JSON string
  */
 export default function (data) {
-  return `<pre><code>${JSON.stringify(data, null, 2)}</code></pre>`
+  return `<pre><code>${JSON.stringify(data, null, 2)}</code></pre>`;
 }

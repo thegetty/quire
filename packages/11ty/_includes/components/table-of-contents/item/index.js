@@ -10,35 +10,31 @@
  * @return {String} TOC item markup
  */
 export default function (eleventyConfig) {
-  const tableOfContentsGridItem = eleventyConfig.getFilter('tableOfContentsGridItem')
-  const tableOfContentsListItem = eleventyConfig.getFilter('tableOfContentsListItem')
+  const tableOfContentsGridItem = eleventyConfig.getFilter("tableOfContentsGridItem");
+  const tableOfContentsListItem = eleventyConfig.getFilter("tableOfContentsListItem");
 
   return function (params) {
-    const {
-      children = '',
-      page,
-      presentation
-    } = params
+    const { children = "", page, presentation } = params;
 
-    const { data, parent } = page
+    const { data, parent } = page;
 
-    const classes = []
-    const level = parent ? parent.split('/').length : 0
-    classes.push(`level-${level}`)
+    const classes = [];
+    const level = parent ? parent.split("/").length : 0;
+    classes.push(`level-${level}`);
     if (children) {
-      classes.push('section-item')
+      classes.push("section-item");
     } else {
-      classes.push('page-item')
+      classes.push("page-item");
     }
     /**
      * Pass frontmatter class to item
      */
-    if (data.classes && data.classes.includes('frontmatter')) {
-      classes.push('frontmatter-page')
+    if (data.classes && data.classes.includes("frontmatter")) {
+      classes.push("frontmatter-page");
     }
 
-    return presentation === 'grid'
+    return presentation === "grid"
       ? tableOfContentsGridItem({ children, classes, page })
-      : tableOfContentsListItem({ children, classes, page, presentation })
-  }
+      : tableOfContentsListItem({ children, classes, page, presentation });
+  };
 }

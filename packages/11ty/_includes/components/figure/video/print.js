@@ -1,7 +1,7 @@
-import { html } from '#lib/common-tags/index.js'
-import chalkFactory from '#lib/chalk/index.js'
+import { html } from "#lib/common-tags/index.js";
+import chalkFactory from "#lib/chalk/index.js";
 
-const logger = chalkFactory('Figure Video')
+const logger = chalkFactory("Figure Video");
 
 /**
  * Renders an image fallback for a video player in print output
@@ -12,31 +12,26 @@ const logger = chalkFactory('Figure Video')
  * @return     {String}  HTML containing a fallback image and a caption
  */
 export default function (eleventyConfig) {
-  const figureCaption = eleventyConfig.getFilter('figureCaption')
-  const figureLabel = eleventyConfig.getFilter('figureLabel')
+  const figureCaption = eleventyConfig.getFilter("figureCaption");
+  const figureLabel = eleventyConfig.getFilter("figureLabel");
 
-  return function ({
-    aspect_ratio: aspectRatio,
-    caption,
-    credit,
-    derivatives,
-    id,
-    label
-  }) {
-    const { printImage } = derivatives
+  return function ({ aspect_ratio: aspectRatio, caption, credit, derivatives, id, label }) {
+    const { printImage } = derivatives;
     if (!printImage) {
-      logger.warn(`Figure '${id}' does not have a 'poster' property. Print media will not render a fallback image for id: ${id}`)
+      logger.warn(
+        `Figure '${id}' does not have a 'poster' property. Print media will not render a fallback image for id: ${id}`,
+      );
     }
 
-    const posterSrc = printImage.paths.internal
-    const labelElement = figureLabel({ caption, id, label })
-    const captionElement = figureCaption({ caption, derivatives, content: labelElement, credit })
+    const posterSrc = printImage.paths.internal;
+    const labelElement = figureLabel({ caption, id, label });
+    const captionElement = figureCaption({ caption, derivatives, content: labelElement, credit });
 
     return html`
-      <div class="q-figure__media-wrapper--${aspectRatio || 'widescreen'}">
+      <div class="q-figure__media-wrapper--${aspectRatio || "widescreen"}">
         <img src="${posterSrc}" alt="" />
       </div>
       ${captionElement}
-    `
-  }
+    `;
+  };
 }

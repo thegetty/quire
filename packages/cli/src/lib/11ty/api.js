@@ -1,7 +1,7 @@
-import { dynamicImport } from '#helpers/os-utils.js'
-import { pathToFileURL } from 'node:url'
-import path from 'node:path'
-import paths, { eleventyRoot, projectRoot } from './paths.js'
+import { dynamicImport } from "#helpers/os-utils.js";
+import { pathToFileURL } from "node:url";
+import path from "node:path";
+import paths, { eleventyRoot, projectRoot } from "./paths.js";
 
 /**
  * A factory function to configure an instance of Eleventy
@@ -11,17 +11,24 @@ import paths, { eleventyRoot, projectRoot } from './paths.js'
  * @return  {Eleventy}  A configured instance of Eleventy
  */
 const factory = async (options = {}) => {
-  const { config, input, output } = paths
+  const { config, input, output } = paths;
 
   if (options.debug) {
-    console.debug('[CLI:11ty] projectRoot %s\n%o', projectRoot, paths)
+    console.debug("[CLI:11ty] projectRoot %s\n%o", projectRoot, paths);
   }
 
   /**
    * Dynamically import the correct version of Eleventy
    */
-  const modulePath = path.join(eleventyRoot, 'node_modules', '@11ty', 'eleventy', 'src', 'Eleventy.js')
-  const { default: Eleventy } = await dynamicImport(modulePath)
+  const modulePath = path.join(
+    eleventyRoot,
+    "node_modules",
+    "@11ty",
+    "eleventy",
+    "src",
+    "Eleventy.js",
+  );
+  const { default: Eleventy } = await dynamicImport(modulePath);
 
   /**
    * Set Eleventy passthrough copy options
@@ -29,8 +36,8 @@ const factory = async (options = {}) => {
    * @see https://github.com/timkendrick/recursive-copy
    */
   const copyOptions = {
-    debug: options.debug || false
-  }
+    debug: options.debug || false,
+  };
 
   /**
    * Set environment variables for paths relative to eleventy `input` dir,
@@ -39,10 +46,10 @@ const factory = async (options = {}) => {
    * file _must_ be set before the eleventy configuration file is parsed.
    * @see https://github.com/11ty/eleventy/issues/2655
    */
-  process.env.ELEVENTY_DATA = paths.data
-  process.env.ELEVENTY_INCLUDES = paths.includes
-  process.env.ELEVENTY_LAYOUTS = paths.layouts
-  process.env.QUIRE_DEBUG_LOG = options.debug
+  process.env.ELEVENTY_DATA = paths.data;
+  process.env.ELEVENTY_INCLUDES = paths.includes;
+  process.env.ELEVENTY_LAYOUTS = paths.layouts;
+  process.env.QUIRE_DEBUG_LOG = options.debug;
 
   /**
    * Get an instance of the runtime of eleventy.
@@ -51,7 +58,7 @@ const factory = async (options = {}) => {
    * @param {String} input  Path from which to read content templates
    * @param {String} output  Path where rendered files will be written
    * @param {Object} options  Options are merged with the Eleventy UserConfig
-   * @property {string} config  Config callback run after initialization 
+   * @property {string} config  Config callback run after initialization
    *
    * @returns {module:11ty/eleventy/Eleventy~Eleventy}
    */
@@ -61,17 +68,17 @@ const factory = async (options = {}) => {
        * Event callback when a build completes
        * @see https://www.11ty.dev/docs/events/#eleventy.after
        */
-      eleventyConfig.on('eleventy.after', async () => {
-        console.debug('[11ty:API] build complete')
-      })
+      eleventyConfig.on("eleventy.after", async () => {
+        console.debug("[11ty:API] build complete");
+      });
     },
     configPath: options.config || config,
     quietMode: options.quiet || false,
-    runMode: process.env.ELEVENTY_ENV === 'production' ? 'build' : 'serve'
-  })
+    runMode: process.env.ELEVENTY_ENV === "production" ? "build" : "serve",
+  });
 
-  return eleventy
-}
+  return eleventy;
+};
 
 /**
  * A wrapper module for using the Eleventy programmatic API
@@ -80,36 +87,36 @@ const factory = async (options = {}) => {
  */
 export default {
   build: async (options = {}) => {
-    process.cwd(projectRoot)
+    process.cwd(projectRoot);
 
-    console.info('[CLI:11ty] running eleventy build')
+    console.info("[CLI:11ty] running eleventy build");
 
-    process.env.ELEVENTY_ENV = 'production'
-    if (options.debug) process.env.DEBUG = 'Eleventy*'
+    process.env.ELEVENTY_ENV = "production";
+    if (options.debug) process.env.DEBUG = "Eleventy*";
 
-    const eleventy = await factory(options)
+    const eleventy = await factory(options);
 
-    eleventy.setDryRun(options.dryrun)
+    eleventy.setDryRun(options.dryrun);
 
-    await eleventy.write()
+    await eleventy.write();
   },
   serve: async (options = {}) => {
-    process.cwd(projectRoot)
+    process.cwd(projectRoot);
 
-    console.info('[CLI:11ty] running development server')
+    console.info("[CLI:11ty] running development server");
 
-    process.env.ELEVENTY_ENV = 'development'
-    if (options.debug) process.env.DEBUG = 'Eleventy*'
+    process.env.ELEVENTY_ENV = "development";
+    if (options.debug) process.env.DEBUG = "Eleventy*";
 
-    const eleventy = await factory(options)
-    await eleventy.init()
-    await eleventy.watch()
+    const eleventy = await factory(options);
+    await eleventy.init();
+    await eleventy.watch();
 
-    await eleventy.serve(options.port)
+    await eleventy.serve(options.port);
 
     process.on("SIGINT", async () => {
-      await eleventy.stopWatch()
-      process.exit(0)
-    })
-  }
-}
+      await eleventy.stopWatch();
+      process.exit(0);
+    });
+  },
+};

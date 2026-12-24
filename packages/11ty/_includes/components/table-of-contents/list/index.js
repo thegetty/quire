@@ -1,4 +1,4 @@
-import { html } from '#lib/common-tags/index.js'
+import { html } from "#lib/common-tags/index.js";
 /**
  * Renders a TOC List
  *
@@ -11,44 +11,40 @@ import { html } from '#lib/common-tags/index.js'
  * @return {String} TOC list
  */
 export default function (eleventyConfig) {
-  const eleventyNavigation = eleventyConfig.getFilter('eleventyNavigation')
-  const tableOfContentsItem = eleventyConfig.getFilter('tableOfContentsItem')
+  const eleventyNavigation = eleventyConfig.getFilter("eleventyNavigation");
+  const tableOfContentsItem = eleventyConfig.getFilter("tableOfContentsItem");
 
   return function (params) {
-    const { collection, currentPageUrl, key, presentation } = params
+    const { collection, currentPageUrl, key, presentation } = params;
 
-    const sectionNavigation = eleventyNavigation(collection, key)
+    const sectionNavigation = eleventyNavigation(collection, key);
     const navigation = sectionNavigation.length
       ? sectionNavigation
-      : eleventyNavigation(collection)
+      : eleventyNavigation(collection);
 
     const filterCurrentPage = (pages) => {
       return pages.filter((page) => {
-        return page && page.url !== currentPageUrl
-      })
-    }
+        return page && page.url !== currentPageUrl;
+      });
+    };
 
     const listItem = (page) => {
-      if (presentation !== 'brief' && page.children && page.children.length) {
-        const children = renderList(page.children)
-        return `${tableOfContentsItem({ children, page, presentation })}`
+      if (presentation !== "brief" && page.children && page.children.length) {
+        const children = renderList(page.children);
+        return `${tableOfContentsItem({ children, page, presentation })}`;
       }
-      return `${tableOfContentsItem({ page, presentation })}`
-    }
+      return `${tableOfContentsItem({ page, presentation })}`;
+    };
 
     const renderList = (pages) => {
-      const otherPages = filterCurrentPage(pages)
+      const otherPages = filterCurrentPage(pages);
       return html`
         <ol class="table-of-contents-list">
           ${otherPages.map(listItem)}
         </ol>
-      `
-    }
+      `;
+    };
 
-    return html`
-      <nav class="table-of-contents menu-list">
-        ${renderList(navigation)}
-      </nav>
-    `
-  }
+    return html` <nav class="table-of-contents menu-list">${renderList(navigation)}</nav> `;
+  };
 }

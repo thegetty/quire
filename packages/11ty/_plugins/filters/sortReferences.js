@@ -8,33 +8,33 @@
  * @return {Array} sorted references
  */
 export default function (eleventyConfig, items) {
-  if (!items || !Array.isArray(items)) return null
-  const { defaultLocale } = eleventyConfig.globalData.config.localization
-  const removeMarkdown = eleventyConfig.getFilter('removeMarkdown')
+  if (!items || !Array.isArray(items)) return null;
+  const { defaultLocale } = eleventyConfig.globalData.config.localization;
+  const removeMarkdown = eleventyConfig.getFilter("removeMarkdown");
 
   /**
    * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Collator/Collator#locales
    */
-  const locales = defaultLocale
+  const locales = defaultLocale;
 
   /**
    * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Collator/Collator#options
    */
   const options = {
-    caseFirst: 'upper',
+    caseFirst: "upper",
     ignorePunctuation: true,
-    localeMatcher: 'best fit',
+    localeMatcher: "best fit",
     numeric: true,
-    sensitivity: 'variant',
-    usage: 'sort'
-  }
+    sensitivity: "variant",
+    usage: "sort",
+  };
 
   return items.sort((itemA, itemB) => {
-    const sortById = eleventyConfig.globalData.config.bibliography.displayShort
-    let a = sortById ? itemA.sort_as || itemA.id : itemA.sort_as || itemA.full
-    let b = sortById ? itemB.sort_as || itemB.id : itemB.sort_as || itemB.full
-    a = removeMarkdown(a)
-    b = removeMarkdown(b)
-    return a.localeCompare(b, locales, options)
-  })
+    const sortById = eleventyConfig.globalData.config.bibliography.displayShort;
+    let a = sortById ? itemA.sort_as || itemA.id : itemA.sort_as || itemA.full;
+    let b = sortById ? itemB.sort_as || itemB.id : itemB.sort_as || itemB.full;
+    a = removeMarkdown(a);
+    b = removeMarkdown(b);
+    return a.localeCompare(b, locales, options);
+  });
 }

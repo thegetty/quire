@@ -1,6 +1,6 @@
-import chalkFactory from '#lib/chalk/index.js'
+import chalkFactory from "#lib/chalk/index.js";
 
-const logger = chalkFactory('plugins:collections')
+const logger = chalkFactory("plugins:collections");
 
 /**
  * Sort method applied to pages in collections
@@ -8,7 +8,9 @@ const logger = chalkFactory('plugins:collections')
  */
 export default (a, b) => {
   if (a.data.order === b.data.order) {
-    logger.warn(`"${a.inputPath}" and "${b.inputPath}" have identical values for the front-matter property "order" and may not sort as expected.`)
+    logger.warn(
+      `"${a.inputPath}" and "${b.inputPath}" have identical values for the front-matter property "order" and may not sort as expected.`,
+    );
   }
-  return a.data.order - b.data.order
-}
+  return a.data.order - b.data.order;
+};

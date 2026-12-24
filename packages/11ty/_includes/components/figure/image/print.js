@@ -1,5 +1,5 @@
-import escape from 'html-escape'
-import { html } from '#lib/common-tags/index.js'
+import escape from "html-escape";
+import { html } from "#lib/common-tags/index.js";
 
 /**
  * Renders an image with a caption in print output
@@ -10,39 +10,34 @@ import { html } from '#lib/common-tags/index.js'
  * @return     {String}  HTML containing an <img> element and a caption
  */
 export default function (eleventyConfig) {
-  const figureCaption = eleventyConfig.getFilter('figureCaption')
-  const figureLabel = eleventyConfig.getFilter('figureLabel')
+  const figureCaption = eleventyConfig.getFilter("figureCaption");
+  const figureLabel = eleventyConfig.getFilter("figureLabel");
 
   return function (figure) {
-    const {
-      alt,
-      caption,
-      credit,
-      derivatives,
-      id,
-      label
-    } = figure
+    const { alt, caption, credit, derivatives, id, label } = figure;
 
-    const { printImage } = derivatives
+    const { printImage } = derivatives;
 
-    if (printImage === undefined) return ''
+    if (printImage === undefined) return "";
 
-    const { paths, dimensions } = printImage
-    const { height, width } = dimensions ?? {}
+    const { paths, dimensions } = printImage;
+    const { height, width } = dimensions ?? {};
 
-    if (!paths.internal) return ''
+    if (!paths.internal) return "";
 
-    const labelElement = figureLabel({ caption, id, label })
-    const heightAttr = height ? `height="${height}"` : ''
-    const widthAttr = width ? `width="${width}"` : ''
+    const labelElement = figureLabel({ caption, id, label });
+    const heightAttr = height ? `height="${height}"` : "";
+    const widthAttr = width ? `width="${width}"` : "";
 
     return html`
-      <img alt="${escape(alt)}"
-           class="q-figure__image"
-           ${heightAttr}
-           ${widthAttr}
-           src="${paths.internal}" />
+      <img
+        alt="${escape(alt)}"
+        class="q-figure__image"
+        ${heightAttr}
+        ${widthAttr}
+        src="${paths.internal}"
+      />
       ${figureCaption({ caption, content: labelElement, credit })}
-    `
-  }
+    `;
+  };
 }

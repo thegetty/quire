@@ -5,15 +5,15 @@
  **/
 
 export default (elements) => {
-  const last = `and ${elements.at(-1)}`
+  const last = `and ${elements.at(-1)}`;
   switch (elements.length) {
     case 0:
-      return ''
+      return "";
     case 1:
-      return elements.at(0)
+      return elements.at(0);
     case 2:
-      return elements.at(0) + ' ' + last
+      return elements.at(0) + " " + last;
     default:
-      return elements.slice(0, -1).concat([last]).join(', ')
+      return elements.slice(0, -1).concat([last]).join(", ");
   }
-}
+};

@@ -1,8 +1,8 @@
-import addComponentTag from './addComponentTag.js'
-import shortcodeFactory from './shortcodeFactory.js'
+import addComponentTag from "./addComponentTag.js";
+import shortcodeFactory from "./shortcodeFactory.js";
 
 // Shortcode components
-import * as components from '../../_includes/components/index.js'
+import * as components from "../../_includes/components/index.js";
 
 /**
  * Define components as universal template shortcodes
@@ -11,17 +11,17 @@ import * as components from '../../_includes/components/index.js'
  * @param      {Object}  options         options
  */
 export default function (eleventyConfig, options) {
-  const { addShortcode } = shortcodeFactory(eleventyConfig)
+  const { addShortcode } = shortcodeFactory(eleventyConfig);
 
   for (const component in components) {
     switch (component) {
-      case 'lightbox':
-      case 'modal':
-        addShortcode(`${component}`, components[component])
-        break
+      case "lightbox":
+      case "modal":
+        addShortcode(`${component}`, components[component]);
+        break;
       default:
-        addComponentTag(eleventyConfig, `${component}`, components[component])
-        break
+        addComponentTag(eleventyConfig, `${component}`, components[component]);
+        break;
     }
   }
 }

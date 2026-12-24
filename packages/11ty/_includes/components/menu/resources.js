@@ -1,4 +1,4 @@
-import { html } from '#lib/common-tags/index.js'
+import { html } from "#lib/common-tags/index.js";
 
 /**
  * Renders the "Other Formats" and "Resources" sections of the menu
@@ -7,39 +7,34 @@ import { html } from '#lib/common-tags/index.js'
  * @param      {Object}  params
  */
 export default function (eleventyConfig) {
-  const { resource_link: resourceLinks } = eleventyConfig.globalData.publication
+  const { resource_link: resourceLinks } = eleventyConfig.globalData.publication;
 
   return function () {
-    if (!Array.isArray(resourceLinks)) return ''
+    if (!Array.isArray(resourceLinks)) return "";
 
-    const linkList = eleventyConfig.getFilter('linkList')
+    const linkList = eleventyConfig.getFilter("linkList");
 
-    const otherFormats = resourceLinks.filter(({ type }) => type === 'other-format')
-    const relatedResources = resourceLinks.filter(({ type }) => type === 'related-resource')
+    const otherFormats = resourceLinks.filter(({ type }) => type === "other-format");
+    const relatedResources = resourceLinks.filter(({ type }) => type === "related-resource");
 
     const resourceElement = relatedResources.length
-      ? html`
-        <div class="quire-menu__formats">
+      ? html` <div class="quire-menu__formats">
           <h6>Resources</h6>
           <div role="complementary" aria-label="related resources">
-            ${linkList({ links: relatedResources, classes: ['menu-list'] })}
+            ${linkList({ links: relatedResources, classes: ["menu-list"] })}
           </div>
         </div>`
-      : ''
+      : "";
 
     const otherFormatElement = otherFormats.length
-      ? html`
-        <div class="quire-menu__formats">
+      ? html` <div class="quire-menu__formats">
           <h6>Other Formats</h6>
           <div role="complementary" aria-label="downloads">
-            ${linkList({ links: otherFormats, classes: ['menu-list'] })}
+            ${linkList({ links: otherFormats, classes: ["menu-list"] })}
           </div>
         </div>`
-      : ''
+      : "";
 
-    return html`
-      ${resourceElement}
-      ${otherFormatElement}
-    `
-  }
+    return html` ${resourceElement} ${otherFormatElement} `;
+  };
 }

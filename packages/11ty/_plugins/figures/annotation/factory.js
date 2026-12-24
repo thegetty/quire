@@ -1,4 +1,4 @@
-import Annotation from './index.js'
+import Annotation from "./index.js";
 
 /**
  * @class AnnotationFactory
@@ -10,8 +10,8 @@ export default class AnnotationFactory {
   /**
    * @param  {FigureMedia} FigureMedia data
    */
-  constructor (figure) {
-    this.figure = figure
+  constructor(figure) {
+    this.figure = figure;
   }
 
   /**
@@ -24,13 +24,13 @@ export default class AnnotationFactory {
    * @property {String} title The title of the set of UI option items
    * @return {AnnotationSet}
    */
-  annotationSet (data) {
-    const { input, items, title } = data
+  annotationSet(data) {
+    const { input, items, title } = data;
     return {
-      input: input || 'radio',
+      input: input || "radio",
       items: items.map((item) => new Annotation(this.figure, item)),
-      title
-    }
+      title,
+    };
   }
 
   /**
@@ -38,9 +38,9 @@ export default class AnnotationFactory {
    * with Annotation instances for each item in set.items
    * @return {<Array[AnnotationSet]>}
    */
-  create () {
-    const { annotations } = this.figure.data
-    if (!annotations) return
-    return annotations.map((data) => this.annotationSet(data))
+  create() {
+    const { annotations } = this.figure.data;
+    if (!annotations) return;
+    return annotations.map((data) => this.annotationSet(data));
   }
 }

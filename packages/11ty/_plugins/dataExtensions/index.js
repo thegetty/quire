@@ -1,8 +1,8 @@
 // import camelize from 'camelize'
-import exifr from 'exifr'
-import json5 from 'json5'
-import toml from 'toml'
-import yaml from 'js-yaml'
+import exifr from "exifr";
+import json5 from "json5";
+import toml from "toml";
+import yaml from "js-yaml";
 
 /**
  * Custom data formats
@@ -28,35 +28,35 @@ export default function (eleventyConfig, options) {
   /**
    * @see https://github.com/MikeKovarik/exifr#usage
    */
-  eleventyConfig.addDataExtension('jpeg,jpg,png', {
+  eleventyConfig.addDataExtension("jpeg,jpg,png", {
     parser: async (file) => await exifr.parse(file),
-    read: false
-  })
+    read: false,
+  });
 
   /**
    * @see https://github.com/json5/json5#json5parse
    */
-  eleventyConfig.addDataExtension('json5', (content) => json5.parse(content))
+  eleventyConfig.addDataExtension("json5", (content) => json5.parse(content));
 
   /**
    * @see https://github.com/BinaryMuse/toml-node#usage
    */
-  eleventyConfig.addDataExtension('toml', (content) => toml.parse(content))
+  eleventyConfig.addDataExtension("toml", (content) => toml.parse(content));
 
   /**
    * @see https://github.com/nodeca/js-yaml#load-string---options-
    * With `json: true` duplicate keys in a mapping will override values rather than throwing an error.
    */
-  eleventyConfig.addDataExtension('yaml,yml', {
+  eleventyConfig.addDataExtension("yaml,yml", {
     parser: (content) => yaml.load(content, { json: false }),
-    read: true
-  })
+    read: true,
+  });
 
   /**
    * @see https://geojson.org
    */
-  eleventyConfig.addDataExtension('geojson', {
+  eleventyConfig.addDataExtension("geojson", {
     parser: (contents) => JSON.parse(contents),
-    read: true
-  })
+    read: true,
+  });
 }

@@ -1,9 +1,9 @@
-import { html } from '#lib/common-tags/index.js'
+import { html } from "#lib/common-tags/index.js";
 
 export default function (eleventyConfig) {
   return function (figures) {
     const fullscreenButton = () => {
-      const ariaLabel = 'View Fullscreen'
+      const ariaLabel = "View Fullscreen";
       return html`
         <button
           data-lightbox-fullscreen="false"
@@ -12,25 +12,25 @@ export default function (eleventyConfig) {
           aria-label="${ariaLabel}"
           aria-label="View Fullscreen"
         ></button>
-      `
-    }
+      `;
+    };
 
     // TODO implement download button for figure entries
     const downloadButton = () => {
-      html``
-    }
+      html``;
+    };
 
     const counter = () => {
       return figures.length > 1
         ? html`<span class="q-lightbox-ui__counter"
             ><span data-lightbox-counter-current></span> of <span data-lightbox-counter-total></span
           ></span>`
-        : ''
-    }
+        : "";
+    };
 
     const navigationButtons = () => {
-      const previousAriaLabel = 'Previous (left arrow key)'
-      const nextAriaLabel = 'Next (right arrow key)'
+      const previousAriaLabel = "Previous (left arrow key)";
+      const nextAriaLabel = "Next (right arrow key)";
       return figures.length > 1
         ? html`
             <nav class="q-lightbox-ui__navigation">
@@ -48,8 +48,8 @@ export default function (eleventyConfig) {
               ></button>
             </nav>
           `
-        : ''
-    }
+        : "";
+    };
 
     return html`
       <div class="q-lightbox-ui" slot="ui">
@@ -57,6 +57,6 @@ export default function (eleventyConfig) {
         <div class="q-lightbox-ui__download-and-counter">${downloadButton()} ${counter()}</div>
         ${navigationButtons()}
       </div>
-    `
-  }
+    `;
+  };
 }

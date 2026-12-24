@@ -1,4 +1,4 @@
-import { css } from 'lit'
+import { css } from "lit";
 
 export const searchResultsListStyles = css`
   ol {
@@ -8,14 +8,14 @@ export const searchResultsListStyles = css`
   }
 
   li {
-    font-family: var(--quire-primary-font, 'Noto Sans', sans-serif);
+    font-family: var(--quire-primary-font, "Noto Sans", sans-serif);
     margin: 1.5rem 0 0 0;
   }
 
   .result-link {
     width: fit-content;
-    color: var(--accent-color, #CB3434);
-    border-bottom: 1px dotted var(--accent-color, #CB3434);
+    color: var(--accent-color, #cb3434);
+    border-bottom: 1px dotted var(--accent-color, #cb3434);
     letter-spacing: 0px;
     text-decoration: none;
     &:hover,
@@ -23,7 +23,7 @@ export const searchResultsListStyles = css`
       border-bottom: 1px solid var(--accent-color-hover, #a02a2a);
     }
     & * {
-      color: var(--accent-color, #CB3434);
+      color: var(--accent-color, #cb3434);
     }
   }
 
@@ -31,9 +31,9 @@ export const searchResultsListStyles = css`
     font-size: 1.25rem;
     font-weight: normal;
     line-height: 1.4;
-    font-family: var(--quire-headings-font, 'IBM Plex Sans Condensed', sans-serif);
+    font-family: var(--quire-headings-font, "IBM Plex Sans Condensed", sans-serif);
     text-transform: none;
-    margin: 0 0 .25em 0;
+    margin: 0 0 0.25em 0;
   }
 
   .result-meta {
@@ -81,7 +81,7 @@ export const searchResultsListStyles = css`
   }
 
   .result-excerpt mark {
-    background-color: var(--highlight-color, #F9F9A3);
+    background-color: var(--highlight-color, #f9f9a3);
   }
 
   .search-result.is-highlighted {
@@ -91,4 +91,4 @@ export const searchResultsListStyles = css`
     margin-left: -0.5rem;
     margin-right: -0.5rem;
   }
-  `
+`;

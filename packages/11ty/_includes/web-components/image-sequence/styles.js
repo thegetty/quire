@@ -1,4 +1,4 @@
-import { css } from 'lit'
+import { css } from "lit";
 
 export const imageSequenceStyles = css`
   :host {
@@ -31,7 +31,7 @@ export const imageSequenceStyles = css`
     left: 0;
     height: 100%;
     width: 100%;
-    background: rgba(0,0,0,0);
+    background: rgba(0, 0, 0, 0);
     color: white;
     transition: all 0.25s linear;
     z-index: 9999;
@@ -49,7 +49,7 @@ export const imageSequenceStyles = css`
   }
 
   .overlay:hover {
-    background: rgba(0,0,0,0.6);
+    background: rgba(0, 0, 0, 0.6);
   }
 
   .overlay.loading.visible {
@@ -64,7 +64,7 @@ export const imageSequenceStyles = css`
     border-radius: 5px;
     height: 15%;
     width: 15%;
-    background: rgba(0,0,0,0.6);
+    background: rgba(0, 0, 0, 0.6);
   }
 
   @keyframes loading-overlay {
@@ -111,7 +111,7 @@ export const imageSequenceStyles = css`
   }
 
   canvas.fade-in {
-    animation: fade-in 0.25s 1 linear;          
+    animation: fade-in 0.25s 1 linear;
   }
 
   @keyframes fade-in {
@@ -123,7 +123,7 @@ export const imageSequenceStyles = css`
     }
   }
 
-  slot[name='placeholder-image'] img {
+  slot[name="placeholder-image"] img {
     display: block;
     pointer-events: none;
     opacity: 0;
@@ -134,7 +134,7 @@ export const imageSequenceStyles = css`
     object-fit: contain;
   }
 
-  slot[name='placeholder-image'] img.loading {
+  slot[name="placeholder-image"] img.loading {
     opacity: 1;
     filter: brightness(0.4);
     animation: loading-image 1s linear infinite alternate;
@@ -147,4 +147,5 @@ export const imageSequenceStyles = css`
     to {
       filter: brightness(0.2);
     }
-  }`
+  }
+`;

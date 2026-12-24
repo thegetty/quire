@@ -2,16 +2,9 @@
   "@context": "http://iiif.io/api/presentation/3/context.json",
   "id": "http://localhost:8080/iiif/rotating-annotation/manifest.json",
   "type": "Manifest",
-  "behavior": [
-    [
-      "continuous",
-      "sequence"
-    ]
-  ],
+  "behavior": [["continuous", "sequence"]],
   "label": {
-    "en": [
-      "Figure 5"
-    ]
+    "en": ["Figure 5"]
   },
   "items": [
     {
@@ -36,9 +29,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -68,9 +59,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -100,9 +89,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -132,9 +119,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -164,9 +149,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -196,9 +179,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -228,9 +209,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -260,9 +239,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -292,9 +269,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -324,9 +299,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -356,9 +329,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -388,9 +359,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -420,9 +389,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -452,9 +419,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -484,9 +449,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -516,9 +479,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -548,9 +509,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -580,9 +539,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -612,9 +569,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -644,9 +599,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -676,9 +629,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -708,9 +659,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -740,9 +689,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -772,9 +719,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -804,9 +749,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -836,9 +779,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -868,9 +809,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -900,9 +839,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -932,9 +869,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -964,9 +899,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -996,9 +929,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -1028,9 +959,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -1060,9 +989,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -1092,9 +1019,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -1124,9 +1049,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -1156,9 +1079,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -1188,9 +1109,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -1220,9 +1139,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -1252,9 +1169,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -1284,9 +1199,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -1316,9 +1229,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -1348,9 +1259,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -1380,9 +1289,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -1412,9 +1319,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }
@@ -1444,9 +1349,7 @@
                 "height": 2048,
                 "width": 1536,
                 "label": {
-                  "en": [
-                    "Figure 5"
-                  ]
+                  "en": ["Figure 5"]
                 }
               }
             }

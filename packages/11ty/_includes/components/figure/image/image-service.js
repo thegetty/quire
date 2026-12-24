@@ -1,5 +1,5 @@
-import escape from 'html-escape'
-import { html } from '#lib/common-tags/index.js'
+import escape from "html-escape";
+import { html } from "#lib/common-tags/index.js";
 
 /**
  * Image Service Web Component
@@ -11,24 +11,24 @@ import { html } from '#lib/common-tags/index.js'
  */
 export default function (eleventyConfig) {
   return function ({
-    alt = '',
-    height = '',
+    alt = "",
+    height = "",
     info,
-    preset = 'responsive',
-    region = '',
-    virtualSizes = '',
-    width = ''
+    preset = "responsive",
+    region = "",
+    virtualSizes = "",
+    width = "",
   }) {
-    return html`
-      <image-service 
-        alt="${escape(alt)}"
-        class="q-figure__image"
-        height="${height}"
-        preset="${preset}"
-        region="${region}"
-        src="${info}"
-        virtual-sizes="${virtualSizes}"
-        width="${width}">
-      </image-service>`
-  }
+    return html` <image-service
+      alt="${escape(alt)}"
+      class="q-figure__image"
+      height="${height}"
+      preset="${preset}"
+      region="${region}"
+      src="${info}"
+      virtual-sizes="${virtualSizes}"
+      width="${width}"
+    >
+    </image-service>`;
+  };
 }

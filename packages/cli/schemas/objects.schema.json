@@ -3,12 +3,7 @@
   "title": "Objects Schema",
   "type": "object",
 
-  "required": [
-    "object_card",
-    "object_display_order",
-    "object_filters",
-    "object_list"
-  ],
+  "required": ["object_card", "object_display_order", "object_filters", "object_list"],
   "properties": {
     "object_filters": {
       "type": "array",
@@ -70,9 +65,7 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "id"
-              ]
+              "required": ["id"]
             },
             "minItems": 0
           }

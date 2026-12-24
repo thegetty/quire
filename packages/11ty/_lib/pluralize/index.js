@@ -6,6 +6,6 @@
  * @return {String} pluralized word
  */
 export default (count, string, pluralized) => {
-  pluralized = pluralized || `${string}s`
-  return count === 1 ? string : pluralized
-}
+  pluralized = pluralized || `${string}s`;
+  return count === 1 ? string : pluralized;
+};

@@ -5,11 +5,9 @@
  * @param   {Function} slugifyFn Function to slugify ids strings
  */
 export default (documentElement, eleventyConfig) => {
-  const slugify = eleventyConfig.getFilter('slugify')
+  const slugify = eleventyConfig.getFilter("slugify");
 
-  Array
-    .from(documentElement.querySelectorAll('[id]'))
-    .forEach((element) => {
-      element.id = slugify(element.id)
-    })
-}
+  Array.from(documentElement.querySelectorAll("[id]")).forEach((element) => {
+    element.id = slugify(element.id);
+  });
+};

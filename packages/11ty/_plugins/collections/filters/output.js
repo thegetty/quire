@@ -6,8 +6,9 @@
  * @param {Object} page Eleventy page
  */
 export default function (type, page) {
-  const { outputs } = page.data
-  const useDefault = !outputs
-  const pageOutputMatchesType = (Array.isArray(outputs) && outputs.includes(type)) || outputs === type
-  return useDefault || pageOutputMatchesType
+  const { outputs } = page.data;
+  const useDefault = !outputs;
+  const pageOutputMatchesType =
+    (Array.isArray(outputs) && outputs.includes(type)) || outputs === type;
+  return useDefault || pageOutputMatchesType;
 }

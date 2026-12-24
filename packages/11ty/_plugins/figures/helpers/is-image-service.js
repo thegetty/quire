@@ -1,4 +1,4 @@
-import path from 'node:path'
+import path from "node:path";
 
 /**
  * Test if a figure uses an image-service
@@ -7,9 +7,9 @@ import path from 'node:path'
  * @return {Boolean}
  */
 export default function (figure) {
-  const { src, iiif_image: iiifImage } = figure
-  if (iiifImage) return true
-  if (!src) return false
+  const { src, iiif_image: iiifImage } = figure;
+  if (iiifImage) return true;
+  if (!src) return false;
 
-  return path.parse(src) === 'info.json'
+  return path.parse(src) === "info.json";
 }

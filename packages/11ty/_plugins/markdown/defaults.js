@@ -21,7 +21,7 @@ export default {
   /**
    * CSS language prefix for fenced blocks; useful for external highlighters.
    */
-  langPrefix: 'language-',
+  langPrefix: "language-",
   /**
    * Autoconvert URL-like text to links
    */
@@ -32,7 +32,7 @@ export default {
    * For example, you can use '«»„“' for Russian, '„“‚‘' for German,
    * and ['«\xA0', '\xA0»', '‹\xA0', '\xA0›'] for French (including nbsp).
    */
-  quotes: '“”‘’',
+  quotes: "“”‘’",
   /**
    * Enable some language-neutral replacement + quotes beautification
    * @see {@link https://github.com/markdown-it/markdown-it/blob/master/lib/rules_core/replacements.js}
@@ -42,5 +42,5 @@ export default {
    * Use '/' to close single tags, for example <br />
    * This is only for full CommonMark compatibility.
    */
-  xhtmlOut: false
-}
+  xhtmlOut: false,
+};

@@ -1,11 +1,11 @@
-import chalkFactory from '#lib/chalk/index.js'
-import Fetch from '@11ty/eleventy-fetch'
-import fs from 'fs-extra'
-import path from 'node:path'
-import sharp from 'sharp'
-import slugify from '@sindresorhus/slugify'
+import chalkFactory from "#lib/chalk/index.js";
+import Fetch from "@11ty/eleventy-fetch";
+import fs from "fs-extra";
+import path from "node:path";
+import sharp from "sharp";
+import slugify from "@sindresorhus/slugify";
 
-const logger = chalkFactory('Figures:ImageTiler', process.env.QUIRE_DEBUG_LOG ?? 'info')
+const logger = chalkFactory("Figures:ImageTiler", process.env.QUIRE_DEBUG_LOG ?? "info");
 
 /**
  * Tiler
@@ -16,14 +16,14 @@ export default class Tiler {
   /**
    * @param  {Object} iiifConfig
    */
-  constructor (iiifConfig) {
-    this.baseURI = iiifConfig.baseURI
-    this.debugLog = iiifConfig.debugLog
-    this.formats = iiifConfig.formats
-    this.outputRoot = iiifConfig.dirs.outputRoot
-    this.supportedExtensions = iiifConfig.formats.flatMap(({ input }) => input)
-    this.tilesDir = iiifConfig.tilesDirName
-    this.tileSize = iiifConfig.tileSize
+  constructor(iiifConfig) {
+    this.baseURI = iiifConfig.baseURI;
+    this.debugLog = iiifConfig.debugLog;
+    this.formats = iiifConfig.formats;
+    this.outputRoot = iiifConfig.dirs.outputRoot;
+    this.supportedExtensions = iiifConfig.formats.flatMap(({ input }) => input);
+    this.tilesDir = iiifConfig.tilesDirName;
+    this.tileSize = iiifConfig.tileSize;
   }
 
   /**
@@ -32,53 +32,55 @@ export default class Tiler {
    * @param  {String} outputDir   Destination directory for the tiles
    * @return {Promise}
    */
-  async tile (inputPath, outputDir, options) {
-    if (!inputPath) return
+  async tile(inputPath, outputDir, options) {
+    if (!inputPath) return;
 
-    const { iiifEndpoint } = options
-    let ext, name
+    const { iiifEndpoint } = options;
+    let ext, name;
     if (iiifEndpoint) {
-      ext = '.jpg'
-      name = slugify(inputPath)
+      ext = ".jpg";
+      name = slugify(inputPath);
     } else {
-      ({ ext, name } = path.parse(inputPath))
+      ({ ext, name } = path.parse(inputPath));
     }
 
     if (!this.supportedExtensions.includes(ext)) {
-      throw new Error(`Image file of type '${ext}' is not supported. Supported file types are: ${this.supportedExtensions.join(', ')}`)
+      throw new Error(
+        `Image file of type '${ext}' is not supported. Supported file types are: ${this.supportedExtensions.join(", ")}`,
+      );
     }
 
-    const outputPath = path.join(this.outputRoot, outputDir, name, this.tilesDir)
+    const outputPath = path.join(this.outputRoot, outputDir, name, this.tilesDir);
 
-    if (fs.existsSync(path.join(outputPath, 'info.json'))) {
-      if (this.debugLog) logger.debug(`skipping previously tiled image '${inputPath}'`)
-      return
+    if (fs.existsSync(path.join(outputPath, "info.json"))) {
+      if (this.debugLog) logger.debug(`skipping previously tiled image '${inputPath}'`);
+      return;
     }
 
-    fs.ensureDirSync(outputPath)
+    fs.ensureDirSync(outputPath);
 
     // For a IIIF image, download the full image and pass the buffer to sharp
     // TODO: Use a sensible full max here in case something is mega mega big?
-    let imagePathOrBuf = inputPath
+    let imagePathOrBuf = inputPath;
     if (iiifEndpoint) {
-      const iiifUrl = inputPath.endsWith('/') ? inputPath : inputPath + '/'
-      const fullParams = 'full/full/0/default.jpg'
+      const iiifUrl = inputPath.endsWith("/") ? inputPath : inputPath + "/";
+      const fullParams = "full/full/0/default.jpg";
 
-      const fullImage = new URL(fullParams, iiifUrl)
-      const response = await Fetch(fullImage.href)
-      imagePathOrBuf = Buffer.from(response)
+      const fullImage = new URL(fullParams, iiifUrl);
+      const response = await Fetch(fullImage.href);
+      imagePathOrBuf = Buffer.from(response);
     }
 
-    if (this.debugLog) logger.debug(`tiling '${inputPath}'`)
-    const format = this.formats.find(({ input }) => input.includes(ext))
+    if (this.debugLog) logger.debug(`tiling '${inputPath}'`);
+    const format = this.formats.find(({ input }) => input.includes(ext));
 
     return sharp(imagePathOrBuf)
-      .toFormat(format.output.replace('.', ''))
+      .toFormat(format.output.replace(".", ""))
       .tile({
         id: new URL(path.join(outputDir, name), this.baseURI).toString(),
-        layout: 'iiif',
-        size: this.tileSize
+        layout: "iiif",
+        size: this.tileSize,
       })
-      .toFile(path.join(outputPath))
+      .toFile(path.join(outputPath));
   }
 }

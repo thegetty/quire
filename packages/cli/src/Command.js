@@ -1,4 +1,4 @@
-import config from '#src/lib/conf/config.js'
+import config from "#src/lib/conf/config.js";
 
 /**
  * Command
@@ -10,7 +10,6 @@ import config from '#src/lib/conf/config.js'
  *
  */
 export default class Command {
-
   /**
    * @typedef CommandDefinition
    * @property {String} name
@@ -22,7 +21,7 @@ export default class Command {
    * @property {String} version
    * @property {Boolean} hidden
    */
-  static definition = null
+  static definition = null;
 
   /**
    * Constructs a new instance
@@ -33,10 +32,10 @@ export default class Command {
    */
   constructor(definition) {
     if (this.constructor.prototype === Command) {
-      throw new Error('Command is an *abstract* class')
+      throw new Error("Command is an *abstract* class");
     }
 
-    this.config = config // quire-cli configuration
+    this.config = config; // quire-cli configuration
 
     /**
      * Merge and deduplicate command definition alias and aliases
@@ -45,20 +44,20 @@ export default class Command {
     // let aliases = Array.isArray(definition.aliases) ? definition.aliases || []
     // aliases = new Set([ definition.alias, ...aliases ])
 
-    this.name = definition.name
-    this.aliases = definition.aliases
-    this.description = definition.description
-    this.args = definition.args
-    this.options = definition.options
-    this.version = definition.version
-    this.hidden = definition.hidden
+    this.name = definition.name;
+    this.aliases = definition.aliases;
+    this.description = definition.description;
+    this.args = definition.args;
+    this.options = definition.options;
+    this.version = definition.version;
+    this.hidden = definition.hidden;
   }
 
   definition() {
-    return this.prototype.definition
+    return this.prototype.definition;
   }
 
   action() {
-    throw Error(`Command '${this.name}' has not been implemented.`)
+    throw Error(`Command '${this.name}' has not been implemented.`);
   }
 }

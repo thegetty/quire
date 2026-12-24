@@ -1,7 +1,7 @@
-import Command from '#src/Command.js'
-import { clean } from '#helpers/clean.js'
-import { paths, projectRoot  } from '#lib/11ty/index.js'
-import testcwd from '#helpers/test-cwd.js'
+import Command from "#src/Command.js";
+import { clean } from "#helpers/clean.js";
+import { paths, projectRoot } from "#lib/11ty/index.js";
+import testcwd from "#helpers/test-cwd.js";
 
 /**
  * Quire CLI `clean` Command
@@ -16,38 +16,39 @@ import testcwd from '#helpers/test-cwd.js'
  */
 export default class CleanCommand extends Command {
   static definition = {
-    name: 'clean',
-    description: 'Remove build outputs',
-    summary: 'remove build outputs',
-    version: '1.0.0',
+    name: "clean",
+    description: "Remove build outputs",
+    summary: "remove build outputs",
+    version: "1.0.0",
     args: [],
     options: [
-      [ '-d', '--dry-run', 'show paths to be cleaned without deleting files' ],
-      [ '-p', '--progress', 'display progress of removing files' ],
-      [ '-v', '--verbose', 'run clean with verbose console messages' ],
-      [ '--debug', 'run clean with debug output to console' ],
+      ["-d", "--dry-run", "show paths to be cleaned without deleting files"],
+      ["-p", "--progress", "display progress of removing files"],
+      ["-v", "--verbose", "run clean with verbose console messages"],
+      ["--debug", "run clean with debug output to console"],
     ],
-  }
+  };
 
   constructor() {
-    super(CleanCommand.definition)
+    super(CleanCommand.definition);
   }
 
   async action(options, command) {
     if (options.debug) {
-      console.debug('[CLI] Command \'%s\' called with options %o', this.name(), options)
+      console.debug("[CLI] Command '%s' called with options %o", this.name(), options);
     }
 
-    const deletedPaths = await clean(projectRoot, paths, options)
+    const deletedPaths = await clean(projectRoot, paths, options);
 
-    const message = deletedPaths && deletedPaths.length
-      ? `the following files ${options.dryRun ? 'will be' : 'have been'} deleted:`
-      : 'no files to delete'
+    const message =
+      deletedPaths && deletedPaths.length
+        ? `the following files ${options.dryRun ? "will be" : "have been"} deleted:`
+        : "no files to delete";
 
-    console.debug(`[CLI] ${message}\n${deletedPaths.join('\n')}`)
+    console.debug(`[CLI] ${message}\n${deletedPaths.join("\n")}`);
   }
 
   preAction(command) {
-    testcwd(command)
+    testcwd(command);
   }
 }

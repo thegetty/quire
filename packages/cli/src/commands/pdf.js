@@ -1,49 +1,48 @@
-import { paths, projectRoot  } from '#lib/11ty/index.js'
-import Command from '#src/Command.js'
-import fs from 'fs-extra'
-import libPdf from '#lib/pdf/index.js'
-import open from 'open'
-import path from 'node:path'
-import { pathToFileURL } from 'node:url'
-import yaml from 'js-yaml'
+import { paths, projectRoot } from "#lib/11ty/index.js";
+import Command from "#src/Command.js";
+import fs from "fs-extra";
+import libPdf from "#lib/pdf/index.js";
+import open from "open";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import yaml from "js-yaml";
 
 /**
  * @function loadConfig(path) - loads and validates quire config, returns an empty object if not found
- *  
+ *
  * @param {path} string - file path to config file
- * 
+ *
  * @return {Object|undefined} User configuration object or undefined
- * 
+ *
  * @todo consider hardcoding a version check against .quire / project's package.json ver
  */
 async function loadConfig(configPath) {
   if (!fs.existsSync(configPath)) {
-    return undefined
+    return undefined;
   }
 
-  const data = fs.readFileSync(configPath)
-  let config = yaml.load(data)
+  const data = fs.readFileSync(configPath);
+  let config = yaml.load(data);
 
   // NB: Schemas and validators are specific to the 11ty version of the project being built
-  const schemaPath = path.join(projectRoot,'_plugins','schemas','config.json')
-  const validatorPath = path.join(projectRoot, '_plugins', 'globalData', 'validator.js')
+  const schemaPath = path.join(projectRoot, "_plugins", "schemas", "config.json");
+  const validatorPath = path.join(projectRoot, "_plugins", "globalData", "validator.js");
 
   if (fs.existsSync(schemaPath) && fs.existsSync(validatorPath)) {
+    const { validateUserConfig } = await import(pathToFileURL(validatorPath));
 
-    const { validateUserConfig } = await import(pathToFileURL(validatorPath))
-  
-    const schemaJSON = fs.readFileSync(schemaPath)
-    const schema = JSON.parse(schemaJSON)
+    const schemaJSON = fs.readFileSync(schemaPath);
+    const schema = JSON.parse(schemaJSON);
 
     try {
-      config = validateUserConfig('config', config, { config: schema })
+      config = validateUserConfig("config", config, { config: schema });
     } catch (error) {
-      console.error(error)
-      process.exit(1)
+      console.error(error);
+      process.exit(1);
     }
   }
 
-  return config
+  return config;
 }
 
 /**
@@ -56,58 +55,64 @@ async function loadConfig(configPath) {
  */
 export default class PDFCommand extends Command {
   static definition = {
-    name: 'pdf',
-    description: 'Generate publication PDF',
-    summary: 'run build pdf',
-    version: '1.0.0',
-    args: [
-    ],
+    name: "pdf",
+    description: "Generate publication PDF",
+    summary: "run build pdf",
+    version: "1.0.0",
+    args: [],
     options: [
       [
-        '--lib <module>', 'use the specified pdf module', 'pagedjs',
-        { choices: ['pagedjs', 'prince'], default: 'pagedjs' }
+        "--lib <module>",
+        "use the specified pdf module",
+        "pagedjs",
+        { choices: ["pagedjs", "prince"], default: "pagedjs" },
       ],
-      [ '--open', 'open PDF in default application' ],
-      [ '--debug', 'run build with debug output to console' ],
+      ["--open", "open PDF in default application"],
+      ["--debug", "run build with debug output to console"],
     ],
-  }
+  };
 
   constructor() {
-    super(PDFCommand.definition)
+    super(PDFCommand.definition);
   }
 
   async action(options, command) {
     if (options.debug) {
-      console.debug('[CLI] Command \'%s\' called with options %o', this.name(), options)
+      console.debug("[CLI] Command '%s' called with options %o", this.name(), options);
     }
 
-    const publicationInput = path.join(projectRoot, paths.output, 'pdf.html')
-    const coversInput = path.join(projectRoot, paths.output, 'pdf-covers.html')
+    const publicationInput = path.join(projectRoot, paths.output, "pdf.html");
+    const coversInput = path.join(projectRoot, paths.output, "pdf-covers.html");
 
-    const quireConfig = await loadConfig(path.join(projectRoot,'content','_data','config.yaml'))
+    const quireConfig = await loadConfig(path.join(projectRoot, "content", "_data", "config.yaml"));
 
     if (quireConfig === undefined) {
-      console.error(`[quire pdf]: ERROR Unable to find a configuration file at ${path.join(projectRoot,'content','_data','config.yaml')}\nIs the command being run in a quire project?`)
-      process.exit(1)
+      console.error(
+        `[quire pdf]: ERROR Unable to find a configuration file at ${path.join(projectRoot, "content", "_data", "config.yaml")}\nIs the command being run in a quire project?`,
+      );
+      process.exit(1);
     }
 
     if (!fs.existsSync(publicationInput)) {
-      console.error(`[quire pdf]: ERROR Unable to find PDF input at ${publicationInput}\nPlease first run the 'quire build' command.`)
-      process.exit(1)
+      console.error(
+        `[quire pdf]: ERROR Unable to find PDF input at ${publicationInput}\nPlease first run the 'quire build' command.`,
+      );
+      process.exit(1);
     }
 
-    const output = quireConfig.pdf !== undefined
-      ? path.join(paths.output, quireConfig.pdf.outputDir, `${quireConfig.pdf.filename}.pdf`)
-      : path.join(projectRoot, `${options.lib}.pdf`)
+    const output =
+      quireConfig.pdf !== undefined
+        ? path.join(paths.output, quireConfig.pdf.outputDir, `${quireConfig.pdf.filename}.pdf`)
+        : path.join(projectRoot, `${options.lib}.pdf`);
 
-    const pdfLib = await libPdf(options.lib, { ...options, pdfConfig: quireConfig.pdf })
-    await pdfLib(publicationInput, coversInput, output)
+    const pdfLib = await libPdf(options.lib, { ...options, pdfConfig: quireConfig.pdf });
+    await pdfLib(publicationInput, coversInput, output);
 
     try {
-      if (fs.existsSync(output) && options.open) open(output)
+      if (fs.existsSync(output) && options.open) open(output);
     } catch (error) {
-      console.error(`[quire pdf]: ERROR`,error)
-      process.exit(1)
+      console.error(`[quire pdf]: ERROR`, error);
+      process.exit(1);
     }
   }
 

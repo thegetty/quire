@@ -5,11 +5,9 @@
  * @return {Object}                annotation
  */
 export default function (eleventyConfig, fig, annotationId) {
-  const getFigureMedia = eleventyConfig.getFilter('getFigureMedia')
+  const getFigureMedia = eleventyConfig.getFilter("getFigureMedia");
 
-  const figure = getFigureMedia(fig)
-  if (!figure || !Array.isArray(figure.annotations)) return
-  return figure.annotations
-    .flatMap(({ items }) => items)
-    .find(({ id }) => id === annotationId)
+  const figure = getFigureMedia(fig);
+  if (!figure || !Array.isArray(figure.annotations)) return;
+  return figure.annotations.flatMap(({ items }) => items).find(({ id }) => id === annotationId);
 }

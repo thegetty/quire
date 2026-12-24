@@ -1,6 +1,6 @@
-import EleventyVitePlugin from '@11ty/eleventy-plugin-vite'
-import copy from 'rollup-plugin-copy'
-import path from 'node:path'
+import EleventyVitePlugin from "@11ty/eleventy-plugin-vite";
+import copy from "rollup-plugin-copy";
+import path from "node:path";
 
 /**
  * Use Vite to bundle JavaScript
@@ -13,11 +13,11 @@ import path from 'node:path'
  * @param {Object} globalData
  */
 export default function (eleventyConfig, { directoryConfig, publication }) {
-  const { pathname } = publication
-  const { inputDir, outputDir, publicDir } = directoryConfig
+  const { pathname } = publication;
+  const { inputDir, outputDir, publicDir } = directoryConfig;
 
   eleventyConfig.addPlugin(EleventyVitePlugin, {
-    tempFolderName: '.11ty-vite',
+    tempFolderName: ".11ty-vite",
     viteOptions: {
       publicDir,
       /**
@@ -26,55 +26,55 @@ export default function (eleventyConfig, { directoryConfig, publication }) {
       root: outputDir,
       base: pathname,
       resolve: {
-        alias: pathname === '/' ? {} : { [pathname]: '/' }
+        alias: pathname === "/" ? {} : { [pathname]: "/" },
       },
       build: {
-        assetsDir: '_assets',
-        emptyOutDir: process.env.ELEVENTY_ENV !== 'production',
+        assetsDir: "_assets",
+        emptyOutDir: process.env.ELEVENTY_ENV !== "production",
         manifest: true,
-        mode: 'production',
+        mode: "production",
         outDir: outputDir,
         rollupOptions: {
-          external: ['../../../_search/pagefind.js'],
+          external: ["../../../_search/pagefind.js"],
           output: {
             assetFileNames: ({ name, originalFileName }) => {
-              const fullFilePathSegments = (originalFileName ?? name).split('/').slice(0, -1)
-              let filePath = '_assets/';
-              ['_assets', 'node_modules'].forEach((assetDir) => {
+              const fullFilePathSegments = (originalFileName ?? name).split("/").slice(0, -1);
+              let filePath = "_assets/";
+              ["_assets", "node_modules"].forEach((assetDir) => {
                 if (fullFilePathSegments.includes(assetDir)) {
                   filePath +=
                     fullFilePathSegments
                       .slice(fullFilePathSegments.indexOf(assetDir) + 1)
-                      .join('/') + '/'
+                      .join("/") + "/";
                 }
-              })
-              return `${filePath}[name][extname]`
-            }
+              });
+              return `${filePath}[name][extname]`;
+            },
           },
           plugins: [
             copy({
               targets: [
                 {
-                  src: 'public/*',
-                  dest: outputDir
+                  src: "public/*",
+                  dest: outputDir,
                 },
                 {
-                  src: path.posix.join(inputDir, '_assets', 'images', '*'),
-                  dest: path.posix.join(outputDir, '_assets', 'images')
+                  src: path.posix.join(inputDir, "_assets", "images", "*"),
+                  dest: path.posix.join(outputDir, "_assets", "images"),
                 },
                 {
-                  src: path.posix.join(inputDir, '_assets', 'downloads', '*'),
-                  dest: path.posix.join(outputDir, '_assets', 'downloads')
+                  src: path.posix.join(inputDir, "_assets", "downloads", "*"),
+                  dest: path.posix.join(outputDir, "_assets", "downloads"),
                 },
                 {
-                  src: path.posix.join(inputDir, '_assets', 'fonts', '*'),
-                  dest: path.posix.join(outputDir, '_assets', 'fonts')
-                }
-              ]
-            })
-          ]
+                  src: path.posix.join(inputDir, "_assets", "fonts", "*"),
+                  dest: path.posix.join(outputDir, "_assets", "fonts"),
+                },
+              ],
+            }),
+          ],
         },
-        sourcemap: true
+        sourcemap: true,
       },
       /**
        * Configure style pre-procssing
@@ -84,16 +84,11 @@ export default function (eleventyConfig, { directoryConfig, publication }) {
       css: {
         preprocessorOptions: {
           scss: {
-            api: 'modern-compiler',
+            api: "modern-compiler",
             quietDeps: true,
-            silenceDeprecations: [
-              'color-functions',
-              'global-builtin',
-              'if-function',
-              'import'
-            ]
-          }
-        }
+            silenceDeprecations: ["color-functions", "global-builtin", "if-function", "import"],
+          },
+        },
       },
       /**
        * Set to false to prevent Vite from clearing the terminal screen
@@ -105,11 +100,11 @@ export default function (eleventyConfig, { directoryConfig, publication }) {
        */
       server: {
         hmr: {
-          overlay: false
+          overlay: false,
         },
         middlewareMode: true,
-        mode: 'development'
-      }
-    }
-  })
+        mode: "development",
+      },
+    },
+  });
 }

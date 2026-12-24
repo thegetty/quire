@@ -1,4 +1,4 @@
-import path from 'node:path'
+import path from "node:path";
 
 /**
  * Renders a WebC Component
@@ -9,13 +9,13 @@ import path from 'node:path'
  * @return {String} html      Webc component markup
  */
 export default async (filePath, attrs) => {
-  const { WebC } = await import('@11ty/webc')
-  const page = new WebC()
-  const { name: componentName } = path.parse(filePath)
+  const { WebC } = await import("@11ty/webc");
+  const page = new WebC();
+  const { name: componentName } = path.parse(filePath);
   const attributes = Object.keys(attrs).reduce((acc, key) => {
-    return acc + `${key}="${attrs[key]}"`
-  }, '')
-  page.setContent(`<${componentName} ${attributes} webc:import="${filePath}"></${componentName}>`)
-  const { html } = await page.compile()
-  return html
-}
+    return acc + `${key}="${attrs[key]}"`;
+  }, "");
+  page.setContent(`<${componentName} ${attributes} webc:import="${filePath}"></${componentName}>`);
+  const { html } = await page.compile();
+  return html;
+};

@@ -1,6 +1,6 @@
-import fs from 'node:fs'
-import path from 'node:path'
-import eleventySitemapPlugin from '@quasibit/eleventy-plugin-sitemap'
+import fs from "node:fs";
+import path from "node:path";
+import eleventySitemapPlugin from "@quasibit/eleventy-plugin-sitemap";
 
 /**
  * Eleventy plugin to dynamically generate a sitemap from publication content.
@@ -9,23 +9,27 @@ import eleventySitemapPlugin from '@quasibit/eleventy-plugin-sitemap'
  * @param {Object} collections
  **/
 export default async function (eleventyConfig, collections) {
-  const { url: hostname } = eleventyConfig.globalData.publication
-  const { outputDir, publicDir } = eleventyConfig.globalData.directoryConfig
+  const { url: hostname } = eleventyConfig.globalData.publication;
+  const { outputDir, publicDir } = eleventyConfig.globalData.directoryConfig;
 
   eleventyConfig.addPlugin(eleventySitemapPlugin, {
-    sitemap: { hostname }
-  })
+    sitemap: { hostname },
+  });
 
-  eleventyConfig.on('eleventy.after', async () => {
+  eleventyConfig.on("eleventy.after", async () => {
     // Ensure the page's canonical URL is used so pub pathname is preserved
-    const urls = collections.html.map(p => {
-      return { ...p, url: p.data.canonicalURL }
-    })
+    const urls = collections.html.map((p) => {
+      return { ...p, url: p.data.canonicalURL };
+    });
 
-    if (urls.length === 0) return
-    const sitemap = await eleventyConfig.javascript.functions.renderTemplate('{% sitemap urls %}', 'liquid,md', { urls })
-    const outputPath = path.join(publicDir || outputDir, 'sitemap.xml')
+    if (urls.length === 0) return;
+    const sitemap = await eleventyConfig.javascript.functions.renderTemplate(
+      "{% sitemap urls %}",
+      "liquid,md",
+      { urls },
+    );
+    const outputPath = path.join(publicDir || outputDir, "sitemap.xml");
 
-    fs.writeFileSync(outputPath, sitemap)
-  })
+    fs.writeFileSync(outputPath, sitemap);
+  });
 }

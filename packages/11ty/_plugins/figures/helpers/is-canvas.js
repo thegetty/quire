@@ -1,4 +1,4 @@
-import isSequence from './is-sequence.js'
+import isSequence from "./is-sequence.js";
 
 /**
  * Figure `isCanvas` helper
@@ -18,13 +18,15 @@ export default (figure) => {
     iiif_image: iiifImage,
     manifestId,
     src,
-    zoom
-  } = figure
+    zoom,
+  } = figure;
   // TODO refactor this to NOT need `isSequence` and `Figure:createManifest` to work with `isSequence`
-  return (!!canvasId && !!manifestId) ||
+  return (
+    (!!canvasId && !!manifestId) ||
     isSequence(figure) ||
     !!iiifContent ||
     !!annotations ||
     (!!src && !!zoom) ||
     (!!iiifImage && !!zoom)
-}
+  );
+};
