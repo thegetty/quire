@@ -1,11 +1,11 @@
-import chalkFactory from '#lib/chalk/index.js'
-import mime from 'mime-types'
-import path from 'node:path'
-import titleCase from '#plugins/filters/titleCase.js'
-import urlPathJoin from '#lib/urlPathJoin/index.js'
-import slugify from '@sindresorhus/slugify'
+import chalkFactory from "#lib/chalk/index.js";
+import mime from "mime-types";
+import path from "node:path";
+import titleCase from "#plugins/filters/titleCase.js";
+import urlPathJoin from "#lib/urlPathJoin/index.js";
+import slugify from "@sindresorhus/slugify";
 
-const logger = chalkFactory('Figures:Annotation')
+const logger = chalkFactory("Figures:Annotation");
 
 /**
  * Quire Figure Annotations conform to the W3C Web Annotation Format
@@ -27,7 +27,7 @@ const logger = chalkFactory('Figures:Annotation')
  * @return {Annotation}
  */
 export default class Annotation {
-  constructor (figure, data) {
+  constructor(figure, data) {
     const {
       annotationCount,
       iiifConfig,
@@ -37,19 +37,19 @@ export default class Annotation {
       outputFormat,
       printImage,
       src: figureSrc,
-      zoom
-    } = figure
-    const { baseURI, tilesDirName } = iiifConfig
-    const { label, region, selected, src, text } = data
+      zoom,
+    } = figure;
+    const { baseURI, tilesDirName } = iiifConfig;
+    const { label, region, selected, src, text } = data;
 
-    let base, name
+    let base, name;
     switch (true) {
-      case (!!src):
-        ({ base, name } = path.parse(src))
-        break
-      case (!!iiifImage):
-        name = slugify(iiifImage)
-        break
+      case !!src:
+        ({ base, name } = path.parse(src));
+        break;
+      case !!iiifImage:
+        name = slugify(iiifImage);
+        break;
     }
 
     /**
@@ -59,17 +59,19 @@ export default class Annotation {
     const id = () => {
       switch (true) {
         case !!data.id:
-          return data.id
+          return data.id;
         case !!src:
-          return name
+          return name;
         case !!iiifImage:
-          return slugify(iiifImage)
+          return slugify(iiifImage);
         case !!label:
-          return label.split(' ').join('-').toLowerCase()
+          return label.split(" ").join("-").toLowerCase();
         default:
-          logger.error('Unable to set an id for annotation. Annotations must have an \'id\', \'label\', or \'src\' property.')
+          logger.error(
+            "Unable to set an id for annotation. Annotations must have an 'id', 'label', or 'src' property.",
+          );
       }
-    }
+    };
 
     /**
      * Create image service for annotation image if it is a JPG and
@@ -82,66 +84,70 @@ export default class Annotation {
      */
     const isImageService =
       !!zoom &&
-      outputFormat === '.jpg' &&
-      (annotationCount === 0 || src === figureSrc || iiifImage)
+      outputFormat === ".jpg" &&
+      (annotationCount === 0 || src === figureSrc || iiifImage);
 
     const info = () => {
-      if (!isImageService) return
+      if (!isImageService) return;
 
       if (iiifImage && isExternalResource) {
-        return urlPathJoin(iiifImage, 'info.json')
+        return urlPathJoin(iiifImage, "info.json");
       }
 
       // NB: Joining by posix because will become URLs
-      const tilesPath = path.posix.join(outputDir, name, tilesDirName)
-      const infoPath = path.posix.join(tilesPath, 'info.json')
+      const tilesPath = path.posix.join(outputDir, name, tilesDirName);
+      const infoPath = path.posix.join(tilesPath, "info.json");
 
       try {
-        return urlPathJoin(baseURI, infoPath)
+        return urlPathJoin(baseURI, infoPath);
       } catch (error) {
-        logger.error(`Error creating info.json. Either the tile path (${tilesPath}) or base URI (${baseURI}) are invalid to form a fully qualified URI.`)
+        logger.error(
+          `Error creating info.json. Either the tile path (${tilesPath}) or base URI (${baseURI}) are invalid to form a fully qualified URI.`,
+        );
       }
-    }
+    };
 
     const uri = () => {
       switch (true) {
         case isImageService && isExternalResource:
-          return urlPathJoin(iiifImage, 'full', 'full', '0', 'default.jpg')
+          return urlPathJoin(iiifImage, "full", "full", "0", "default.jpg");
         case isImageService && !isExternalResource:
           // NB: Annotations for imageServices are *jpeg*s not the service endpoint
-          return urlPathJoin(baseURI, printImage)
+          return urlPathJoin(baseURI, printImage);
         default:
           try {
-            return urlPathJoin(baseURI, outputDir, base)
+            return urlPathJoin(baseURI, outputDir, base);
           } catch (error) {
-            logger.error(`Error creating annotation URI. Either the output directory (${outputDir}), filename (${base}) or base URI (${baseURI}) are invalid to form a fully qualified URI.`)
+            logger.error(
+              `Error creating annotation URI. Either the output directory (${outputDir}), filename (${base}) or base URI (${baseURI}) are invalid to form a fully qualified URI.`,
+            );
           }
       }
-    }
+    };
 
-    let format
+    let format;
     switch (true) {
-      case (!!iiifImage):
-        format = 'image/jpeg'
-        break
-      case (text && !src):
-        format = 'text/plain'
-        break
+      case !!iiifImage:
+        format = "image/jpeg";
+        break;
+      case text && !src:
+        format = "text/plain";
+        break;
       default:
-        format = mime.lookup(src)
+        format = mime.lookup(src);
     }
 
-    this.format = format
-    this.id = id()
-    this.info = info()
-    this.isImageService = isImageService
-    this.label = label || titleCase(src ? path.parse(src).name : figure.id)
-    this.motivation = src ? 'painting' : 'text'
-    this.selected = selected
-    this.src = src
-    this.region = region
-    this.text = text
-    this.type = figureSrc || region || text ? 'annotation' : 'choice'
-    this.uri = uri()
+    this.format = format;
+    this.id = id();
+    this.info = info();
+    this.isImageService = isImageService;
+    this.label = label || titleCase(src ? path.parse(src).name : figure.id);
+    this.motivation = src ? "painting" : "text";
+    this.selected = selected;
+    this.src = src;
+    this.region = region;
+    this.text = text;
+    this.type = figureSrc || region || text ? "annotation" : "choice";
+    this.uri = uri();
   }
 }

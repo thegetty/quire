@@ -1,10 +1,10 @@
-import Tiler from './tiler.js'
-import Transformer from './transformer.js'
-import chalkFactory from '#lib/chalk/index.js'
-import fs from 'fs-extra'
-import path from 'node:path'
+import Tiler from "./tiler.js";
+import Transformer from "./transformer.js";
+import chalkFactory from "#lib/chalk/index.js";
+import fs from "fs-extra";
+import path from "node:path";
 
-const logger = chalkFactory('Figures:ImageProcessor', process.env.QUIRE_DEBUG_LOG ?? 'info')
+const logger = chalkFactory("Figures:ImageProcessor", process.env.QUIRE_DEBUG_LOG ?? "info");
 
 /**
  * The Quire Image Processor handles file system changes for IIIF images
@@ -15,22 +15,22 @@ const logger = chalkFactory('Figures:ImageProcessor', process.env.QUIRE_DEBUG_LO
  * @property {Array} errors Process error messages
  */
 export default class ImageProcessor {
-  constructor (iiifConfig) {
-    const { debugLog, imagesDir, inputRoot, outputRoot } = iiifConfig.dirs
-    const tiler = new Tiler(iiifConfig)
-    const transformer = new Transformer(iiifConfig)
+  constructor(iiifConfig) {
+    const { debugLog, imagesDir, inputRoot, outputRoot } = iiifConfig.dirs;
+    const tiler = new Tiler(iiifConfig);
+    const transformer = new Transformer(iiifConfig);
 
-    this.inputRoot = path.join(inputRoot, imagesDir)
-    this.debugLog = debugLog
-    this.outputRoot = outputRoot
-    this.tiler = tiler.tile.bind(tiler)
-    this.transform = transformer.transform.bind(transformer)
+    this.inputRoot = path.join(inputRoot, imagesDir);
+    this.debugLog = debugLog;
+    this.outputRoot = outputRoot;
+    this.tiler = tiler.tile.bind(tiler);
+    this.transform = transformer.transform.bind(transformer);
 
     if (this.debugLog) {
       logger.debug(`
         inputRoot: ${this.inputRoot}
         outputRoot: ${this.outputRoot}
-      `)
+      `);
     }
   }
 
@@ -42,33 +42,33 @@ export default class ImageProcessor {
    * @property  {Boolean} iiifEndpoint Whether to handle input as an IIIF endpoint
    * @property  {Object} transformations Image transformations to perform
    */
-  async processImage (imagePath, outputPath, options = {}) {
-    const { iiifEndpoint, tile, transformations } = options
+  async processImage(imagePath, outputPath, options = {}) {
+    const { iiifEndpoint, tile, transformations } = options;
 
-    if (!imagePath || (imagePath.startsWith('http') && !options.iiifEndpoint)) {
-      if (this.debugLog) logger.debug(`processing skipped for '${imagePath}'`)
-      return {}
+    if (!imagePath || (imagePath.startsWith("http") && !options.iiifEndpoint)) {
+      if (this.debugLog) logger.debug(`processing skipped for '${imagePath}'`);
+      return {};
     }
 
-    const errors = []
-    const inputPath = iiifEndpoint ? imagePath : path.join(this.inputRoot, imagePath)
+    const errors = [];
+    const inputPath = iiifEndpoint ? imagePath : path.join(this.inputRoot, imagePath);
 
-    if (this.debugLog) logger.debug(`processing inputPath: ${inputPath}`)
+    if (this.debugLog) logger.debug(`processing inputPath: ${inputPath}`);
 
-    const metadata = {}
+    const metadata = {};
     if (transformations) {
       /**
        * Transform Image
        */
       for (const transformation of options.transformations) {
-        const { name } = transformation
+        const { name } = transformation;
 
         try {
-          const result = await this.transform(inputPath, outputPath, transformation, options)
+          const result = await this.transform(inputPath, outputPath, transformation, options);
 
-          metadata[name] = { ...result }
+          metadata[name] = { ...result };
         } catch (error) {
-          errors.push(`Failed to transform source image ${imagePath} ${error}`)
+          errors.push(`Failed to transform source image ${imagePath} ${error}`);
         }
       }
     }
@@ -78,22 +78,22 @@ export default class ImageProcessor {
        * Tile image
        */
       try {
-        await this.tiler(inputPath, outputPath, options)
+        await this.tiler(inputPath, outputPath, options);
       } catch (error) {
-        errors.push(`Failed to generate tiles from source ${imagePath} ${error}`)
+        errors.push(`Failed to generate tiles from source ${imagePath} ${error}`);
       }
     }
 
     /**
      * Copy full file for use by downstream components
      */
-    const { base } = path.parse(imagePath)
+    const { base } = path.parse(imagePath);
     try {
-      fs.copySync(inputPath, path.join(this.outputRoot, outputPath, base))
+      fs.copySync(inputPath, path.join(this.outputRoot, outputPath, base));
     } catch (error) {
-      errors.push(`Failed to copy source image ${imagePath} ${error}`)
+      errors.push(`Failed to copy source image ${imagePath} ${error}`);
     }
 
-    return { errors, metadata }
+    return { errors, metadata };
   }
 }

@@ -10,16 +10,12 @@
  */
 
 export default (person, options) => {
-  const {
-    first_name: firstName,
-    full_name: fullName,
-    last_name: lastName
-  } = person
-  const nameParts = []
+  const { first_name: firstName, full_name: fullName, last_name: lastName } = person;
+  const nameParts = [];
   if (firstName && lastName) {
-    nameParts.push(firstName, lastName)
+    nameParts.push(firstName, lastName);
   } else if (fullName) {
-    nameParts.push(...fullName.split(' '))
+    nameParts.push(...fullName.split(" "));
   }
-  return nameParts.map((name) => `${name.charAt(0).toUpperCase()}.`).join('')
-}
+  return nameParts.map((name) => `${name.charAt(0).toUpperCase()}.`).join("");
+};

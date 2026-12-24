@@ -12,20 +12,20 @@
  */
 
 const getName = (person, options) => {
-  const { first_name, full_name, last_name } = person
-  const nameParts = [first_name, last_name].filter(item => item)
-  let joinedName
+  const { first_name, full_name, last_name } = person;
+  const nameParts = [first_name, last_name].filter((item) => item);
+  let joinedName;
   if (options.reverse) {
-    joinedName = nameParts.reverse().join(', ')
+    joinedName = nameParts.reverse().join(", ");
   } else {
-    joinedName = nameParts.join(' ')
+    joinedName = nameParts.join(" ");
   }
-  return full_name || joinedName
-}
+  return full_name || joinedName;
+};
 
 export default function (data, options = {}) {
   if (Array.isArray(data)) {
-    return data.map(item => getName(item, options))
+    return data.map((item) => getName(item, options));
   }
-  return getName(data, options)
+  return getName(data, options);
 }

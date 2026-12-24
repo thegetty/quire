@@ -1,6 +1,6 @@
 /* eslint-disable camelcase */
 
-import { oneLine } from '#lib/common-tags/index.js'
+import { oneLine } from "#lib/common-tags/index.js";
 
 /**
  * Renders a link
@@ -15,13 +15,13 @@ import { oneLine } from '#lib/common-tags/index.js'
  */
 export default function (eleventyConfig) {
   return function (params) {
-    const { classes = [], link_relation, media_type, name, url } = params
-    const rel = link_relation ? `rel="${link_relation}"` : ''
-    const type = media_type ? `type="${media_type}"` : ''
+    const { classes = [], link_relation, media_type, name, url } = params;
+    const rel = link_relation ? `rel="${link_relation}"` : "";
+    const type = media_type ? `type="${media_type}"` : "";
     return oneLine`
-      <a href="${url}" class="${classes.join(' ')}" target="_blank" ${rel} ${type}>
+      <a href="${url}" class="${classes.join(" ")}" target="_blank" ${rel} ${type}>
         ${name}
       </a>
-    `
-  }
+    `;
+  };
 }

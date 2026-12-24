@@ -8,5 +8,5 @@ export default function (string) {
   return string
     .split(/(?=[A-Z])|[_\s]/)
     .map((word) => word.replace(word[0], word[0].toUpperCase()))
-    .join(' ')
+    .join(" ");
 }

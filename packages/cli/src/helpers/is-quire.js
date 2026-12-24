@@ -2,15 +2,15 @@
  * A helper module to test if a directory is a Quire project root
  * @module is-quire
  */
-import fs from 'node:fs'
+import fs from "node:fs";
 
 const QUIRE_DOT_FILES = Object.freeze([
-  '.eleventy.js',
-  '.quire',
-  '.quire-11ty',
-  '.quire-version',
-  'eleventy.config.js',
-])
+  ".eleventy.js",
+  ".quire",
+  ".quire-11ty",
+  ".quire-version",
+  "eleventy.config.js",
+]);
 
 /**
  * Test if a directory is a Quire project root
@@ -25,7 +25,5 @@ const QUIRE_DOT_FILES = Object.freeze([
  * @return   {Promise}
  */
 export default function (dirpath) {
-  return fs.readdirSync(dirpath)
-    .find((entry) => QUIRE_DOT_FILES.includes(entry))
+  return fs.readdirSync(dirpath).find((entry) => QUIRE_DOT_FILES.includes(entry));
 }
-

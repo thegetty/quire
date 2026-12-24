@@ -3,9 +3,7 @@
   "id": "http://localhost:8080/iiif/radio-layers/manifest.json",
   "type": "Manifest",
   "label": {
-    "en": [
-      "Figure 2"
-    ]
+    "en": ["Figure 2"]
   },
   "items": [
     {
@@ -33,9 +31,7 @@
                     "height": 2868,
                     "width": 2082,
                     "label": {
-                      "en": [
-                        "Normal Light"
-                      ]
+                      "en": ["Normal Light"]
                     }
                   },
                   {
@@ -45,9 +41,7 @@
                     "height": 2868,
                     "width": 2082,
                     "label": {
-                      "en": [
-                        "Infrared"
-                      ]
+                      "en": ["Infrared"]
                     }
                   },
                   {
@@ -57,9 +51,7 @@
                     "height": 2868,
                     "width": 2082,
                     "label": {
-                      "en": [
-                        "X-Radiograph"
-                      ]
+                      "en": ["X-Radiograph"]
                     }
                   },
                   {
@@ -69,9 +61,7 @@
                     "height": 2868,
                     "width": 2082,
                     "label": {
-                      "en": [
-                        "Raking Light"
-                      ]
+                      "en": ["Raking Light"]
                     }
                   },
                   {
@@ -81,9 +71,7 @@
                     "height": 2868,
                     "width": 2082,
                     "label": {
-                      "en": [
-                        "Ultraviolet"
-                      ]
+                      "en": ["Ultraviolet"]
                     }
                   }
                 ]

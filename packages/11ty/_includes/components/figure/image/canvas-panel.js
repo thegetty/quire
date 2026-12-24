@@ -1,12 +1,12 @@
-import { html } from '#lib/common-tags/index.js'
-import chalkFactory from '#lib/chalk/index.js'
+import { html } from "#lib/common-tags/index.js";
+import chalkFactory from "#lib/chalk/index.js";
 
 /**
  * CanvasPanel shortcode that renders the Digirati <canvas-panel> web component
  * @see {@link https://iiif-canvas-panel.netlify.app/docs/intro/ Canvas Panel Documentation}
  */
 export default function (eleventyConfig) {
-  const logger = chalkFactory('shortcodes:canvasPanel')
+  const logger = chalkFactory("shortcodes:canvasPanel");
 
   /**
    * Canvas Panel Shortcode
@@ -25,32 +25,32 @@ export default function (eleventyConfig) {
       annotations,
       canvasId,
       choiceId: choice,
-      height = '',
+      height = "",
       id,
       iiifContent,
       manifestId,
-      preset = 'responsive',
-      region = '',
-      virtualSizes = '',
-      width = ''
-    } = data
+      preset = "responsive",
+      region = "",
+      virtualSizes = "",
+      width = "",
+    } = data;
 
     if (!manifestId && !iiifContent) {
-      logger.error(`Invalid params for figure "${id}": `, data)
-      return ''
+      logger.error(`Invalid params for figure "${id}": `, data);
+      return "";
     }
 
-    let choiceId = choice
-    const allAnnotations = (annotations ?? []).flatMap((anno) => anno.items)
-    if (allAnnotations.some((a) => a.type === 'choice') && !choice) {
-      const defaultAnnotation = allAnnotations.at(0)
-      const selectedAnnotation = allAnnotations.find((item) => item.selected)
+    let choiceId = choice;
+    const allAnnotations = (annotations ?? []).flatMap((anno) => anno.items);
+    if (allAnnotations.some((a) => a.type === "choice") && !choice) {
+      const defaultAnnotation = allAnnotations.at(0);
+      const selectedAnnotation = allAnnotations.find((item) => item.selected);
 
-      choiceId = selectedAnnotation ? selectedAnnotation.uri : defaultAnnotation.uri
+      choiceId = selectedAnnotation ? selectedAnnotation.uri : defaultAnnotation.uri;
     }
 
     const zoomButtons =
-      preset === 'zoom'
+      preset === "zoom"
         ? html`
             <div class="canvaspanel-ui__zoom">
               <button
@@ -65,7 +65,7 @@ export default function (eleventyConfig) {
               />
             </div>
           `
-        : ''
+        : "";
 
     return html`
       <canvas-panel
@@ -81,6 +81,6 @@ export default function (eleventyConfig) {
       >
         ${zoomButtons}
       </canvas-panel>
-    `
-  }
+    `;
+  };
 }

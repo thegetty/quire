@@ -1,4 +1,4 @@
-import { EleventyI18nPlugin } from '@11ty/eleventy'
+import { EleventyI18nPlugin } from "@11ty/eleventy";
 
 /**
  * Eleventy Internationalization Plugin
@@ -14,12 +14,12 @@ export default function (eleventyConfig, options) {
     /**
      * Default locale code; any valid BCP 47-compatible language tag is supported
      */
-    defaultLanguage: 'en',
+    defaultLanguage: "en",
     /**
      * Configure when errors are thrown for missing localized content files
      * @values [ allow-fallback | strict | never ]
      */
-    errorMode: 'strict',
+    errorMode: "strict",
     /**
      * Universal template filters added by the Eleventy i18n plugin
      */
@@ -28,12 +28,12 @@ export default function (eleventyConfig, options) {
        * Returns an array of the alternative content for a specified URL
        * @see https://www.11ty.dev/docs/plugins/i18n/#locale_links-filter
        */
-      links: 'locale_links',
+      links: "locale_links",
       /**
        * Transforms an arbitrary URL string with the current page locale code
        * @see https://www.11ty.dev/docs/plugins/i18n/#locale_url-filter
        */
-      url: 'locale_url'
-    }
-  })
+      url: "locale_url",
+    },
+  });
 }

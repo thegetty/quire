@@ -1,4 +1,4 @@
-import { oneLine } from '#lib/common-tags/index.js'
+import { oneLine } from "#lib/common-tags/index.js";
 
 /**
  * Figure caption and credit
@@ -10,21 +10,21 @@ import { oneLine } from '#lib/common-tags/index.js'
  * @return     {String}  An HTML <figcaption> element
  */
 export default function (eleventyConfig) {
-  const markdownify = eleventyConfig.getFilter('markdownify')
+  const markdownify = eleventyConfig.getFilter("markdownify");
 
-  return function ({ caption, credit, derivatives, content = '' }) {
-    const { sourceUrl } = derivatives?.embed ?? {}
+  return function ({ caption, credit, derivatives, content = "" }) {
+    const { sourceUrl } = derivatives?.embed ?? {};
 
     const mediaSourceLink = sourceUrl
       ? `<span class="q-figure__caption-embed-link"><a href="${sourceUrl}"><em>${sourceUrl}</em></a></span>`
-      : ''
+      : "";
     return oneLine`
       <figcaption class="q-figure__caption">
         ${mediaSourceLink}
         ${markdownify(content)}
-        <span class="q-figure__caption-content">${markdownify(caption || '')}</span>
-        <span class="q-figure__credit">${markdownify(credit || '')}</span>
+        <span class="q-figure__caption-content">${markdownify(caption || "")}</span>
+        <span class="q-figure__credit">${markdownify(credit || "")}</span>
       </figcaption>
-    `
-  }
+    `;
+  };
 }

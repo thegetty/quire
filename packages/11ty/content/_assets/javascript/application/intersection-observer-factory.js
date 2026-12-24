@@ -9,18 +9,18 @@
  */
 const intersectionObserverFactory = (target, fn, options = {}) => {
   const observerOptions = {
-    root: document.querySelector('.quire-entry__content'),
-    rootMargin: '-50% 0% -50% 0%',
+    root: document.querySelector(".quire-entry__content"),
+    rootMargin: "-50% 0% -50% 0%",
     threshold: 0,
-    ...options
-  }
+    ...options,
+  };
   const callback = (entries) => {
     entries.forEach((entry) => {
-      if (entry.isIntersecting) fn()
-    })
-  }
-  const observer = new IntersectionObserver(callback, observerOptions)
-  observer.observe(target)
-}
+      if (entry.isIntersecting) fn();
+    });
+  };
+  const observer = new IntersectionObserver(callback, observerOptions);
+  observer.observe(target);
+};
 
-export { intersectionObserverFactory }
+export { intersectionObserverFactory };

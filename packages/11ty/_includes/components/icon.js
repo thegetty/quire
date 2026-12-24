@@ -1,4 +1,4 @@
-import { html } from '#lib/common-tags/index.js'
+import { html } from "#lib/common-tags/index.js";
 
 /**
  * A shortcode for including an inline SVG icon with a PNG fallback.
@@ -13,10 +13,10 @@ import { html } from '#lib/common-tags/index.js'
  */
 export default function (eleventyConfig) {
   return function (params) {
-    const { description, type } = params
+    const { description, type } = params;
     const descriptionElement = description
       ? `<span class="visually-hidden" data-outputs-exclude="epub,pdf">${description}</span>`
-      : ''
+      : "";
 
     return html`
       <svg data-outputs-exclude="epub,pdf">
@@ -25,6 +25,6 @@ export default function (eleventyConfig) {
         </switch>
       </svg>
       ${descriptionElement}
-    `
-  }
+    `;
+  };
 }

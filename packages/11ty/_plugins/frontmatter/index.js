@@ -1,5 +1,3 @@
 export default function (eleventyConfig, options) {
-  eleventyConfig.setFrontMatterParsingOptions({
-
-  })
+  eleventyConfig.setFrontMatterParsingOptions({});
 }

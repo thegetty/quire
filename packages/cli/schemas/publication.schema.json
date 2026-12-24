@@ -39,11 +39,9 @@
       }
     },
 
-    "pub_date": { 
-        "oneOf": [
-            { "type": "string" },
-            { "type": "object" }
-  ] },
+    "pub_date": {
+      "oneOf": [{ "type": "string" }, { "type": "object" }]
+    },
     "language": { "type": "string" },
     "pub_type": { "type": "string" },
 

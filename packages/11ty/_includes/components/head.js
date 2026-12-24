@@ -1,4 +1,4 @@
-import escape from 'html-escape'
+import escape from "html-escape";
 
 /**
  * Head Tag
@@ -6,41 +6,39 @@ import escape from 'html-escape'
  * @param      {Object}  eleventyConfig
  */
 export default function (eleventyConfig) {
-  const analytics = eleventyConfig.getFilter('analytics')
-  const dublinCore = eleventyConfig.getFilter('dublinCore')
-  const jsonld = eleventyConfig.getFilter('jsonld')
-  const opengraph = eleventyConfig.getFilter('opengraph')
-  const removeHTML = eleventyConfig.getFilter('removeHTML')
-  const twitterCard = eleventyConfig.getFilter('twitterCard')
-  const pagefind = eleventyConfig.getFilter('pagefind')
+  const analytics = eleventyConfig.getFilter("analytics");
+  const dublinCore = eleventyConfig.getFilter("dublinCore");
+  const jsonld = eleventyConfig.getFilter("jsonld");
+  const opengraph = eleventyConfig.getFilter("opengraph");
+  const removeHTML = eleventyConfig.getFilter("removeHTML");
+  const twitterCard = eleventyConfig.getFilter("twitterCard");
+  const pagefind = eleventyConfig.getFilter("pagefind");
 
-  const { application, publication } = eleventyConfig.globalData
+  const { application, publication } = eleventyConfig.globalData;
 
   /**
    * @param  {Object} params The Whole Dang Data Object, from base.11ty.js
    */
   return function (page) {
-    const { abstract, canonicalURL, cover, layout, title } = page
-    const pageTitle = removeHTML(
-      title ? `${title} | ${publication.title}` : publication.title
-    )
+    const { abstract, canonicalURL, cover, layout, title } = page;
+    const pageTitle = removeHTML(title ? `${title} | ${publication.title}` : publication.title);
 
-    const description = publication.description.full || publication.description.one_line
+    const description = publication.description.full || publication.description.one_line;
 
     const publisherLinks = publication.publisher
       .filter(({ url }) => url)
       .map(({ url }) => `<link rel="publisher" href="${url}">`)
-      .join('\n')
+      .join("\n");
 
     const contributorLinks = publication.contributor
       .filter(({ url }) => url)
       .map(({ url }) => `<link rel="author" href="${url}">`)
-      .join('\n')
+      .join("\n");
 
     const keywords = publication.subject
-      .filter(({ type }) => type === 'keyword')
+      .filter(({ type }) => type === "keyword")
       .map(({ name }) => name)
-      .join(', ')
+      .join(", ");
 
     return `
       <head>
@@ -79,6 +77,6 @@ export default function (eleventyConfig) {
 
         ${analytics()}
       </head>
-    `
-  }
+    `;
+  };
 }

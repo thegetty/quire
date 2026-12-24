@@ -1,4 +1,4 @@
-import { html } from '#lib/common-tags/index.js'
+import { html } from "#lib/common-tags/index.js";
 
 /**
  * Renders a list of links with optional wrapper classes
@@ -10,16 +10,16 @@ import { html } from '#lib/common-tags/index.js'
  * @return    {String}                Unordered list of links
  */
 export default function (eleventyConfig) {
-  const link = eleventyConfig.getFilter('link')
+  const link = eleventyConfig.getFilter("link");
 
   return function (params) {
-    const { links, classes = [] } = params
-    if (!links) return ''
+    const { links, classes = [] } = params;
+    if (!links) return "";
 
     return html`
-      <ul class="${classes.join(' ')}">
-        ${links.map((item) => `<li>${link(item)}</li>`).join('')}
+      <ul class="${classes.join(" ")}">
+        ${links.map((item) => `<li>${link(item)}</li>`).join("")}
       </ul>
-    `
-  }
+    `;
+  };
 }

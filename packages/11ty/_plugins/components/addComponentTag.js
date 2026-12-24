@@ -1,5 +1,5 @@
-import liquidArgs from 'liquid-args'
-import { isAsyncFunction } from 'node:util/types'
+import liquidArgs from "liquid-args";
+import { isAsyncFunction } from "node:util/types";
 // import { Liquid, Hash } from 'liquidjs'
 
 /**
@@ -21,20 +21,20 @@ export default function (eleventyConfig, tagName, component) {
    */
   if (isAsyncFunction(component)) {
     eleventyConfig.addJavaScriptFunction(tagName, async function (...args) {
-      return await component(eleventyConfig)(...args)
-    })
+      return await component(eleventyConfig)(...args);
+    });
   } else {
     eleventyConfig.addJavaScriptFunction(tagName, function (...args) {
       // console.log(tagName,component)
-      return component(eleventyConfig)(...args)
-    })
+      return component(eleventyConfig)(...args);
+    });
   }
 
   // Component function for a Liquid tag with keyword arguments
   const renderComponent = async function (...args) {
-    const kwargs = args.find((arg) => arg.__keywords)
-    return component(eleventyConfig)(kwargs)
-  }
+    const kwargs = args.find((arg) => arg.__keywords);
+    return component(eleventyConfig)(kwargs);
+  };
 
   /**
    * Liquid template custom tag with keyword args
@@ -43,29 +43,29 @@ export default function (eleventyConfig, tagName, component) {
   eleventyConfig.addLiquidTag(tagName, function (liquidEngine) {
     return {
       parse: function (tagToken) {
-        this.args = tagToken.args // new Hash(tagToken.args)
+        this.args = tagToken.args; // new Hash(tagToken.args)
       },
       render: async function (scope) {
-        const evalValue = (arg) => liquidEngine.evalValue(arg, scope)
-        const args = await Promise.all(liquidArgs(this.args, evalValue))
-        return await renderComponent(...args)
-      }
-    }
-  })
+        const evalValue = (arg) => liquidEngine.evalValue(arg, scope);
+        const args = await Promise.all(liquidArgs(this.args, evalValue));
+        return await renderComponent(...args);
+      },
+    };
+  });
 
   /**
    * Nunjucks template tag
    * @see https://www.11ty.dev/docs/languages/nunjucks/#single-shortcode
    */
   eleventyConfig.addNunjucksShortcode(tagName, function (...args) {
-    return component(eleventyConfig)(...args)
-  })
+    return component(eleventyConfig)(...args);
+  });
 
   /**
    * Handlebars template tag
    * @see https://www.11ty.dev/docs/languages/handlebars/#single-shortcode
    */
   eleventyConfig.addHandlebarsShortcode(tagName, function (...args) {
-    return component(eleventyConfig)(...args)
-  })
+    return component(eleventyConfig)(...args);
+  });
 }

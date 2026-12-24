@@ -1,5 +1,5 @@
-import escape from 'html-escape'
-import { html } from '#lib/common-tags/index.js'
+import escape from "html-escape";
+import { html } from "#lib/common-tags/index.js";
 
 /**
  * Image Tag for figures that are static images
@@ -11,10 +11,18 @@ import { html } from '#lib/common-tags/index.js'
  * @return     {String}  An <img> element
  */
 export default function (eleventyConfig) {
-  return function ({ height, width, alt = '', src = '', isStatic = false, lazyLoading = 'lazy', lightbox = false }) {
+  return function ({
+    height,
+    width,
+    alt = "",
+    src = "",
+    isStatic = false,
+    lazyLoading = "lazy",
+    lightbox = false,
+  }) {
     // Apply height/ width attributes if they exist
-    const heightAttribute = height > 0 ? `height=${height}` : ''
-    const widthAttribute = width > 0 ? `width=${width}` : ''
+    const heightAttribute = height > 0 ? `height=${height}` : "";
+    const widthAttribute = width > 0 ? `width=${width}` : "";
 
     return html`
       <img
@@ -26,6 +34,6 @@ export default function (eleventyConfig) {
         ${heightAttribute}
         ${widthAttribute}
       />
-    `
-  }
+    `;
+  };
 }

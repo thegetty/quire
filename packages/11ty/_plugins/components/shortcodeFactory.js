@@ -14,19 +14,19 @@ export default function (eleventyConfig) {
     addShortcode: function (tagName, component) {
       eleventyConfig.addShortcode(tagName, function (...args) {
         // Pass access from the internal collections environment to shortcodes
-        const collections = this.ctx?.environments?.collections ?? {}
-        const page = collections.all?.find(({ inputPath }) => inputPath === this.page.inputPath)
+        const collections = this.ctx?.environments?.collections ?? {};
+        const page = collections.all?.find(({ inputPath }) => inputPath === this.page.inputPath);
 
-        return component(eleventyConfig, { collections, page }).bind(this)(...args)
-      })
+        return component(eleventyConfig, { collections, page }).bind(this)(...args);
+      });
     },
     addPairedShortcode: function (tagName, component) {
       eleventyConfig.addPairedShortcode(tagName, function (content, ...args) {
-        const collections = this.ctx?.environments?.collections ?? {}
-        const page = collections.all?.find(({ inputPath }) => inputPath === this.page.inputPath)
+        const collections = this.ctx?.environments?.collections ?? {};
+        const page = collections.all?.find(({ inputPath }) => inputPath === this.page.inputPath);
 
-        return component(eleventyConfig, { collections, page })(content, ...args)
-      })
-    }
-  }
+        return component(eleventyConfig, { collections, page })(content, ...args);
+      });
+    },
+  };
 }

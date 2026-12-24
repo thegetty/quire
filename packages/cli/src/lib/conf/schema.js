@@ -7,24 +7,24 @@
  */
 export default {
   logLevel: {
-    type: 'string'
+    type: "string",
   },
   projectTemplate: {
-    type: 'string'
+    type: "string",
   },
   quire11tyPath: {
-    type: 'string'
+    type: "string",
   },
   quireVersion: {
-    type: 'string'
+    type: "string",
   },
   updateChannel: {
-    type: 'string'
+    type: "string",
   },
   updateInterval: {
-    type: 'string'
+    type: "string",
   },
   versionFile: {
-    type: 'string'
-  }
-}
+    type: "string",
+  },
+};

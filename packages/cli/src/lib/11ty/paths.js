@@ -1,9 +1,9 @@
-import { fileURLToPath } from 'node:url'
-import fs from 'fs-extra'
-import path from 'node:path'
+import { fileURLToPath } from "node:url";
+import fs from "fs-extra";
+import path from "node:path";
 
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = path.dirname(__filename)
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 /**
  * Eleventy configuration paths
@@ -19,17 +19,20 @@ const __dirname = path.dirname(__filename)
  *   this needs to use the correct `quire-11ty` version for the project
  *   and correctly resolve the path to the target of the 'latest' symlink
  */
-const cliRoot = path.resolve(__dirname, path.join('..', '..'))
-const eleventyConfig = '.eleventy.js'
-const version = 'latest'
+const cliRoot = path.resolve(__dirname, path.join("..", ".."));
+const eleventyConfig = ".eleventy.js";
+const version = "latest";
 
-export const projectRoot = process.cwd()
+export const projectRoot = process.cwd();
 
 /**
  * Absolute path to the latest installed version of `quire-11ty`
  * @todo use version read from the project `.quire-version` file
  */
-const libQuirePath = path.resolve(__dirname, path.join(cliRoot, 'lib', 'quire', 'versions', version))
+const libQuirePath = path.resolve(
+  __dirname,
+  path.join(cliRoot, "lib", "quire", "versions", version),
+);
 
 /**
  * Absolute path to the current version of `quire-11ty`
@@ -75,29 +78,29 @@ const getEleventyRoot = () => {
   // } catch (error) {
   //   throw new Error(`[CLI:11ty] Unable to read project directory for eleventy config ${error}`)
   // }
-  return projectRoot
-}
+  return projectRoot;
+};
 
-export const eleventyRoot = getEleventyRoot()
+export const eleventyRoot = getEleventyRoot();
 
-const inputDir = path.join(projectRoot, 'content')
+const inputDir = path.join(projectRoot, "content");
 
 export default {
   /**
    * An abolsute path to eleventy config module
    */
-  config: path.join(eleventyRoot, '.eleventy.js'),
+  config: path.join(eleventyRoot, ".eleventy.js"),
   /**
    * Paths _relative to_ the eleventy config module
    */
   input: path.relative(eleventyRoot, inputDir),
-  output: path.relative(eleventyRoot, path.join(projectRoot, '_site')),
-  epub: path.relative(eleventyRoot, path.join(projectRoot, '_epub')),
+  output: path.relative(eleventyRoot, path.join(projectRoot, "_site")),
+  epub: path.relative(eleventyRoot, path.join(projectRoot, "_epub")),
   /**
    * Paths _relative to_ the `input` directory
    */
-  data: '_computed',
-  includes: path.relative(inputDir, path.join(eleventyRoot, '_includes')),
-  layouts: path.relative(inputDir, path.join(eleventyRoot, '_layouts')),
-  public: './public',
-}
+  data: "_computed",
+  includes: path.relative(inputDir, path.join(eleventyRoot, "_includes")),
+  layouts: path.relative(inputDir, path.join(eleventyRoot, "_layouts")),
+  public: "./public",
+};

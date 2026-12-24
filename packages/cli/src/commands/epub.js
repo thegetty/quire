@@ -1,9 +1,9 @@
-import Command from '#src/Command.js'
-import { paths, projectRoot  } from '#lib/11ty/index.js'
-import fs from 'fs-extra'
-import libEpub from '#lib/epub/index.js'
-import open from 'open'
-import path from 'node:path'
+import Command from "#src/Command.js";
+import { paths, projectRoot } from "#lib/11ty/index.js";
+import fs from "fs-extra";
+import libEpub from "#lib/epub/index.js";
+import open from "open";
+import path from "node:path";
 
 /**
  * Quire CLI `build epub` Command
@@ -15,52 +15,56 @@ import path from 'node:path'
  */
 export default class EpubCommand extends Command {
   static definition = {
-    name: 'epub',
-    description: 'Generate publication EPUB',
-    summary: 'run build epub',
-    version: '1.0.0',
+    name: "epub",
+    description: "Generate publication EPUB",
+    summary: "run build epub",
+    version: "1.0.0",
     args: [],
     options: [
       [
-        '--lib <module>', 'use the specified epub library', 'epubjs',
-        { choices: ['epubjs', 'pandoc'], default: 'epubjs' }
+        "--lib <module>",
+        "use the specified epub library",
+        "epubjs",
+        { choices: ["epubjs", "pandoc"], default: "epubjs" },
       ],
-      [ '--open', 'open EPUB in default application' ],
-      [ '--debug', 'run epub with debug output' ],
+      ["--open", "open EPUB in default application"],
+      ["--debug", "run epub with debug output"],
     ],
-  }
+  };
 
   constructor() {
-    super(EpubCommand.definition)
+    super(EpubCommand.definition);
   }
 
   async action(options, command) {
     if (options.debug) {
-      console.debug('[CLI] Command \'%s\' called with options %o', this.name(), options)
+      console.debug("[CLI] Command '%s' called with options %o", this.name(), options);
     }
 
-    const input = path.join(projectRoot, paths.epub)
+    const input = path.join(projectRoot, paths.epub);
 
     if (!fs.existsSync(input)) {
-      console.error(`Unable to find Epub input at ${input}\nPlease first run the 'quire build' command.`)
-      return
+      console.error(
+        `Unable to find Epub input at ${input}\nPlease first run the 'quire build' command.`,
+      );
+      return;
     }
 
-    const output = path.join(projectRoot, `${options.lib}.epub`)
+    const output = path.join(projectRoot, `${options.lib}.epub`);
 
-    const epubLib = await libEpub(options.lib, { debug: options.debug })
-    await epubLib(input, output)
+    const epubLib = await libEpub(options.lib, { debug: options.debug });
+    await epubLib(input, output);
 
-    if (fs.existsSync(output) && options.open) open(output)
+    if (fs.existsSync(output) && options.open) open(output);
   }
 
   /**
    * @todo test if build site has already be run and output can be reused
    */
   preAction(command) {
-    const options = command.opts()
+    const options = command.opts();
     if (options.debug) {
-      console.debug('[CLI] Calling \'epub\' command pre-action with options', options)
+      console.debug("[CLI] Calling 'epub' command pre-action with options", options);
     }
   }
 }

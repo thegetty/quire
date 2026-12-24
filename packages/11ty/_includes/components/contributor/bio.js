@@ -1,5 +1,5 @@
-import escape from 'html-escape'
-import { html } from '#lib/common-tags/index.js'
+import escape from "html-escape";
+import { html } from "#lib/common-tags/index.js";
 
 /**
  * Contributor bio subcomponent
@@ -12,13 +12,13 @@ import { html } from '#lib/common-tags/index.js'
  * @return {String} contributor markup
  */
 export default function (eleventyConfig) {
-  const fullname = eleventyConfig.getFilter('fullname')
-  const getFigureMedia = eleventyConfig.getFilter('getFigureMedia')
-  const icon = eleventyConfig.getFilter('icon')
-  const link = eleventyConfig.getFilter('link')
-  const markdownify = eleventyConfig.getFilter('markdownify')
-  const pageTitle = eleventyConfig.getFilter('pageTitle')
-  const slugify = eleventyConfig.getFilter('slugify')
+  const fullname = eleventyConfig.getFilter("fullname");
+  const getFigureMedia = eleventyConfig.getFilter("getFigureMedia");
+  const icon = eleventyConfig.getFilter("icon");
+  const link = eleventyConfig.getFilter("link");
+  const markdownify = eleventyConfig.getFilter("markdownify");
+  const pageTitle = eleventyConfig.getFilter("pageTitle");
+  const slugify = eleventyConfig.getFilter("slugify");
 
   /**
    * @param  {Object} params
@@ -29,51 +29,56 @@ export default function (eleventyConfig) {
    * @property {String} URL Contributor URL
    */
   return function (params) {
-    const { bio, id, image, pages = [], url } = params
+    const { bio, id, image, pages = [], url } = params;
 
-    const name = fullname(params)
+    const name = fullname(params);
 
     const contributorLink = url
-      ? link({ classes: ['quire-contributor__url'], name: icon({ type: 'link', description: '' }), url })
-      : ''
+      ? link({
+          classes: ["quire-contributor__url"],
+          name: icon({ type: "link", description: "" }),
+          url,
+        })
+      : "";
 
-    let contributorImage = ''
+    let contributorImage = "";
     if (image) {
-      const figure = getFigureMedia(`contributor-${id}`)
-      const media = figure.derivatives.full
+      const figure = getFigureMedia(`contributor-${id}`);
+      const media = figure.derivatives.full;
 
-      const { internal: imagePath } = media.paths
-      const { height, width } = media.dimensions
+      const { internal: imagePath } = media.paths;
+      const { height, width } = media.dimensions;
 
-      const heightAttr = height ? `height="${height}"` : ''
-      const widthAttr = width ? `width="${width}"` : ''
+      const heightAttr = height ? `height="${height}"` : "";
+      const widthAttr = width ? `width="${width}"` : "";
 
-      contributorImage = html`
-          <div class="media-left">
-            <img class="image quire-contributor__pic" ${heightAttr} ${widthAttr} src="${imagePath}" alt="Picture of ${escape(name)}">
-          </div>`
+      contributorImage = html` <div class="media-left">
+        <img
+          class="image quire-contributor__pic"
+          ${heightAttr}
+          ${widthAttr}
+          src="${imagePath}"
+          alt="Picture of ${escape(name)}"
+        />
+      </div>`;
     }
 
     const contributorBio = bio
-      ? html`
-          <div class="quire-contributor__bio">
-            ${markdownify(bio)}
-          </div>
-      `
-      : ''
+      ? html` <div class="quire-contributor__bio">${markdownify(bio)}</div> `
+      : "";
 
     const contributorPagesList = () => {
       const items = pages.map(({ label, subtitle, title, url }) => {
-        const classes = ['quire-contributor__page-link']
-        const name = pageTitle({ label, subtitle, title })
-        return `<li>${link({ classes, name, url })}</li>`
-      })
+        const classes = ["quire-contributor__page-link"];
+        const name = pageTitle({ label, subtitle, title });
+        return `<li>${link({ classes, name, url })}</li>`;
+      });
       return html`
         <ul>
           ${items}
         </ul>
-      `
-    }
+      `;
+    };
 
     return html`
       <li class="quire-contributor" id="${slugify(name)}">
@@ -83,12 +88,10 @@ export default function (eleventyConfig) {
         </div>
         <div class="media">
           <div class="quire-contributor__details media-content">
-            ${contributorImage}
-            ${contributorBio}
-            ${contributorPagesList()}
+            ${contributorImage} ${contributorBio} ${contributorPagesList()}
           </div>
         </div>
       </li>
-    `
-  }
+    `;
+  };
 }

@@ -1,6 +1,6 @@
-import { LocaleService } from './LocaleService.js'
-import I18nextCLILanguageDetector from 'i18next-cli-language-detector'
-import i18next from 'i18next'
+import { LocaleService } from "./LocaleService.js";
+import I18nextCLILanguageDetector from "i18next-cli-language-detector";
+import i18next from "i18next";
 
 /**
  * i18next configuration
@@ -15,29 +15,27 @@ const configuration = {
   /**
    * Languages
    */
-  fallbackLng: 'en',
-  lng: 'en',
-  supportedLngs: ['en'],
+  fallbackLng: "en",
+  lng: "en",
+  supportedLngs: ["en"],
   /**
    * Namespaces
    */
-  defaultNS: 'translation',
+  defaultNS: "translation",
   fallbackNS: false,
-  ns: 'translation',
+  ns: "translation",
   /**
    * Resources
    */
   resources: {
     en: {
       translation: {
-        'gradoo': 'blargh',
-      }
+        gradoo: "blargh",
+      },
     },
   },
-}
+};
 
-await i18next
-  .use(I18nextCLILanguageDetector)
-  .init(configuration)
+await i18next.use(I18nextCLILanguageDetector).init(configuration);
 
-export default new LocaleService(i18next)
+export default new LocaleService(i18next);

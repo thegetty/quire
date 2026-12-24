@@ -1,5 +1,5 @@
-import chalk from 'chalk'
-import log from 'loglevel'
+import chalk from "chalk";
+import log from "loglevel";
 
 /**
  * A factory function for custom logging methods using loglevel and chalk
@@ -17,13 +17,13 @@ import log from 'loglevel'
  *
  * @return {Object}  Logger with methods `debug`, error`, `info`, `trace` ,`warn`
  */
-export default function (prefix = '', loglevel = 2) {
+export default function (prefix = "", loglevel = 2) {
   /**
    * Get a new logger object and set logging level (non-persistent)
    * @see https://github.com/pimterry/loglevel
    */
-  const logger = log.getLogger(prefix)
-  logger.setLevel(loglevel, false)
+  const logger = log.getLogger(prefix);
+  logger.setLevel(loglevel, false);
 
   /**
    * chalk themes
@@ -35,21 +35,22 @@ export default function (prefix = '', loglevel = 2) {
     error: chalk.inverse.redBright,
     info: chalk.magenta,
     trace: chalk.white,
-    warn: chalk.inverse.yellow
-  }
+    warn: chalk.inverse.yellow,
+  };
 
   const logFn = (type) => {
-    const log = logger[type]
-    const style = styles[type]
-    prefix = prefix.padEnd(30, '\u0020')
-    return (message) => log(style(chalk.bold(`[quire] ${type.toUpperCase()}\t`), `${prefix}`, message))
-  }
+    const log = logger[type];
+    const style = styles[type];
+    prefix = prefix.padEnd(30, "\u0020");
+    return (message) =>
+      log(style(chalk.bold(`[quire] ${type.toUpperCase()}\t`), `${prefix}`, message));
+  };
 
   /**
    * @return {Object} Customized console logging methods
    */
   return Object.keys(styles).reduce((logFns, type) => {
-    logFns[type] = logFn(type)
-    return logFns
-  }, {})
+    logFns[type] = logFn(type);
+    return logFns;
+  }, {});
 }

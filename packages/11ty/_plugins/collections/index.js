@@ -1,5 +1,5 @@
-import filters from './filters/index.js'
-import sortCollection from './sort/index.js'
+import filters from "./filters/index.js";
+import sortCollection from "./sort/index.js";
 
 /**
  * Add Collections and Apply Transforms
@@ -13,36 +13,34 @@ import sortCollection from './sort/index.js'
  * @return {Object} collections
  */
 export default function (eleventyConfig, options = {}) {
-  const collections = {}
+  const collections = {};
 
   /**
    * Add sorted "all" collection
    */
-  eleventyConfig.addCollection('allSorted', function (collectionApi) {
-    return collectionApi.getAllSorted().sort(sortCollection)
-  })
+  eleventyConfig.addCollection("allSorted", function (collectionApi) {
+    return collectionApi.getAllSorted().sort(sortCollection);
+  });
 
   /**
    * Add eleventy-generated collections to collections object
    */
-  eleventyConfig.addCollection('temp', function (collectionApi) {
-    const allCollections = collectionApi.getAll()
-    const eleventyCollections = allCollections.length > 0 ? collectionApi.getAll()[0].data.collections : {}
-    Object.assign(collections, eleventyCollections)
-    return []
-  })
+  eleventyConfig.addCollection("temp", function (collectionApi) {
+    const allCollections = collectionApi.getAll();
+    const eleventyCollections =
+      allCollections.length > 0 ? collectionApi.getAll()[0].data.collections : {};
+    Object.assign(collections, eleventyCollections);
+    return [];
+  });
 
   /**
    * Add custom collections
    */
   for (const name in filters) {
     eleventyConfig.addCollection(name, function (collectionApi) {
-      collections[name] = collectionApi
-        .getAllSorted()
-        .filter(filters[name])
-        .sort(sortCollection)
-      return collections[name]
-    })
+      collections[name] = collectionApi.getAllSorted().filter(filters[name]).sort(sortCollection);
+      return collections[name];
+    });
   }
-  return collections
+  return collections;
 }

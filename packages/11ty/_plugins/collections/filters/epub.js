@@ -1,9 +1,9 @@
-import outputFilter from './output.js'
+import outputFilter from "./output.js";
 /**
  * Returns `true` if page should be built for epub output
  * @param  {Object} page Eleventy page object
  * @return {Boolean}
  */
 export default function (page) {
-  return outputFilter('epub', page)
+  return outputFilter("epub", page);
 }

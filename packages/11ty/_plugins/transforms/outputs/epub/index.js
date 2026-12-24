@@ -1,116 +1,116 @@
-import fs from 'fs-extra'
-import manifestFactory from './manifest.js'
-import path from 'node:path'
-import * as sass from 'sass'
-import transform from './transform.js'
-import writer from './writer.js'
+import fs from "fs-extra";
+import manifestFactory from "./manifest.js";
+import path from "node:path";
+import * as sass from "sass";
+import transform from "./transform.js";
+import writer from "./writer.js";
 
 export default (eleventyConfig, collections) => {
-  const { outputDir } = eleventyConfig.globalData.config.epub
-  const write = writer(outputDir)
+  const { outputDir } = eleventyConfig.globalData.config.epub;
+  const write = writer(outputDir);
 
-  const assetsDir = '_assets'
+  const assetsDir = "_assets";
 
   /**
    * Create "epub" global data property
    */
-  eleventyConfig.addGlobalData('epub', { assets: [], readingOrder: [] })
+  eleventyConfig.addGlobalData("epub", { assets: [], readingOrder: [] });
   /**
    * Write sequenced files to `epub` directory during transform
    */
-  eleventyConfig.addTransform('epub', function (content) {
-    return transform.call(this, eleventyConfig, collections, content)
-  })
+  eleventyConfig.addTransform("epub", function (content) {
+    return transform.call(this, eleventyConfig, collections, content);
+  });
   /**
    * Write publication JSON and copy assets
    */
-  eleventyConfig.on('eleventy.after', () => {
-    const manifest = manifestFactory(eleventyConfig)
-    write('manifest.json', JSON.stringify(manifest))
+  eleventyConfig.on("eleventy.after", () => {
+    const manifest = manifestFactory(eleventyConfig);
+    write("manifest.json", JSON.stringify(manifest));
 
     /**
      * Copy font and icon directories
      */
-    const assetDirsToCopy = ['fonts']
+    const assetDirsToCopy = ["fonts"];
 
     assetDirsToCopy.forEach((name) => {
-      const source = path.join(eleventyConfig.directoryAssignments.input, assetsDir, name)
-      const dest = path.join(outputDir, assetsDir, name)
+      const source = path.join(eleventyConfig.directoryAssignments.input, assetsDir, name);
+      const dest = path.join(outputDir, assetsDir, name);
 
       if (!fs.existsSync(source)) {
-        console.warn(`The asset directory ${source} does not exist.`)
-        return
+        console.warn(`The asset directory ${source} does not exist.`);
+        return;
       }
 
-      fs.copySync(source, dest)
-    })
+      fs.copySync(source, dest);
+    });
 
     /**
      * Copy styles
      */
     const sassOptions = {
-      api: 'modern-compiler',
-      loadPaths: [path.resolve('node_modules')],
+      api: "modern-compiler",
+      loadPaths: [path.resolve("node_modules")],
       quietDeps: true,
-      silenceDeprecations: [
-        'color-functions',
-        'global-builtin',
-        'if-function',
-        'import'
-      ]
-    }
+      silenceDeprecations: ["color-functions", "global-builtin", "if-function", "import"],
+    };
 
-    const stylesPath = path.resolve(eleventyConfig.directoryAssignments.input, assetsDir, 'styles', 'epub.scss')
+    const stylesPath = path.resolve(
+      eleventyConfig.directoryAssignments.input,
+      assetsDir,
+      "styles",
+      "epub.scss",
+    );
     if (fs.existsSync(stylesPath)) {
-      const styles = sass.compile(stylesPath, sassOptions)
-      write(path.join(assetsDir, 'epub.css'), styles.css)
+      const styles = sass.compile(stylesPath, sassOptions);
+      write(path.join(assetsDir, "epub.css"), styles.css);
     }
 
     /**
      * Copy assets
      */
 
-    const { assets } = eleventyConfig.globalData.epub
-    const { url: coverUrl } = manifest.resources.find(({ rel }) => rel === 'cover-image')
-    assets.push(coverUrl)
+    const { assets } = eleventyConfig.globalData.epub;
+    const { url: coverUrl } = manifest.resources.find(({ rel }) => rel === "cover-image");
+    assets.push(coverUrl);
 
-    const isUrl = /https?:\/\//
+    const isUrl = /https?:\/\//;
 
     // NB: `asset` contains POSIX-style paths or a URL
     for (const asset of assets) {
-      let assetDir
-      const destPath = path.posix.join(outputDir, asset)
+      let assetDir;
+      const destPath = path.posix.join(outputDir, asset);
 
       // Fetch assets from content/_assets, otherwise use public or _site
       switch (true) {
         case isUrl.test(asset):
-          continue
+          continue;
 
-        case asset.split('/').at(0) === '_assets':
-          assetDir = eleventyConfig.directoryAssignments.input
-          break
+        case asset.split("/").at(0) === "_assets":
+          assetDir = eleventyConfig.directoryAssignments.input;
+          break;
 
         case eleventyConfig.globalData.directoryConfig.publicDir !== false:
-          assetDir = eleventyConfig.globalData.directoryConfig.publicDir
-          break
+          assetDir = eleventyConfig.globalData.directoryConfig.publicDir;
+          break;
 
         default:
-          assetDir = eleventyConfig.directoryAssignments.output
+          assetDir = eleventyConfig.directoryAssignments.output;
       }
 
-      const srcPath = path.posix.join(assetDir, asset)
+      const srcPath = path.posix.join(assetDir, asset);
 
       if (!fs.existsSync(srcPath)) {
-        console.warn(`Asset ${srcPath} not present for copy, skipping...`)
-        continue
+        console.warn(`Asset ${srcPath} not present for copy, skipping...`);
+        continue;
       }
 
       try {
-        fs.copySync(srcPath, destPath)
+        fs.copySync(srcPath, destPath);
       } catch (err) {
-        console.error(err)
-        process.exit(1)
+        console.error(err);
+        process.exit(1);
       }
     }
-  })
-}
+  });
+};

@@ -1,7 +1,7 @@
-import Command from '#src/Command.js'
-import { paths, projectRoot  } from '#lib/11ty/index.js'
-import * as quire from '#lib/quire/index.js'
-import testcwd from '#helpers/test-cwd.js'
+import Command from "#src/Command.js";
+import { paths, projectRoot } from "#lib/11ty/index.js";
+import * as quire from "#lib/quire/index.js";
+import testcwd from "#helpers/test-cwd.js";
 
 /**
  * Quire CLI `version` Command
@@ -15,29 +15,27 @@ import testcwd from '#helpers/test-cwd.js'
  */
 export default class VersionCommand extends Command {
   static definition = {
-    name: 'version',
-    description: 'Sets the Quire version to use when running commands on the project.',
-    summary: 'set the @thegetty/quire-11ty version',
-    version: '1.0.0',
-    args: [
-      [ '<version>', 'the local quire version to use' ],
-    ],
+    name: "version",
+    description: "Sets the Quire version to use when running commands on the project.",
+    summary: "set the @thegetty/quire-11ty version",
+    version: "1.0.0",
+    args: [["<version>", "the local quire version to use"]],
     options: [
       // [ '-g', '--global', 'set the quire version globally' ],
     ],
-  }
+  };
 
   constructor() {
-    super(VersionCommand.definition)
+    super(VersionCommand.definition);
   }
 
   action(args, options = {}) {
     if (options.debug) {
-      console.info('Command \'%s\' called with options %o', this.name, options)
+      console.info("Command '%s' called with options %o", this.name, options);
     }
   }
 
   preAction(command) {
-    testcwd(command)
+    testcwd(command);
   }
 }

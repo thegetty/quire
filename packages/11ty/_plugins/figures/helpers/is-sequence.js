@@ -6,6 +6,6 @@
  * @return {Boolean}       True if figure contains a canvas
  */
 export default (figure) => {
-  const { sequences } = figure
-  return !!sequences && !!sequences.length
-}
+  const { sequences } = figure;
+  return !!sequences && !!sequences.length;
+};

@@ -11,20 +11,20 @@
  * @return {string} `page title: subtitle`
  */
 export default function (eleventyConfig) {
-  const markdownify = eleventyConfig.getFilter('markdownify')
+  const markdownify = eleventyConfig.getFilter("markdownify");
 
-  const { labelDivider } = eleventyConfig.globalData.config.pageTitle
+  const { labelDivider } = eleventyConfig.globalData.config.pageTitle;
 
   return function (params) {
-    const { label, subtitle, title } = params
-    const separator = title && !title.match(/\?|!/) ? ': ' : ' '
+    const { label, subtitle, title } = params;
+    const separator = title && !title.match(/\?|!/) ? ": " : " ";
 
-    let pageTitle = subtitle ? [title, subtitle].join(separator) : title
+    let pageTitle = subtitle ? [title, subtitle].join(separator) : title;
 
     if (label) {
-      pageTitle = `${[label, pageTitle].join(labelDivider)}`
+      pageTitle = `${[label, pageTitle].join(labelDivider)}`;
     }
 
-    return markdownify(pageTitle)
-  }
+    return markdownify(pageTitle);
+  };
 }

@@ -1,6 +1,6 @@
-import chalkFactory from '#lib/chalk/index.js'
+import chalkFactory from "#lib/chalk/index.js";
 
-const logger = chalkFactory('filters:getObject')
+const logger = chalkFactory("filters:getObject");
 
 /**
  * Looks up a object in objects.yaml by id
@@ -9,11 +9,11 @@ const logger = chalkFactory('filters:getObject')
  * @return {Object}                object
  */
 export default function (eleventyConfig, id) {
-  const { objects } = eleventyConfig.globalData
-  const object = objects.object_list.find((item) => item.id === id)
+  const { objects } = eleventyConfig.globalData;
+  const object = objects.object_list.find((item) => item.id === id);
   if (!object) {
-    logger.warn(`the id '${id}' was not found in 'objects.yaml'`)
-    return ''
+    logger.warn(`the id '${id}' was not found in 'objects.yaml'`);
+    return "";
   }
-  return object
+  return object;
 }

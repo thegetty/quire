@@ -1,25 +1,22 @@
-import * as pagefind from 'pagefind'
-import path from 'node:path'
+import * as pagefind from "pagefind";
+import path from "node:path";
 
 export default class SearchIndex {
-  constructor (eleventyConfig, {
-    excludeSelectors = []
-  } = {}
-  ) {
-    this.eleventyConfig = eleventyConfig
-    this.config = eleventyConfig.globalData.config
-    this.publication = eleventyConfig.globalData.publication
-    this.excludeSelectors = excludeSelectors
+  constructor(eleventyConfig, { excludeSelectors = [] } = {}) {
+    this.eleventyConfig = eleventyConfig;
+    this.config = eleventyConfig.globalData.config;
+    this.publication = eleventyConfig.globalData.publication;
+    this.excludeSelectors = excludeSelectors;
   }
 
-  #index = null
+  #index = null;
 
-  get index () {
-    return this.#index
+  get index() {
+    return this.#index;
   }
 
-  set index (index) {
-    this.#index = index
+  set index(index) {
+    this.#index = index;
   }
 
   /**
@@ -28,14 +25,14 @@ export default class SearchIndex {
    * @param {Array} excludeSelectors
    * @returns {Promise}
    */
-  async create (excludeSelectors) {
+  async create(excludeSelectors) {
     const { index } = await pagefind.createIndex({
-      excludeSelectors: excludeSelectors || this.excludeSelectors
-    })
+      excludeSelectors: excludeSelectors || this.excludeSelectors,
+    });
 
-    this.#index = index
+    this.#index = index;
 
-    return index
+    return index;
   }
 
   /**
@@ -44,21 +41,21 @@ export default class SearchIndex {
    * @param {string} outputPath
    * @returns {Promise<void>}
    */
-  async write (outputPath) {
+  async write(outputPath) {
     await this.#index.writeFiles({
-      outputPath
-    })
+      outputPath,
+    });
   }
 
   /**
    * Disconnect the PageFind backend.
    */
-  async close () {
-    this.#index = null
+  async close() {
+    this.#index = null;
     // We don't want to close the PageFind backend when running tests,
     // as test runs are parallel and will share the same PageFind backend.
-    if (process.env.NODE_ENV === 'test') return
-    await pagefind.close()
+    if (process.env.NODE_ENV === "test") return;
+    await pagefind.close();
   }
 
   /**
@@ -69,17 +66,17 @@ export default class SearchIndex {
    * @param {string} srcPath
    * @returns {string}
    */
-  assetSrc (srcPath) {
-    if (!srcPath) return null
-    const externalRegexp = /^https?:\/\//
-    if (externalRegexp.test(srcPath)) return srcPath
-    const { imageDir } = this.config.figures
-    const { pathname } = this.publication || {}
-    const iiifRegexp = /^(\/iiif\/|\\iiif\\)/
-    const assetPath = iiifRegexp.test(srcPath) ? srcPath : path.posix.join(imageDir, srcPath)
-    if (!pathname || pathname === '/') return assetPath
-    if (assetPath.startsWith(pathname)) return assetPath
-    return path.posix.join(pathname, assetPath)
+  assetSrc(srcPath) {
+    if (!srcPath) return null;
+    const externalRegexp = /^https?:\/\//;
+    if (externalRegexp.test(srcPath)) return srcPath;
+    const { imageDir } = this.config.figures;
+    const { pathname } = this.publication || {};
+    const iiifRegexp = /^(\/iiif\/|\\iiif\\)/;
+    const assetPath = iiifRegexp.test(srcPath) ? srcPath : path.posix.join(imageDir, srcPath);
+    if (!pathname || pathname === "/") return assetPath;
+    if (assetPath.startsWith(pathname)) return assetPath;
+    return path.posix.join(pathname, assetPath);
   }
 
   /**
@@ -92,33 +89,33 @@ export default class SearchIndex {
    * @param {Object} figure.title
    * @returns {Promise<void>}
    */
-  async addFigureRecord ({ figureData, canonicalURL } = {}) {
-    const { id, caption, alt, src, label, credit, mediaType } = figureData
-    const markdownify = this.eleventyConfig.getFilter('markdownify')
-    const removeHTML = this.eleventyConfig.getFilter('removeHTML')
+  async addFigureRecord({ figureData, canonicalURL } = {}) {
+    const { id, caption, alt, src, label, credit, mediaType } = figureData;
+    const markdownify = this.eleventyConfig.getFilter("markdownify");
+    const removeHTML = this.eleventyConfig.getFilter("removeHTML");
 
     if (!caption) {
-      return
+      return;
     }
 
     // Need to strip markdown and HTML tags for indexing
-    const stripFormatting = (text) => removeHTML(markdownify(text))
-    let content = stripFormatting(caption)
-    if (credit) content += ' ' + stripFormatting(credit)
+    const stripFormatting = (text) => removeHTML(markdownify(text));
+    let content = stripFormatting(caption);
+    if (credit) content += " " + stripFormatting(credit);
 
-    const fallbackLabel = this.config.figures?.defaultLabel || 'Figure'
+    const fallbackLabel = this.config.figures?.defaultLabel || "Figure";
     await this.#index.addCustomRecord({
-      url: canonicalURL + '#' + id,
+      url: canonicalURL + "#" + id,
       content,
       meta: {
         title: label || fallbackLabel,
-        image: this.assetSrc(src) || '',
-        image_alt: alt || '',
+        image: this.assetSrc(src) || "",
+        image_alt: alt || "",
         credit,
-        type: mediaType
+        type: mediaType,
       },
-      language: this.publication.language || 'en'
-    })
+      language: this.publication.language || "en",
+    });
   }
 
   /**
@@ -129,11 +126,11 @@ export default class SearchIndex {
    * @param {string} page.content
    * @returns {Promise<void>}
    */
-  async addPageRecord ({ url, content } = {}) {
+  async addPageRecord({ url, content } = {}) {
     await this.#index.addHTMLFile({
       url,
-      content
-    })
+      content,
+    });
   }
 
   /**
@@ -144,17 +141,19 @@ export default class SearchIndex {
    * @param {Object} pageData.search
    * @returns {Promise<void>}
    */
-  async addFiguresFromPage (data) {
-    if (!this.#index) await this.create()
-    const { canonicalURL, page, search } = data
+  async addFiguresFromPage(data) {
+    if (!this.#index) await this.create();
+    const { canonicalURL, page, search } = data;
     if (search === false || !page.figures) {
-      return
+      return;
     }
 
-    const pageTitle = this.eleventyConfig.getFilter('pageTitle')
-    const title = pageTitle(data)
-    await Promise.all(page.figures.map(async (figureData) => {
-      await this.addFigureRecord({ figureData, canonicalURL, title })
-    }))
+    const pageTitle = this.eleventyConfig.getFilter("pageTitle");
+    const title = pageTitle(data);
+    await Promise.all(
+      page.figures.map(async (figureData) => {
+        await this.addFigureRecord({ figureData, canonicalURL, title });
+      }),
+    );
   }
 }

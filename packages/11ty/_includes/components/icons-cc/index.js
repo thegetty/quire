@@ -1,7 +1,7 @@
-import fs from 'fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { html } from '#lib/common-tags/index.js'
+import fs from "fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { html } from "#lib/common-tags/index.js";
 
 /**
  * Creative Commons SVG Icon
@@ -9,28 +9,26 @@ import { html } from '#lib/common-tags/index.js'
   "CC 0", "CC BY", "CC BY-SA", "CC BY-ND", "CC BY-NC", "CC BY-NC-SA", or "CC BY-NC-ND".
  */
 export default function (eleventyConfig) {
-  const { config } = eleventyConfig.globalData
+  const { config } = eleventyConfig.globalData;
 
   return function () {
-    if (!config.licenseIcons) return ''
+    if (!config.licenseIcons) return "";
 
     const ccIcons = fs
-      .readdirSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'icons'))
+      .readdirSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "icons"))
       .map((filename) => {
-        const id = path.basename(filename, '.svg')
+        const id = path.basename(filename, ".svg");
         return fs
           .readFileSync(
-            path.join(path.dirname(fileURLToPath(import.meta.url)), 'icons', filename),
-            { encoding: 'utf8' }
+            path.join(path.dirname(fileURLToPath(import.meta.url)), "icons", filename),
+            { encoding: "utf8" },
           )
-          .replace('<svg', `<symbol id="${id}"`)
-          .replace('</svg', '</symbol')
-      })
+          .replace("<svg", `<symbol id="${id}"`)
+          .replace("</svg", "</symbol");
+      });
 
     return html`
-      <svg style="display:none" data-outputs-exclude="epub,pdf">
-        ${ccIcons.join(' ')}
-      </svg>
-    `
-  }
+      <svg style="display:none" data-outputs-exclude="epub,pdf">${ccIcons.join(" ")}</svg>
+    `;
+  };
 }

@@ -7,10 +7,7 @@
   "sequences": [
     {
       "id": "figures/terracotta/",
-      "behavior": [
-        "continuous",
-        "sequence"
-      ],
+      "behavior": ["continuous", "sequence"],
       "start": "171.jpg"
     }
   ]

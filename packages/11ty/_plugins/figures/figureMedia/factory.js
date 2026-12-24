@@ -1,5 +1,5 @@
-import FigureMedia from './index.js'
-import ImageProcessor from '../image/processor.js'
+import FigureMedia from "./index.js";
+import ImageProcessor from "../image/processor.js";
 
 /**
  * Factory class to create instances of `FigureMedia` on which process is called
@@ -8,9 +8,9 @@ import ImageProcessor from '../image/processor.js'
  * @class FigureMediaFactory
  */
 export default class FigureMediaFactory {
-  constructor (iiifConfig) {
-    this.iiifConfig = iiifConfig
-    this.imageProcessor = new ImageProcessor(iiifConfig)
+  constructor(iiifConfig) {
+    this.iiifConfig = iiifConfig;
+    this.imageProcessor = new ImageProcessor(iiifConfig);
   }
 
   /**
@@ -23,11 +23,10 @@ export default class FigureMediaFactory {
    * @property {FigureMedia} figure  A new FigureMedia instance
    * @property {Array} errors  Any errors from asset handling
    */
-  async create (data) {
-    const processImage =
-      this.imageProcessor.processImage.bind(this.imageProcessor)
-    const figure = new FigureMedia(this.iiifConfig, processImage, data)
-    const { errors } = await figure.processFigure()
-    return { figure, errors }
+  async create(data) {
+    const processImage = this.imageProcessor.processImage.bind(this.imageProcessor);
+    const figure = new FigureMedia(this.iiifConfig, processImage, data);
+    const { errors } = await figure.processFigure();
+    return { figure, errors };
   }
 }

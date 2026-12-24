@@ -1,10 +1,10 @@
-import chalkFactory from '#lib/chalk/index.js'
-import { html } from 'common-tags'
+import chalkFactory from "#lib/chalk/index.js";
+import { html } from "common-tags";
 
-const logger = chalkFactory('Figure Annotations UI')
+const logger = chalkFactory("Figure Annotations UI");
 
 export default function (eleventyConfig) {
-  const supportedInputTypes = ['checkbox', 'radio']
+  const supportedInputTypes = ["checkbox", "radio"];
 
   /**
    * Render an annotation checkbox or radio input
@@ -14,21 +14,23 @@ export default function (eleventyConfig) {
    * @param  {String} name The input name attribute. Prefixed with `lightbox-` when rendered inside a lightbox
    */
   return function ({ annotation, index, input, name }) {
-    const { id, label, selected, type, uri } = annotation
+    const { id, label, selected, type, uri } = annotation;
 
     if (!label) {
-      logger.error(`Annotation label is required. Annotation id: ${id}`)
-      return ''
+      logger.error(`Annotation label is required. Annotation id: ${id}`);
+      return "";
     }
 
     if (!supportedInputTypes.includes(input)) {
-      logger.error(`The provided input "${input}" for annotation "${id}" is not supported. Input must be ${supportedInputTypes.join(' or ')}.`)
-      return ''
+      logger.error(
+        `The provided input "${input}" for annotation "${id}" is not supported. Input must be ${supportedInputTypes.join(" or ")}.`,
+      );
+      return "";
     }
 
-    const checked = selected || (input === 'radio' && index === 0)
-    const elementId = `${name}-${id}`
-    const inputId = `${elementId}-input`
+    const checked = selected || (input === "radio" && index === 0);
+    const elementId = `${name}-${id}`;
+    const inputId = `${elementId}-input`;
 
     return html`
       <div class="annotations-ui__input-wrapper" id="${elementId}">
@@ -40,15 +42,10 @@ export default function (eleventyConfig) {
           value="${uri}"
           data-annotation-id="${id}"
           data-annotation-type="${type}"
-          ${checked ? 'checked' : ''}
+          ${checked ? "checked" : ""}
         />
-        <label
-          class="annotations-ui__label"
-          for="${inputId}"
-        >
-          ${label}
-        </label>
+        <label class="annotations-ui__label" for="${inputId}"> ${label} </label>
       </div>
-    `
-  }
+    `;
+  };
 }

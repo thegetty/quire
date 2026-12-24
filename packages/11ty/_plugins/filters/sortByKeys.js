@@ -21,14 +21,14 @@
  *
  * @return  {Number}  Comparison 1, 0, -1
  */
-export default (sortKeys = [], sortOrder = 'ascending') => {
-  if (!sortKeys.length) return
+export default (sortKeys = [], sortOrder = "ascending") => {
+  if (!sortKeys.length) return;
 
-  if (!['ascending', 'descending'].includes(sortOrder)) {
+  if (!["ascending", "descending"].includes(sortOrder)) {
     throw new Error(`
       Invalid sort order "${sortOrder}" passed to sortByKeys,\n
       value of sortOrder argument must be either "ascending" or "descending".
-    `)
+    `);
   }
 
   /**
@@ -37,9 +37,9 @@ export default (sortKeys = [], sortOrder = 'ascending') => {
    * @returns {Boolean}
    */
   const isDate = (value) => {
-    const date = new Date(value)
-    return !!value && !isNaN(date.valueOf())
-  }
+    const date = new Date(value);
+    return !!value && !isNaN(date.valueOf());
+  };
 
   /**
    * Map the array of keys to set the sort `order` for each `key`,
@@ -47,53 +47,53 @@ export default (sortKeys = [], sortOrder = 'ascending') => {
    * and by a date property in descending order (most recent first).
    */
   sortKeys.map((item, index, array) => {
-    const key = Array.isArray(item) ? item[0] : item.key || item
-    const order = Array.isArray(item) ? item[1] : item.order || sortOrder
-    array[index] = [key, order]
-    return {}
-  })
+    const key = Array.isArray(item) ? item[0] : item.key || item;
+    const order = Array.isArray(item) ? item[1] : item.order || sortOrder;
+    array[index] = [key, order];
+    return {};
+  });
 
   return (a, b) => {
     for (const [key, order] of sortKeys) {
-      if (order === 'descending') [a, b] = [b, a]
+      if (order === "descending") [a, b] = [b, a];
       /**
        * Skip equivalent values
        */
       if (a[key] === b[key]) {
-        continue
+        continue;
       }
       /**
        * Sort null and undefined values to the end of the list
        */
       switch (order) {
-        case 'ascending':
+        case "ascending":
           if (a[key] == null) {
-            return 1
+            return 1;
           }
           if (b[key] == null) {
-            return -1
+            return -1;
           }
-          break
-        case 'descending':
+          break;
+        case "descending":
           if (a[key] == null) {
-            return -1
+            return -1;
           }
           if (b[key] == null) {
-            return 1
+            return 1;
           }
-          break
+          break;
         default:
-          break
+          break;
       }
       /**
        * Sort numbers
        */
       if (!isNaN(a[key]) && !isNaN(b[key])) {
         if (a[key] > b[key]) {
-          return 1
+          return 1;
         }
         if (a[key] < b[key]) {
-          return -1
+          return -1;
         }
       }
       /**
@@ -101,19 +101,19 @@ export default (sortKeys = [], sortOrder = 'ascending') => {
        */
       if (isDate(a[key]) && isDate(b[key])) {
         if (new Date(a[key]) > new Date(b[key])) {
-          return 1
+          return 1;
         }
         if (new Date(a[key]) < new Date(b[key])) {
-          return -1
+          return -1;
         }
       }
       /**
        * Sort strings
        */
-      if (typeof a[key] === 'string' && typeof b[key] === 'string') {
-        return a[key].localeCompare(b[key])
+      if (typeof a[key] === "string" && typeof b[key] === "string") {
+        return a[key].localeCompare(b[key]);
       }
     }
-    return 0
-  }
-}
+    return 0;
+  };
+};

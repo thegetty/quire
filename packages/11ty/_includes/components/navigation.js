@@ -1,7 +1,7 @@
 /* eslint-disable camelcase */
 
-import truncate from '#lib/truncate/index.js'
-import { html } from '#lib/common-tags/index.js'
+import truncate from "#lib/truncate/index.js";
+import { html } from "#lib/common-tags/index.js";
 
 /**
  * This controls the various navigation elements (nav, skip-link, menu and
@@ -16,30 +16,24 @@ import { html } from '#lib/common-tags/index.js'
  * one in the range is linked to.
  */
 export default function (eleventyConfig) {
-  const pageTitle = eleventyConfig.getFilter('pageTitle')
-  const searchEnabled = eleventyConfig.globalData.config?.searchEnabled !== false
+  const pageTitle = eleventyConfig.getFilter("pageTitle");
+  const searchEnabled = eleventyConfig.globalData.config?.searchEnabled !== false;
 
   return function (params) {
-    const { collections, pagination } = params
-    const {
-      currentPage,
-      currentPageIndex,
-      nextPage,
-      percentProgress,
-      previousPage
-    } = pagination
+    const { collections, pagination } = params;
+    const { currentPage, currentPageIndex, nextPage, percentProgress, previousPage } = pagination;
 
-    if (!currentPage) return
+    if (!currentPage) return;
 
-    const home = '/'
-    const isHomePage = currentPage.url === home
+    const home = "/";
+    const isHomePage = currentPage.url === home;
 
     const navBarLabel = ({ label, short_title, title }) => {
-      return pageTitle({ label, title: short_title || truncate(title, 34) })
-    }
+      return pageTitle({ label, title: short_title || truncate(title, 34) });
+    };
 
     const navBarSearchButton = () => {
-      if (!searchEnabled) return ''
+      if (!searchEnabled) return "";
       return html`
         <button
           class="quire-navbar-button search-button"
@@ -53,12 +47,12 @@ export default function (eleventyConfig) {
           </svg>
           <span class="visually-hidden">Search</span>
         </button>
-      `
-    }
+      `;
+    };
 
     const navBarStartButton = () => {
-      if (!isHomePage) return ''
-      const secondPageLink = collections.navigation[1].url
+      if (!isHomePage) return "";
+      const secondPageLink = collections.navigation[1].url;
       return `
         <li class="quire-navbar-page-controls__item quire-home-page">
           <a href="${secondPageLink}" rel="next">
@@ -72,13 +66,13 @@ export default function (eleventyConfig) {
             </span>
           </a>
         </li>
-      `
-    }
+      `;
+    };
 
     const navBarPreviousButton = () => {
-      if (!previousPage) return ''
-      const { data, url } = previousPage
-      const { label, short_title, title } = data
+      if (!previousPage) return "";
+      const { data, url } = previousPage;
+      const { label, short_title, title } = data;
       return html`
         <li class="quire-navbar-page-controls__item quire-previous-page">
           <a href="${url}" rel="previous">
@@ -91,11 +85,11 @@ export default function (eleventyConfig) {
             ${navBarLabel({ label, short_title, title })}
           </a>
         </li>
-      `
-    }
+      `;
+    };
 
     const navBarHomeButton = () => {
-      if (!previousPage) return ''
+      if (!previousPage) return "";
       return html`
         <li class="quire-navbar-page-controls__item quire-home-page">
           <a href="${home}" rel="home">
@@ -109,16 +103,16 @@ export default function (eleventyConfig) {
             </span>
           </a>
         </li>
-      `
-    }
+      `;
+    };
 
     const navBarNextButton = () => {
-      if (isHomePage || !nextPage) return ''
-      const { data, url } = nextPage
-      const { label, short_title, title } = data
+      if (isHomePage || !nextPage) return "";
+      const { data, url } = nextPage;
+      const { label, short_title, title } = data;
       return html`
         <li class="quire-navbar-page-controls__item quire-next-page">
-          <a href="${url}" rel='next'>
+          <a href="${url}" rel="next">
             <span class="visually-hidden">Next Page: </span>
             ${navBarLabel({ label, short_title, title })}
             <svg data-outputs-exclude="epub,pdf">
@@ -128,23 +122,17 @@ export default function (eleventyConfig) {
             </svg>
           </a>
         </li>
-      `
-    }
+      `;
+    };
 
     return html`
       <div class="quire-navbar">
-        <a href="#main" class="quire-navbar-skip-link" tabindex="1">
-          Skip to Main Content
-        </a>
+        <a href="#main" class="quire-navbar-skip-link" tabindex="1"> Skip to Main Content </a>
         <nav class="quire-navbar-controls">
-          <div class="quire-navbar-controls__left">
-            ${navBarSearchButton()}
-          </div>
+          <div class="quire-navbar-controls__left">${navBarSearchButton()}</div>
           <div class="quire-navbar-controls__center">
             <ul class="quire-navbar-page-controls" role="navigation" aria-label="quick">
-              ${navBarStartButton()}
-              ${navBarPreviousButton()}
-              ${navBarHomeButton()}
+              ${navBarStartButton()} ${navBarPreviousButton()} ${navBarHomeButton()}
               ${navBarNextButton()}
             </ul>
           </div>
@@ -172,6 +160,6 @@ export default function (eleventyConfig) {
           </div>
         </div>
       </div>
-    `
-  }
+    `;
+  };
 }

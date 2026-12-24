@@ -7,22 +7,15 @@
  */
 
 export default class TableOfContents {
-  data () {
+  data() {
     return {
-      classes: ['quire-contents'],
-      layout: 'base'
-    }
+      classes: ["quire-contents"],
+      layout: "base",
+    };
   }
 
-  async render (data) {
-    const {
-      collections,
-      content,
-      key,
-      page,
-      pagination,
-      presentation = 'list'
-    } = data
+  async render(data) {
+    const { collections, content, key, page, pagination, presentation = "list" } = data;
 
     const contentElement = content
       ? `
@@ -32,8 +25,8 @@ export default class TableOfContents {
           </div>
         </div>
         `
-      : ''
-    const containerClass = presentation === 'grid' ? 'is-fullhd' : ''
+      : "";
+    const containerClass = presentation === "grid" ? "is-fullhd" : "";
 
     return this.renderTemplate(
       `{% pageHeader
@@ -59,8 +52,8 @@ export default class TableOfContents {
           ${this.pageButtons({ pagination })}
         </div>
       </section>`,
-      'liquid',
-      data
-    )
+      "liquid",
+      data,
+    );
   }
 }

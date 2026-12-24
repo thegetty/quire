@@ -1,8 +1,8 @@
-import chalkFactory from '#lib/chalk/index.js'
-import { html } from '#lib/common-tags/index.js'
-import serialCommaJoin from '#lib/serialCommaJoin/index.js'
+import chalkFactory from "#lib/chalk/index.js";
+import { html } from "#lib/common-tags/index.js";
+import serialCommaJoin from "#lib/serialCommaJoin/index.js";
 
-const logger = chalkFactory('shortcodes:contributors')
+const logger = chalkFactory("shortcodes:contributors");
 
 /**
  * Contributor shortcode
@@ -16,125 +16,124 @@ const logger = chalkFactory('shortcodes:contributors')
  * @return {String} Markup for contributors
  */
 export default function (eleventyConfig) {
-  const contributorBio = eleventyConfig.getFilter('contributorBio')
-  const fullname = eleventyConfig.getFilter('fullname')
-  const getContributor = eleventyConfig.getFilter('getContributor')
-  const initials = eleventyConfig.getFilter('initials')
-  const markdownify = eleventyConfig.getFilter('markdownify')
-  const slugify = eleventyConfig.getFilter('slugify')
-  const sortContributors = eleventyConfig.getFilter('sortContributors')
+  const contributorBio = eleventyConfig.getFilter("contributorBio");
+  const fullname = eleventyConfig.getFilter("fullname");
+  const getContributor = eleventyConfig.getFilter("getContributor");
+  const initials = eleventyConfig.getFilter("initials");
+  const markdownify = eleventyConfig.getFilter("markdownify");
+  const slugify = eleventyConfig.getFilter("slugify");
+  const sortContributors = eleventyConfig.getFilter("sortContributors");
 
-  const { bylineFormat } = eleventyConfig.globalData.config
+  const { bylineFormat } = eleventyConfig.globalData.config;
 
   return function (params) {
     const {
-      align = 'left',
+      align = "left",
       context: contributors,
       format = bylineFormat,
       role,
-      type = 'all'
-    } = params
+      type = "all",
+    } = params;
 
-    const formats = ['bio', 'initials', 'name', 'name-title', 'name-title-block', 'string']
+    const formats = ["bio", "initials", "name", "name-title", "name-title-block", "string"];
 
     if (format && !formats.includes(format)) {
       logger.error(
-        `Unrecognized contributors shortcode format "${format}". Supported format values are: ${formats.join(', ')}`
-      )
-      return ''
+        `Unrecognized contributors shortcode format "${format}". Supported format values are: ${formats.join(", ")}`,
+      );
+      return "";
     }
 
-    if (!contributors) return ''
+    if (!contributors) return "";
 
-    if (typeof contributors === 'string') return markdownify(contributors)
+    if (typeof contributors === "string") return markdownify(contributors);
 
     let contributorList = contributors
       .map((c) => {
-        const data = getContributor(c)
+        const data = getContributor(c);
         if (c.pages) {
-          data.pages = c.pages
+          data.pages = c.pages;
         } else {
-          data.pages = []
+          data.pages = [];
         }
 
         if (c.sort_as) {
-          data.sort_as = c.sort_as
+          data.sort_as = c.sort_as;
         }
 
-        return data
+        return data;
       })
-      .filter((item) => (type || role) && type !== 'all'
-        ? (type && item.type === type) || (role && item.role === role)
-        : item
-      )
-    contributorList = sortContributors(contributorList)
+      .filter((item) =>
+        (type || role) && type !== "all"
+          ? (type && item.type === type) || (role && item.role === role)
+          : item,
+      );
+    contributorList = sortContributors(contributorList);
 
-    const contributorNames = contributorList
-      .map(fullname)
-      .filter((name) => name)
-    if (!contributorList.length) return ''
+    const contributorNames = contributorList.map(fullname).filter((name) => name);
+    if (!contributorList.length) return "";
 
-    let contributorsElement
+    let contributorsElement;
 
     switch (format) {
-      case 'bio':
+      case "bio":
         contributorsElement = `
           <ul class='quire-contributors-list ${format} align-${align}'>
-            ${contributorList.map((contributor) => contributorBio(contributor)).join('')}
+            ${contributorList.map((contributor) => contributorBio(contributor)).join("")}
           </ul>
-        `
-        break
-      case 'initials': {
-        const contributorInitials = contributorList.map(initials)
-        const nameString = serialCommaJoin(contributorInitials)
-        contributorsElement = `<span class="quire-contributor">${nameString}</span>`
-        break
+        `;
+        break;
+      case "initials": {
+        const contributorInitials = contributorList.map(initials);
+        const nameString = serialCommaJoin(contributorInitials);
+        contributorsElement = `<span class="quire-contributor">${nameString}</span>`;
+        break;
       }
-      case 'name':
-      case 'name-title':
-      case 'name-title-block': {
-        const separator = (format === 'name-title') ? ', ' : ''
+      case "name":
+      case "name-title":
+      case "name-title-block": {
+        const separator = format === "name-title" ? ", " : "";
         const listItems = contributorList.map((contributor) => {
-          const { first_name: firstName, id, last_name: lastName } = contributor
+          const { first_name: firstName, id, last_name: lastName } = contributor;
 
           const contributorParts = [
-            `<span class="quire-contributor__name">${fullname(contributor)}</span>`
-          ]
-          if (contributor.title && format !== 'name') {
+            `<span class="quire-contributor__name">${fullname(contributor)}</span>`,
+          ];
+          if (contributor.title && format !== "name") {
             contributorParts.push(
-              `<span class="quire-contributor__title">${contributor.title}</span>`
-            )
+              `<span class="quire-contributor__title">${contributor.title}</span>`,
+            );
           }
 
-          if (contributor.affiliation && format !== 'name') {
+          if (contributor.affiliation && format !== "name") {
             contributorParts.push(
-              `<span class="quire-contributor__affiliation">${contributor.affiliation}</span>`
-            )
+              `<span class="quire-contributor__affiliation">${contributor.affiliation}</span>`,
+            );
           }
 
-          const contributorId = slugify(id ?? `${firstName} ${lastName}`)
+          const contributorId = slugify(id ?? `${firstName} ${lastName}`);
           return `
             <li class="quire-contributor" id="${contributorId}">${contributorParts.join(separator)}</li>
-          `
-        })
+          `;
+        });
         contributorsElement = `
           <ul class="quire-contributors-list ${format} align-${align}">
-            ${listItems.join('')}
+            ${listItems.join("")}
           </ul>
-        `
-        break
+        `;
+        break;
       }
-      case 'string': {
-        const namesString = serialCommaJoin(contributorNames)
+      case "string": {
+        const namesString = serialCommaJoin(contributorNames);
 
-        contributorsElement = `<span class='quire-contributor'>${namesString}</span>`
-        break
+        contributorsElement = `<span class='quire-contributor'>${namesString}</span>`;
+        break;
       }
       default:
-        contributorsElement = ''
-        break
+        contributorsElement = "";
+        break;
     }
 
-    return html`${contributorsElement}`
-  }
+    return html`${contributorsElement}`;
+  };
 }

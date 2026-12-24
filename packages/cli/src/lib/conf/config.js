@@ -1,15 +1,15 @@
-import Conf from 'conf'
-import defaults from './defaults.js'
-import migrations from './migrations.js'
-import packageConfig from '#src/packageConfig.js'
-import schema from './schema.js'
+import Conf from "conf";
+import defaults from "./defaults.js";
+import migrations from "./migrations.js";
+import packageConfig from "#src/packageConfig.js";
+import schema from "./schema.js";
 
-const { name, version } = packageConfig
+const { name, version } = packageConfig;
 
 const beforeEachMigration = (store, context) => {
-  const { fromVersion, toVersion } = context
-  console.info(`quire-cli migrating config from ${fromVersion} → ${toVersion}`)
-}
+  const { fromVersion, toVersion } = context;
+  console.info(`quire-cli migrating config from ${fromVersion} → ${toVersion}`);
+};
 
 /**
  * Create quire-cli configuration instance
@@ -26,10 +26,10 @@ const config = new Conf({
   defaults,
   migrations,
   projectName: name,
-  projectSuffix: '',
+  projectSuffix: "",
   projectVersion: version,
   schema,
   watch: true,
-})
+});
 
-export default config
+export default config;

@@ -1,6 +1,6 @@
-import chalkFactory from '#lib/chalk/index.js'
+import chalkFactory from "#lib/chalk/index.js";
 
-const logger = chalkFactory('filters:keywords')
+const logger = chalkFactory("filters:keywords");
 
 /**
  * Gets the array of subject keywords defined in the publication data file
@@ -9,11 +9,9 @@ const logger = chalkFactory('filters:keywords')
  */
 export default function (eleventyConfig, { publication }) {
   if (!publication.subject) {
-    logger.warn('the \'subject\' key is not defined in the \'publication\' data file')
-    return ''
+    logger.warn("the 'subject' key is not defined in the 'publication' data file");
+    return "";
   }
 
-  return publication.subject
-    .filter(({ type }) => type === 'keyword')
-    .map(({ name }) => name)
+  return publication.subject.filter(({ type }) => type === "keyword").map(({ name }) => name);
 }

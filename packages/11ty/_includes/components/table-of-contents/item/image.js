@@ -1,4 +1,4 @@
-import { html } from '#lib/common-tags/index.js'
+import { html } from "#lib/common-tags/index.js";
 
 /**
  * Renders a TOC item image
@@ -13,39 +13,35 @@ import { html } from '#lib/common-tags/index.js'
  */
 export default function (eleventyConfig) {
   return function (figureMedia) {
-    const { alt, derivatives, src: canonicalSrc } = figureMedia
-    let height, width, src
+    const { alt, derivatives, src: canonicalSrc } = figureMedia;
+    let height, width, src;
 
     switch (true) {
       case derivatives?.staticInlineFigureImage?.paths !== undefined &&
-            derivatives?.staticInlineFigureImage?.dimensions !== undefined: {
-        const { staticInlineFigureImage } = derivatives
-        const { dimensions, paths } = staticInlineFigureImage
+        derivatives?.staticInlineFigureImage?.dimensions !== undefined: {
+        const { staticInlineFigureImage } = derivatives;
+        const { dimensions, paths } = staticInlineFigureImage;
 
-        height = dimensions.height
-        width = dimensions.width
-        src = paths.internal
+        height = dimensions.height;
+        width = dimensions.width;
+        src = paths.internal;
 
-        break
+        break;
       }
       case Boolean(canonicalSrc):
-        src = canonicalSrc
-        break
+        src = canonicalSrc;
+        break;
 
       default:
-        return ''
+        return "";
     }
 
     return html`
       <div class="card-image">
         <figure class="image">
-          <img alt="${alt}"
-               height="${height}"
-               width="${width}"
-               src="${src}"
-          />
+          <img alt="${alt}" height="${height}" width="${width}" src="${src}" />
         </figure>
       </div>
-    `
-  }
+    `;
+  };
 }

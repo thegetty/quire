@@ -11,15 +11,15 @@ const configuration = {
   /**
    * Languages
    */
-  fallbackLng: 'en',
-  lng: 'en',
-  supportedLngs: ['en'],
+  fallbackLng: "en",
+  lng: "en",
+  supportedLngs: ["en"],
   /**
    * Namespaces
    */
-  defaultNS: 'translation',
+  defaultNS: "translation",
   fallbackNS: false,
-  ns: 'translation',
+  ns: "translation",
   /**
    * Resources
    */
@@ -27,8 +27,8 @@ const configuration = {
   resources: {
     en: {
       translation: {
-        'gradoo': 'blargh',
-      }
+        gradoo: "blargh",
+      },
     },
   },
   /**
@@ -50,4 +50,4 @@ const configuration = {
    * Other
    * @see https://www.i18next.com/overview/configuration-options#others
    */
-}
+};

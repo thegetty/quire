@@ -1,4 +1,4 @@
-import path from 'node:path'
+import path from "node:path";
 
 /**
  * @function urlPathJoin
@@ -13,12 +13,12 @@ import path from 'node:path'
  **/
 
 const urlPathJoin = (baseUrl, ...pathSegments) => {
-  const url = new URL(baseUrl)
-  const basePath = url.pathname
+  const url = new URL(baseUrl);
+  const basePath = url.pathname;
 
-  url.pathname = path.posix.join(basePath, ...pathSegments)
+  url.pathname = path.posix.join(basePath, ...pathSegments);
 
-  return url.toString()
-}
+  return url.toString();
+};
 
-export default urlPathJoin
+export default urlPathJoin;

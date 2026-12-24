@@ -1,4 +1,4 @@
-import { html } from '#lib/common-tags/index.js'
+import { html } from "#lib/common-tags/index.js";
 
 /**
  * Lightbox Tag
@@ -8,17 +8,12 @@ import { html } from '#lib/common-tags/index.js'
  * @param      {Object}  globalData
  */
 export default function (eleventyConfig, { page }) {
-  const lightboxData = eleventyConfig.getFilter('lightboxData')
-  const lightboxUI = eleventyConfig.getFilter('lightboxUI')
+  const lightboxData = eleventyConfig.getFilter("lightboxData");
+  const lightboxUI = eleventyConfig.getFilter("lightboxUI");
 
   return async function (figures = page.figures) {
-    if (!figures) return
+    if (!figures) return;
 
-    return html`
-      <q-lightbox>
-        ${await lightboxData(figures)}
-        ${lightboxUI(figures)}
-      </q-lightbox>
-    `
-  }
+    return html` <q-lightbox> ${await lightboxData(figures)} ${lightboxUI(figures)} </q-lightbox> `;
+  };
 }

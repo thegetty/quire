@@ -4,5 +4,5 @@
  * @return     {String}  String with no HTML
  */
 export default function (string) {
-  return string.replace(/(<([^>]+)>)/gi, '')
+  return string.replace(/(<([^>]+)>)/gi, "");
 }

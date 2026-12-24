@@ -1,4 +1,4 @@
-import { simpleGit } from 'simple-git'
+import { simpleGit } from "simple-git";
 
 /**
  * SimpleGit configuration
@@ -6,10 +6,10 @@ import { simpleGit } from 'simple-git'
  */
 const options = {
   baseDir: process.cwd(),
-  binary: 'git',
+  binary: "git",
   maxConcurrentProcesses: 6,
   trimmed: false,
-}
+};
 
 /**
  * Configured SimpleGit instance
@@ -17,6 +17,6 @@ const options = {
  *
  * @type  {SimpleGit}
  */
-const git = simpleGit(options)
+const git = simpleGit(options);
 
-export default git
+export default git;

@@ -1,10 +1,10 @@
-import { JSDOM } from 'jsdom'
-import chalkFactory from '#lib/chalk/index.js'
-import filterOutputs from '../filter.js'
-import truncate from '#lib/truncate/index.js'
-import writer from './write.js'
+import { JSDOM } from "jsdom";
+import chalkFactory from "#lib/chalk/index.js";
+import filterOutputs from "../filter.js";
+import truncate from "#lib/truncate/index.js";
+import writer from "./write.js";
 
-const logger = chalkFactory('pdf:transform')
+const logger = chalkFactory("pdf:transform");
 
 /**
  * A function to transform and write Eleventy content for pdf
@@ -14,15 +14,15 @@ const logger = chalkFactory('pdf:transform')
  * @return     {Array}   The transformed content string
  */
 export default function (eleventyConfig, collections, content) {
-  const pageTitle = eleventyConfig.getFilter('pageTitle')
-  const slugify = eleventyConfig.getFilter('slugify')
-  const citation = eleventyConfig.getFilter('citation')
-  const citePage = eleventyConfig.getFilter('citePage')
-  const formatCitation = eleventyConfig.getFilter('formatCitation')
-  const { pdf: pdfConfig } = eleventyConfig.globalData.config
-  const slugifyIds = eleventyConfig.getFilter('slugifyIds')
+  const pageTitle = eleventyConfig.getFilter("pageTitle");
+  const slugify = eleventyConfig.getFilter("slugify");
+  const citation = eleventyConfig.getFilter("citation");
+  const citePage = eleventyConfig.getFilter("citePage");
+  const formatCitation = eleventyConfig.getFilter("formatCitation");
+  const { pdf: pdfConfig } = eleventyConfig.globalData.config;
+  const slugifyIds = eleventyConfig.getFilter("slugifyIds");
 
-  const writeOutput = writer(eleventyConfig)
+  const writeOutput = writer(eleventyConfig);
 
   /**
    * Truncated page or section title for footer
@@ -30,9 +30,9 @@ export default function (eleventyConfig, collections, content) {
    * @return {String} Formatted page or section title
    */
   const formatTitle = ({ label, short_title: shortTitle, title }) => {
-    const truncatedTitle = shortTitle || truncate(title, 35)
-    return pageTitle({ label, title: truncatedTitle })
-  }
+    const truncatedTitle = shortTitle || truncate(title, 35);
+    return pageTitle({ label, title: truncatedTitle });
+  };
 
   /**
    * Sets data attribute used for PDF footer
@@ -45,26 +45,28 @@ export default function (eleventyConfig, collections, content) {
    *
    */
   const setDataAttributes = (page, element, generatePagedPDF) => {
-    const { dataset } = element
-    const { parentPage, layout } = page.data
+    const { dataset } = element;
+    const { parentPage, layout } = page.data;
 
-    dataset.footerPageTitle = formatTitle(page.data)
+    dataset.footerPageTitle = formatTitle(page.data);
 
     if (parentPage) {
-      dataset.footerSectionTitle = formatTitle(parentPage.data)
+      dataset.footerSectionTitle = formatTitle(parentPage.data);
     }
 
     if (!generatePagedPDF) {
-      return
+      return;
     }
 
-    if (layout === 'cover') {
-      logger.warn(`${page.data.page.inputPath} uses a \`cover\` layout, this will only appear in the full publication PDF`)
-      return
+    if (layout === "cover") {
+      logger.warn(
+        `${page.data.page.inputPath} uses a \`cover\` layout, this will only appear in the full publication PDF`,
+      );
+      return;
     }
 
-    dataset.pagePdf = true
-  }
+    dataset.pagePdf = true;
+  };
 
   /**
    * Transform relative links to anchor links
@@ -72,17 +74,17 @@ export default function (eleventyConfig, collections, content) {
    * @param      {HTMLElement}  element
    */
   const transformRelativeLinks = (element) => {
-    const nodes = element.querySelectorAll('a:not(.footnote-backref, .footnote-ref-anchor)')
+    const nodes = element.querySelectorAll("a:not(.footnote-backref, .footnote-ref-anchor)");
     nodes.forEach((a) => {
-      const url = a.getAttribute('href')
+      const url = a.getAttribute("href");
 
-      const regex = /https?:\/\//
-      const href = regex.test(url) ? url : slugify(`page-${url}`).replace(/^([^#])/, '#$1')
+      const regex = /https?:\/\//;
+      const href = regex.test(url) ? url : slugify(`page-${url}`).replace(/^([^#])/, "#$1");
 
-      a.setAttribute('href', href)
-    })
-    return element
-  }
+      a.setAttribute("href", href);
+    });
+    return element;
+  };
 
   /**
    * Prefix footnote hrefs and ids to guarantee unique references in PDF output
@@ -91,24 +93,24 @@ export default function (eleventyConfig, collections, content) {
    * @param {String} prefix
    */
   const prefixFootnotes = (element, prefix) => {
-    const footnoteItems = element.querySelectorAll('.footnote-item')
+    const footnoteItems = element.querySelectorAll(".footnote-item");
     footnoteItems.forEach((item) => {
-      const id = item.getAttribute('id')
-      item.setAttribute('id', `${prefix}-${id}`)
-    })
-    const footnoteBackrefs = element.querySelectorAll('.footnote-backref')
+      const id = item.getAttribute("id");
+      item.setAttribute("id", `${prefix}-${id}`);
+    });
+    const footnoteBackrefs = element.querySelectorAll(".footnote-backref");
     footnoteBackrefs.forEach((item) => {
-      const href = item.getAttribute('href')
-      item.setAttribute('href', `#${prefix}-${href.replace(/^#/, '')}`)
-    })
-    const footnoteRefAnchors = element.querySelectorAll('.footnote-ref-anchor')
+      const href = item.getAttribute("href");
+      item.setAttribute("href", `#${prefix}-${href.replace(/^#/, "")}`);
+    });
+    const footnoteRefAnchors = element.querySelectorAll(".footnote-ref-anchor");
     footnoteRefAnchors.forEach((item) => {
-      const href = item.getAttribute('href')
-      const id = item.getAttribute('id')
-      item.setAttribute('href', `#${prefix}-${href.replace(/^#/, '')}`)
-      item.setAttribute('id', `${prefix}-${id}`)
-    })
-  }
+      const href = item.getAttribute("href");
+      const id = item.getAttribute("id");
+      item.setAttribute("href", `#${prefix}-${href.replace(/^#/, "")}`);
+      item.setAttribute("id", `${prefix}-${id}`);
+    });
+  };
 
   /**
    * @function trimLeadingSeparator
@@ -118,7 +120,7 @@ export default function (eleventyConfig, collections, content) {
    * @param {Object} document JSDom `document` object of a section element
    */
   const trimLeadingSeparator = (document) => {
-    const urlPath = eleventyConfig.globalData.publication.pathname
+    const urlPath = eleventyConfig.globalData.publication.pathname;
 
     /**
      * This function removes either the deploy path or just the leading slash
@@ -132,24 +134,24 @@ export default function (eleventyConfig, collections, content) {
     const trimDeployPathComponentOrSlash = (srcAttr) => {
       switch (true) {
         case srcAttr.startsWith(urlPath):
-          return srcAttr.substr(urlPath.length)
-        case srcAttr.startsWith('/'):
-          return srcAttr.substr(1)
+          return srcAttr.substr(urlPath.length);
+        case srcAttr.startsWith("/"):
+          return srcAttr.substr(1);
         default:
-          return srcAttr
+          return srcAttr;
       }
-    }
+    };
 
-    document.querySelectorAll('[src]').forEach((asset) => {
-      const src = asset.getAttribute('src')
-      asset.setAttribute('src', trimDeployPathComponentOrSlash(src))
-    })
+    document.querySelectorAll("[src]").forEach((asset) => {
+      const src = asset.getAttribute("src");
+      asset.setAttribute("src", trimDeployPathComponentOrSlash(src));
+    });
 
     document.querySelectorAll('[style*="background-image"]').forEach((element) => {
-      const backgroundImageUrl = element.style.backgroundImage.match(/[(](.*)[)]/)[1] || ''
-      element.style.backgroundImage = `url('${trimDeployPathComponentOrSlash(backgroundImageUrl)}')`
-    })
-  }
+      const backgroundImageUrl = element.style.backgroundImage.match(/[(](.*)[)]/)[1] || "";
+      element.style.backgroundImage = `url('${trimDeployPathComponentOrSlash(backgroundImageUrl)}')`;
+    });
+  };
 
   /**
    * @function normalizeCoverPageData
@@ -159,16 +161,16 @@ export default function (eleventyConfig, collections, content) {
    *
    * @return {Object} data formatted for the layout at _layouts/pdf-cover-pages.liquid
    */
-  function normalizeCoverPageData (page, pdfConfig) {
+  function normalizeCoverPageData(page, pdfConfig) {
     // NB: `id` must match the @id slug scheme in `base.11ty.js` so the cover pages have the same keys
-    const accessURL = page.data.canonicalURL
-    const contributors = page.data.pageContributors ?? []
-    const copyright = page.data.publication.copyright
-    const id = `page-${slugify(page.data.pageData.url)}`
+    const accessURL = page.data.canonicalURL;
+    const contributors = page.data.pageContributors ?? [];
+    const copyright = page.data.publication.copyright;
+    const id = `page-${slugify(page.data.pageData.url)}`;
 
     // @todo Need license *text* per example
 
-    const license = page.data.publication.license.name
+    const license = page.data.publication.license.name;
 
     // @todo replace date in mla citation
     /**
@@ -194,16 +196,16 @@ export default function (eleventyConfig, collections, content) {
      **/
 
     // Feed the CSL processor an access date (@todo: either make this work or use the func above..)
-    const pageCiteData = citePage({ page, context: 'page', type: 'mla' })
+    const pageCiteData = citePage({ page, context: "page", type: "mla" });
     const mla = formatCitation(
-      { ...pageCiteData, accessed: '01 Oct 1999' },
-      { page, context: 'page', type: 'mla' }
-    )
+      { ...pageCiteData, accessed: "01 Oct 1999" },
+      { page, context: "page", type: "mla" },
+    );
     const pageCitations = {
-      chicago: citation({ context: 'page', page, type: 'chicago' }),
-      mla
-    }
-    const title = pageTitle({ ...page.data, label: '' })
+      chicago: citation({ context: "page", page, type: "chicago" }),
+      mla,
+    };
+    const title = pageTitle({ ...page.data, label: "" });
 
     return {
       accessURL,
@@ -212,8 +214,8 @@ export default function (eleventyConfig, collections, content) {
       copyright,
       id,
       license,
-      title
-    }
+      title,
+    };
   }
 
   /**
@@ -226,67 +228,71 @@ export default function (eleventyConfig, collections, content) {
    * Primarily this is a workaround for an issue where accordions that span PDF pages
    * trigger browser-internal summary default text to appear in PDFs.
    **/
-  function replaceAccordions (element) {
-    element.querySelectorAll('details.accordion-section').forEach((accordionSection) => {
+  function replaceAccordions(element) {
+    element.querySelectorAll("details.accordion-section").forEach((accordionSection) => {
       // Transfer accordion section's heading, content to a new `section` element
-      const summary = accordionSection.querySelector('summary')
-      const headingContent = summary.innerHTML
-      summary.remove()
+      const summary = accordionSection.querySelector("summary");
+      const headingContent = summary.innerHTML;
+      summary.remove();
 
-      const section = element.ownerDocument.createElement('section')
-      section.classList.add('accordion-section')
-      section.innerHTML = headingContent + accordionSection.innerHTML
+      const section = element.ownerDocument.createElement("section");
+      section.classList.add("accordion-section");
+      section.innerHTML = headingContent + accordionSection.innerHTML;
 
-      accordionSection.replaceWith(section)
-    })
+      accordionSection.replaceWith(section);
+    });
   }
 
-  const pdfPages = collections.pdf.map(({ outputPath }) => outputPath)
+  const pdfPages = collections.pdf.map(({ outputPath }) => outputPath);
 
   // Returning content allows subsequent transforms to process it unmodified
-  if (!pdfPages.includes(this.outputPath)) return content
+  if (!pdfPages.includes(this.outputPath)) return content;
 
-  const { document } = new JSDOM(content).window
-  const mainElement = document.querySelector('main[data-output-path]')
-  const pageIndex = pdfPages.findIndex((path) => path === this.outputPath)
+  const { document } = new JSDOM(content).window;
+  const mainElement = document.querySelector("main[data-output-path]");
+  const pageIndex = pdfPages.findIndex((path) => path === this.outputPath);
 
   // Returning content allows subsequent transforms to process it unmodified
-  if (!mainElement || pageIndex === -1) return content
+  if (!mainElement || pageIndex === -1) return content;
 
-  const currentPage = collections.pdf[pageIndex]
-  const sectionElement = document.createElement('section')
-  const pageId = mainElement.dataset.pageId
+  const currentPage = collections.pdf[pageIndex];
+  const sectionElement = document.createElement("section");
+  const pageId = mainElement.dataset.pageId;
 
-  const hasPagePDF = (currentPage.data.page_pdf_output === true) || (pdfConfig.pagePDF.output === true && currentPage.data.page_pdf_output !== false)
-  const hasCoverPage = (currentPage.data.page_pdf_output === true) || (pdfConfig.pagePDF.output === true && currentPage.data.page_pdf_output !== false)
+  const hasPagePDF =
+    currentPage.data.page_pdf_output === true ||
+    (pdfConfig.pagePDF.output === true && currentPage.data.page_pdf_output !== false);
+  const hasCoverPage =
+    currentPage.data.page_pdf_output === true ||
+    (pdfConfig.pagePDF.output === true && currentPage.data.page_pdf_output !== false);
 
-  sectionElement.innerHTML = mainElement.innerHTML
+  sectionElement.innerHTML = mainElement.innerHTML;
 
   for (const className of mainElement.classList) {
-    sectionElement.classList.add(className)
+    sectionElement.classList.add(className);
   }
 
-  setDataAttributes(currentPage, sectionElement, hasPagePDF)
+  setDataAttributes(currentPage, sectionElement, hasPagePDF);
 
   // set an id for anchor links to each section
-  sectionElement.setAttribute('id', pageId)
+  sectionElement.setAttribute("id", pageId);
 
   // transform relative links to anchor links
-  transformRelativeLinks(sectionElement)
+  transformRelativeLinks(sectionElement);
 
   // prefix footnote attributes to prevent duplicates
-  prefixFootnotes(sectionElement, pageId)
+  prefixFootnotes(sectionElement, pageId);
 
   // Final cleanups: remove non-pdf content, remove image leading slashes, slugify it all
-  filterOutputs(sectionElement, 'pdf')
-  trimLeadingSeparator(sectionElement)
-  slugifyIds(sectionElement)
-  replaceAccordions(sectionElement)
+  filterOutputs(sectionElement, "pdf");
+  trimLeadingSeparator(sectionElement);
+  slugifyIds(sectionElement);
+  replaceAccordions(sectionElement);
 
-  collections.pdf[pageIndex].sectionElement = sectionElement.outerHTML
+  collections.pdf[pageIndex].sectionElement = sectionElement.outerHTML;
 
   if (hasPagePDF && hasCoverPage) {
-    collections.pdf[pageIndex].coverPageData = normalizeCoverPageData(currentPage, pdfConfig)
+    collections.pdf[pageIndex].coverPageData = normalizeCoverPageData(currentPage, pdfConfig);
   }
 
   /**
@@ -294,9 +300,9 @@ export default function (eleventyConfig, collections, content) {
    * every item in the collection will have `sectionContent`
    */
   if (collections.pdf.every(({ sectionElement }) => !!sectionElement)) {
-    writeOutput(collections.pdf)
+    writeOutput(collections.pdf);
   }
 
   // Return unmodified `content`
-  return content
+  return content;
 }

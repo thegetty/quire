@@ -1,4 +1,4 @@
-import outputFilter from './output.js'
+import outputFilter from "./output.js";
 
 /**
  * Returns `true` if page should be included in the HTML build of the Table of Contents
@@ -6,6 +6,6 @@ import outputFilter from './output.js'
  * @return {Boolean}
  */
 export default function (page) {
-  const { toc, type } = page.data
-  return (outputFilter('html', page) || toc === true) && toc !== false && type !== 'data'
+  const { toc, type } = page.data;
+  return (outputFilter("html", page) || toc === true) && toc !== false && type !== "data";
 }

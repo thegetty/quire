@@ -2,13 +2,13 @@
  * A helper module for cross platform dynamic imports
  * @module os-utils
  */
-import { pathToFileURL } from 'node:url'
+import { pathToFileURL } from "node:url";
 
 /**
  * Determine if the process is running on Windows operating system
  */
 export const IS_WINDOWS =
-  process.platform === 'win32' || /^(cygwin|msys)$/.test(process.env.OSTYPE)
+  process.platform === "win32" || /^(cygwin|msys)$/.test(process.env.OSTYPE);
 
 /**
  * Cross platform dynamic module import
@@ -22,8 +22,8 @@ export const IS_WINDOWS =
  */
 export const dynamicImport = async (path) => {
   try {
-    return IS_WINDOWS ? await import(pathToFileURL(path)) : await import(path)
+    return IS_WINDOWS ? await import(pathToFileURL(path)) : await import(path);
   } catch (error) {
-    console.error(`[CLI] unable to import ${path}`, error)
+    console.error(`[CLI] unable to import ${path}`, error);
   }
-}
+};

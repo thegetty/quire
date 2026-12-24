@@ -1,9 +1,9 @@
-import Command from '#src/Command.js'
-import { execaCommand } from 'execa'
-import fs from 'node:fs'
-import os from 'node:os'
-import path from 'node:path'
-import testcwd from '#helpers/test-cwd.js'
+import Command from "#src/Command.js";
+import { execaCommand } from "execa";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import testcwd from "#helpers/test-cwd.js";
 
 /**
  * Quire CLI `info` Command
@@ -15,101 +15,95 @@ import testcwd from '#helpers/test-cwd.js'
  */
 export default class InfoCommand extends Command {
   static definition = {
-    name: 'info',
-    description: 'List Quire cli, quire-11ty, and node versions',
-    summary: 'list info',
-    version: '1.0.0',
+    name: "info",
+    description: "List Quire cli, quire-11ty, and node versions",
+    summary: "list info",
+    version: "1.0.0",
     args: [],
-    options: [
-      ['--debug', 'include os versions in output']
-    ],
-  }
+    options: [["--debug", "include os versions in output"]],
+  };
 
   constructor() {
-    super(InfoCommand.definition)
+    super(InfoCommand.definition);
   }
 
   async action(options, command) {
     if (options.debug) {
-      console.debug(
-        '[CLI] Command \'%s\' called with options %o',
-        this.name(),
-        options
-      )
+      console.debug("[CLI] Command '%s' called with options %o", this.name(), options);
     } else {
-      console.debug('[CLI] Command \'%s\' called', this.name())
+      console.debug("[CLI] Command '%s' called", this.name());
     }
 
     // Load filename from config with a default constraint if it doesn't exist
-    const versionFileName = this.config.get('versionFile')
-    let versionInfo = { cli: '<=1.0.0.rc-7' }
+    const versionFileName = this.config.get("versionFile");
+    let versionInfo = { cli: "<=1.0.0.rc-7" };
 
     try {
-      const versionFileData = fs.readFileSync(versionFileName, { encoding: 'utf8' })
+      const versionFileData = fs.readFileSync(versionFileName, { encoding: "utf8" });
 
-      versionInfo = JSON.parse(versionFileData)      
+      versionInfo = JSON.parse(versionFileData);
     } catch (error) {
       console.warn(
-        `This project was generated with the quire-cli prior to version 1.0.0.rc-8. Updating the version file to the new format, though this project's version file will not contain specific starter version information.`
-      )
+        `This project was generated with the quire-cli prior to version 1.0.0.rc-8. Updating the version file to the new format, though this project's version file will not contain specific starter version information.`,
+      );
 
-      fs.writeFileSync(versionFileName, JSON.stringify(versionInfo))
+      fs.writeFileSync(versionFileName, JSON.stringify(versionInfo));
     }
 
-    const { name: projectDirectory } = path.parse(process.cwd())
+    const { name: projectDirectory } = path.parse(process.cwd());
 
     const versions = [
       {
         title: `[${projectDirectory}]`,
         items: [
           {
-            name: 'quire-cli',
+            name: "quire-cli",
             get: () => versionInfo.cli,
           },
           {
-            name: 'quire-11ty',
+            name: "quire-11ty",
             get: () => {
-              const { version } = JSON.parse(fs.readFileSync('./package.json'))
-              return version
+              const { version } = JSON.parse(fs.readFileSync("./package.json"));
+              return version;
             },
           },
           {
-            name: 'starter',
+            name: "starter",
             get: () => versionInfo.starter,
           },
         ],
       },
       {
-        title: '[System]',
+        title: "[System]",
         items: [
           {
-            name: 'quire-cli',
+            name: "quire-cli",
             get: async () => {
-              const { stdout } = await execaCommand('quire --version')
-              return stdout
+              const { stdout } = await execaCommand("quire --version");
+              return stdout;
             },
           },
           {
             debug: true,
-            name: 'node',
+            name: "node",
             get: () => process.version,
           },
           {
             debug: true,
-            name: 'npm',
+            name: "npm",
             get: async () => {
-              const { stdout } = await execaCommand('npm --version')
-              return stdout
+              const { stdout } = await execaCommand("npm --version");
+              return stdout;
             },
           },
           {
             debug: true,
-            name: 'os',
+            name: "os",
             get: () => `${os.type()} ${os.release()}`,
           },
         ],
       },
-    ]
+    ];
 
     /**
      * Filter the command output based on `debug` settings
@@ -118,13 +112,13 @@ export default class InfoCommand extends Command {
       const versions = await Promise.all(
         items
           .filter(({ debug }) => !debug || (options.debug && debug))
-          .map(async ({ name, get }) => `${name} ${await get()}`)
-      )
-      console.info(`${title}\n ${versions.join('\n ')}`)
-    })
+          .map(async ({ name, get }) => `${name} ${await get()}`),
+      );
+      console.info(`${title}\n ${versions.join("\n ")}`);
+    });
   }
 
   preAction(command) {
-    testcwd(command)
+    testcwd(command);
   }
 }

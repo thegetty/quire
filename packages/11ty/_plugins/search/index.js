@@ -1,7 +1,7 @@
-import SearchIndex from './search.js'
-import path from 'node:path'
+import SearchIndex from "./search.js";
+import path from "node:path";
 
-const SEARCH_INDEX_DIR = '_search'
+const SEARCH_INDEX_DIR = "_search";
 
 /**
  * An Eleventy plugin for full-text search using Pagefind
@@ -17,47 +17,51 @@ const SEARCH_INDEX_DIR = '_search'
  *                        The directory name for outputing the search index
  *
  */
-export default async function (eleventyConfig, collections, {
-  indexFigures = true,
-  excludeSelectors = [],
-  searchIndexDir = SEARCH_INDEX_DIR
-} = {}) {
-  if (eleventyConfig.globalData.config?.searchEnabled === false) return
+export default async function (
+  eleventyConfig,
+  collections,
+  { indexFigures = true, excludeSelectors = [], searchIndexDir = SEARCH_INDEX_DIR } = {},
+) {
+  if (eleventyConfig.globalData.config?.searchEnabled === false) return;
 
   /**
    * Create a new search index.
    */
   const index = new SearchIndex(eleventyConfig, {
-    excludeSelectors
-  })
-  await index.create()
+    excludeSelectors,
+  });
+  await index.create();
 
-  eleventyConfig.on('eleventy.after', async ({ results }) => {
-    const { outputDir, publicDir } = eleventyConfig.globalData.directoryConfig
+  eleventyConfig.on("eleventy.after", async ({ results }) => {
+    const { outputDir, publicDir } = eleventyConfig.globalData.directoryConfig;
 
     /**
      * Adds each results HTML content to the search index.
      */
-    await Promise.all(results.map(async ({ url, content }) => {
-      const page = collections.html.find(({ url: pageUrl }) => url === pageUrl)
-      if (!page || page.data?.search === false) return
-      const { canonicalURL } = page.data
-      await index.addPageRecord({ url: canonicalURL, content })
-    }))
+    await Promise.all(
+      results.map(async ({ url, content }) => {
+        const page = collections.html.find(({ url: pageUrl }) => url === pageUrl);
+        if (!page || page.data?.search === false) return;
+        const { canonicalURL } = page.data;
+        await index.addPageRecord({ url: canonicalURL, content });
+      }),
+    );
 
     /**
      * Add figures from each page to the search index.
      */
     if (indexFigures) {
-      await Promise.all(collections.html.map(async ({ data }) => {
-        await index.addFiguresFromPage(data)
-      }))
+      await Promise.all(
+        collections.html.map(async ({ data }) => {
+          await index.addFiguresFromPage(data);
+        }),
+      );
     }
 
     /**
      * Output the search index and compiled pagefind.js library to a _search directory.
      */
-    const outputPath = path.join(publicDir || outputDir, searchIndexDir)
-    await index.write(outputPath)
-  })
+    const outputPath = path.join(publicDir || outputDir, searchIndexDir);
+    await index.write(outputPath);
+  });
 }

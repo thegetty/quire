@@ -8,19 +8,11 @@
   },
   "formats": [
     {
-      "input": [
-        ".png",
-        ".svg"
-      ],
+      "input": [".png", ".svg"],
       "output": ".jpg"
     },
     {
-      "input": [
-        ".jpg",
-        ".jpeg",
-        ".tif",
-        ".tiff"
-      ],
+      "input": [".jpg", ".jpeg", ".tif", ".tiff"],
       "output": ".jpg"
     }
   ],
@@ -29,28 +21,28 @@
   "tilesDirName": "tiles",
   "tileSize": 256,
   "transformations": [
-      {
-        "name": "full",
-        "resize": {}
-      },
-      {
-        "name": "thumbnail",
-        "resize": {
-          "width": 320
-        }
-      },
-      {
-        "name": "print-image",
-        "resize": {
-          "width": 2025,
-          "withoutEnlargement": true
-        }
-      },
-      {
-        "name": "static-inline-figure-image",
-        "resize": {
-          "width": 640
-        }
+    {
+      "name": "full",
+      "resize": {}
+    },
+    {
+      "name": "thumbnail",
+      "resize": {
+        "width": 320
       }
+    },
+    {
+      "name": "print-image",
+      "resize": {
+        "width": 2025,
+        "withoutEnlargement": true
+      }
+    },
+    {
+      "name": "static-inline-figure-image",
+      "resize": {
+        "width": 640
+      }
+    }
   ]
 }

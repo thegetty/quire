@@ -28,10 +28,7 @@
           "zoom": { "type": "boolean" },
 
           "media_id": {
-            "oneOf": [
-              { "type": "string" },
-              { "type": "number" }
-            ]
+            "oneOf": [{ "type": "string" }, { "type": "number" }]
           },
 
           "media_type": {

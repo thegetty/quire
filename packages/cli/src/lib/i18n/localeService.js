@@ -8,7 +8,7 @@ export class LocaleService {
    * @param  {Object}  i18nProvider
    */
   constructor(i18nProvider) {
-    this.i18nProvider = i18nProvider
+    this.i18nProvider = i18nProvider;
   }
 
   /**
@@ -17,7 +17,7 @@ export class LocaleService {
    * @return  {String}  current locale code
    */
   getCurrentLocale() {
-    return this.i18nProvider.getLocale()
+    return this.i18nProvider.getLocale();
   }
 
   /**
@@ -26,7 +26,7 @@ export class LocaleService {
    * @return {Array}  List of supported locale codes
    */
   getLocales() {
-    return this.i18nProvider.getLocales()
+    return this.i18nProvider.getLocales();
   }
 
   /**
@@ -36,14 +36,14 @@ export class LocaleService {
    * @return  {String}  the current locale code
    */
   setLocale(locale) {
-    const locales = this.getLocales()
+    const locales = this.getLocales();
     if (!locales.includes(locale)) {
       throw new Error(`
         Unknown locale code ${locale} Unable to set current locale;
         supported locales: ${locales}
-      `)
+      `);
     }
-    return this.i18nProvider.setLocale(locale)
+    return this.i18nProvider.setLocale(locale);
   }
 
   /**
@@ -53,6 +53,6 @@ export class LocaleService {
    * @param  {Object}  options  translation options
    */
   translate(string, options) {
-    return this.i18nProvider.t(string)
+    return this.i18nProvider.t(string);
   }
 }

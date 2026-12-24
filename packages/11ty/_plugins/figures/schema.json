@@ -14,7 +14,7 @@
       "uniqueItems": true
     }
   },
-  "required": [ "figure_list" ],
+  "required": ["figure_list"],
   "$defs": {
     "AnnotationSets": {
       "type": "array",
@@ -24,7 +24,7 @@
         "properties": {
           "input": {
             "type": "string",
-            "enum": [ "checkbox", "radio" ],
+            "enum": ["checkbox", "radio"],
             "default": "radio"
           },
           "items": {
@@ -38,7 +38,7 @@
             "type": "string"
           }
         },
-        "required": [ "items" ]
+        "required": ["items"]
       },
       "title": "Annotation Set"
     },
@@ -72,7 +72,7 @@
           "type": "string"
         }
       },
-      "required": [ "src" ],
+      "required": ["src"],
       "title": "Item"
     },
     "Figure": {
@@ -160,7 +160,7 @@
           "default": false
         }
       },
-      "required": [ "id" ],
+      "required": ["id"],
       "title": "FigureList"
     },
     "MediaID": {
@@ -178,7 +178,7 @@
     "MediaType": {
       "description": "Quire figure media type",
       "type": "string",
-      "enum": [ "soundcloud", "table", "video", "vimeo", "youtube" ]
+      "enum": ["soundcloud", "table", "video", "vimeo", "youtube"]
     },
     "Region": {
       "description": "IIIF region, https://iiif.io/api/image/3.0/#41-region",
@@ -193,7 +193,7 @@
         "behavior": {
           "description": "IIIF Presentation API 3.0 sequence behavior",
           "type": "array",
-          "enum": [ "continuous", "sequence" ]
+          "enum": ["continuous", "sequence"]
         },
         "id": {
           "description": "A relative path to the directory of sequence images",

@@ -1,4 +1,4 @@
-import Eleventy from '@11ty/eleventy'
+import Eleventy from "@11ty/eleventy";
 
 /**
  * @function stubGlobalData
@@ -17,42 +17,42 @@ const stubGlobalData = (stubData, finalizer) => {
     // TODO: Move accordion.copyButton to shortcodes test
     let config = {
       accordion: {
-        copyButton: {}
+        copyButton: {},
       },
       epub: {},
       figures: {
-        imageDir: ''
-      }
-    }
-    let publication = {}
-    const figures = { figure_list: [] }
+        imageDir: "",
+      },
+    };
+    let publication = {};
+    const figures = { figure_list: [] };
 
     // Merge `stubData` with defaults -- NB: merge is shallow!
     Object.entries(stubData).forEach(([key, val]) => {
       switch (key) {
-        case 'publication':
-          publication = { ...publication, ...val }
-          break
-        case 'config':
-          config = { ...config, ...val }
-          break
-        case 'figures':
-          figures.figure_list = [...figures.figure_list, ...val.figure_list]
-          break
+        case "publication":
+          publication = { ...publication, ...val };
+          break;
+        case "config":
+          config = { ...config, ...val };
+          break;
+        case "figures":
+          figures.figure_list = [...figures.figure_list, ...val.figure_list];
+          break;
         default:
-          eleventyConfig.addGlobalData(key, val)
+          eleventyConfig.addGlobalData(key, val);
       }
-    })
+    });
 
-    eleventyConfig.addGlobalData('publication', publication)
-    eleventyConfig.addGlobalData('config', config)
-    eleventyConfig.addGlobalData('figures', figures)
+    eleventyConfig.addGlobalData("publication", publication);
+    eleventyConfig.addGlobalData("config", config);
+    eleventyConfig.addGlobalData("figures", figures);
 
     if (finalizer) {
-      finalizer(eleventyConfig)
+      finalizer(eleventyConfig);
     }
-  }
-}
+  };
+};
 
 /**
  * @function initEleventyEnvironment
@@ -61,55 +61,50 @@ const stubGlobalData = (stubData, finalizer) => {
  *
  **/
 const initEleventyEnvironment = async (stub, finalizer) => {
-  const elev = new Eleventy('.', '_site', { config: stubGlobalData(stub, finalizer) })
-  await elev.init()
+  const elev = new Eleventy(".", "_site", { config: stubGlobalData(stub, finalizer) });
+  await elev.init();
 
-  return elev
-}
+  return elev;
+};
 
 const minimalBuildingData = {
   config: {
-    analytics: {
-    },
+    analytics: {},
     bibliography: {
       displayOnPage: true,
       displayShort: true,
-      heading: 'Bibliography'
+      heading: "Bibliography",
     },
     epub: {
-      outputDir: '_epub'
+      outputDir: "_epub",
     },
     figures: {
-      imageDir: '/_assets/images'
+      imageDir: "/_assets/images",
     },
     pageTitle: {
-      labelDivider: '. '
+      labelDivider: ". ",
     },
     pdf: {
-      pagePDF: true
-    }
+      pagePDF: true,
+    },
   },
   publication: {
-    contributor: [
-
-    ],
+    contributor: [],
     description: {
-      full: 'Publication Description'
+      full: "Publication Description",
     },
     identifier: {
-      isbn: ''
+      isbn: "",
     },
-    license: {
-    },
+    license: {},
     resource_link: [],
-    revision_history: {
-    },
-    promo_image: 'image.jpg',
+    revision_history: {},
+    promo_image: "image.jpg",
     pub_date: new Date(),
-    publisher: [{ name: 'Publisher' }],
+    publisher: [{ name: "Publisher" }],
     subject: [],
-    title: 'Publication',
-    url: 'http://localhost:8080'
-  }
-}
-export { initEleventyEnvironment, minimalBuildingData, stubGlobalData }
+    title: "Publication",
+    url: "http://localhost:8080",
+  },
+};
+export { initEleventyEnvironment, minimalBuildingData, stubGlobalData };
