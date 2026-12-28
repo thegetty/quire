@@ -2,14 +2,32 @@ import path from 'node:path'
 
 import { PDFDocument } from 'pdf-lib'
 import { paths } from '#lib/11ty/index.js'
-  
+
+/**
+ * @function copyMetadata(source,target) -- copies the document information that `source` has to `target`
+ *
+ * @param {PDFDocument} source
+ * @param {PDFDocument} target
+ */
+function copyMetadata(source,target) {
+  const fields = ['Author', 'CreationDate', 'Creator', 'ModificationDate', 'Producer', 'Subject', 'Title']
+
+  for (const field of fields) {
+    const value = source[`get${field}`]()
+    if (value !== undefined) {
+      target[`set${field}`](value)
+    }
+  }
+}
+
 /**
  * @function splitPdf(file,pageMap) -- sections out individual PDFs from `file` according to `pageMap`
  * 
  * @param {ArrayBuffer} file - PDF file to split
  * @param {Object} pageMap - page map to split PDf by
  * 
- * Creates individual PDFs from by copying `file` (so boxes are already set) and stripping pages out of the range (in reverse order to retain the index sequence)
+ * Creates individual PDFs by copying only the pages in the range from `file` (page boxes are copied along).
+ * NB: Copying the whole document and removing pages would leave their images and fonts in every file, see #1436
  * Returns a map of file paths to PDF binary data for serialization
  */
 
@@ -32,14 +50,12 @@ export async function splitPdf(file,coversFile,pageMap,pdfConfig) {
 
     // TODO: Set the PDF's sectional doc metadata
     
-    const sectionDoc = await pdfDoc.copy()
+    const sectionDoc = await PDFDocument.create()
+    copyMetadata(pdfDoc,sectionDoc)
 
-    for (let p=pdfDoc.getPageCount() - 1; p > endPage; --p) {
-      sectionDoc.removePage(p)
-    }
-    for (let q=startPage - 1; q >= 0; --q) {
-      sectionDoc.removePage(q)
-    }
+    const pageIndices = pdfDoc.getPageIndices().filter( (p) => p >= startPage && p <= endPage )
+    const pages = await sectionDoc.copyPages(pdfDoc,pageIndices)
+    pages.forEach( (page) => sectionDoc.addPage(page) )
 
     if (coversDoc && coverPage !== undefined && coverPage >= 0) {
       // NB: `copyPages()` sets page sizing + other metadata on the way into the target PDF
